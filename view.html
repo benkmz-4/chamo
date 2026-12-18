@@ -730,10 +730,11 @@ async function gunz(u){return new Response(new Blob([u]).stream().pipeThrough(ne
  const P=pts.map(e=>{const el=e.getElementsByTagName('ele')[0];return[+e.getAttribute('lat'),+e.getAttribute('lon'),el?+el.textContent:NaN]}).filter(q=>isFinite(q[0])&&isFinite(q[1]));
  if(P.length<2){fail('Itinéraire vide.');return}
  const st=new Date(d.start),en=new Date(d.end);
- document.title=d.name+' · Sortie partagée';
+ document.title=d.name+(d.start?' · Sortie partagée':' · Itinéraire');
  $('title').textContent=d.name;
  const same=st.toDateString()===en.toDateString();
- $('info').innerHTML=`<div class="times"><div><span>Départ</span><b>${fT(st)}</b><span>${esc(fD(st))}</span></div><div><span>Retour prévu</span><b>vers ${fT(en)}</b><span>${same?'même jour':esc(fD(en))}</span></div></div><p class="stats"><span>${(d.len/1000).toFixed(1)} km</span><span>+${d.up} m</span><span>−${d.dn} m</span></p><div class="legend"><span><i style="background:#f1e70b"></i>pente 30–35°</span><span><i style="background:#f86f21"></i>35–40°</span><span><i style="background:#e3035b"></i>40–45°</span><span><i style="background:#cb87ba"></i>&gt;45°</span></div>`;
+ $('info').innerHTML=(d.start?`<div class="times"><div><span>Départ</span><b>${fT(st)}</b><span>${esc(fD(st))}</span></div><div><span>Retour prévu</span><b>vers ${fT(en)}</b><span>${same?'même jour':esc(fD(en))}</span></div></div>`:'')+`<p class="stats"><span>${(d.len/1000).toFixed(1)} km</span><span>+${d.up} m</span><span>−${d.dn} m</span></p><div class="legend"><span><i style="background:#f1e70b"></i>pente 30–35°</span><span><i style="background:#f86f21"></i>35–40°</span><span><i style="background:#e3035b"></i>40–45°</span><span><i style="background:#cb87ba"></i>&gt;45°</span></div><p><a id="dl" href="#">Télécharger le GPX</a></p>`;
+ $('dl').addEventListener('click',e=>{e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([gpx],{type:'application/gpx+xml'}));a.download=(d.name||'route').replace(/[\\/:*?"<>|]/g,'_')+'.gpx';document.body.appendChild(a);a.click();a.remove()});
  const D=[0];for(let i=1;i<P.length;i++)D[i]=D[i-1]+hav(P[i-1],P[i]);
  const ele=P.map(q=>q[2]),has=ele.some(isFinite);
  const sl=P.map((q,i)=>{let j=i,k=i;while(j>0&&D[i]-D[j]<15)j--;while(k<P.length-1&&D[k]-D[i]<15)k++;const r=D[k]-D[j];return has&&r>3&&isFinite(ele[k])&&isFinite(ele[j])?Math.atan(Math.abs(ele[k]-ele[j])/r)/rad:NaN});

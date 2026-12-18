@@ -75,8 +75,17 @@ dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,
 .est{font-size:15px;margin:10px 0 0;font-weight:600}
 .shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
-#pshare{position:absolute;top:6px;right:56px;min-height:32px;padding:2px 12px;font-weight:600}
-#pgo{position:absolute;top:6px;right:134px;min-height:32px;padding:2px 12px;font-weight:600}
+#pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
+#beraFab{top:116px;font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:44px}
+#beraFab[data-r]{color:#111}
+dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mchips button{min-height:30px;padding:2px 10px;font-size:13px}.mchips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rbig{display:flex;align-items:center;gap:12px;margin:6px 0}.rbig b{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;font-size:24px;color:#111;border:1px solid #0003}
+.rose{display:inline-grid;grid-template-columns:repeat(3,22px);grid-template-rows:repeat(3,22px);gap:2px;font-size:10px;text-align:center;vertical-align:middle}.rose span{display:grid;place-items:center;border-radius:4px;background:var(--line)}.rose span.on{background:#e3035b;color:#fff}
+#beraBody img{max-width:100%;background:#fff;border-radius:8px;margin-top:6px}
+#beraBody .txt{white-space:pre-line;font-size:14px;line-height:1.4}
+.pgBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pgBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center}
+#pgLink{width:100%;font-size:13px}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
@@ -154,6 +163,8 @@ input[type=checkbox]{accent-color:var(--acc)}
  #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
  #locate{top:max(12px,env(safe-area-inset-top))}
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
+ #beraFab{top:calc(max(12px,env(safe-area-inset-top)) + 104px)}
+ #pbtns{right:44px;gap:4px}#pbtns button{padding:2px 9px}
  #profile{height:180px}
  #edit{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:10px;gap:6px}
  .erow.btns:not(.end){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}
@@ -253,10 +264,11 @@ input[type=checkbox]{accent-color:var(--acc)}
    <p id="eHint" class="note"></p>
    <div class="erow btns end"><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
   </div>
-  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button><button id="pclose" aria-label="Close profile">✕</button></div>
+  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="ppage" type="button">Page</button><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
+  <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Avalanche bulletin for this area" title="Avalanche bulletin (BERA)">BERA</button>
   <div id="drop">Drop GPX files</div>
   <div id="toast" role="status"></div>
   <div id="shade"></div>
@@ -295,6 +307,9 @@ input[type=checkbox]{accent-color:var(--acc)}
   <label>WhatsApp number<span><input id="pWa" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" autocomplete="off"></span></label>
  </div>
  <p class="note">"Share tour" sends your plan straight to this person on WhatsApp. Leave empty to choose the contact each time.</p>
+ <h3 class="dh">Avalanche bulletins</h3>
+ <div class="pace"><label>Météo-France API key<span><input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
+ <p class="note">Needed for the BERA button. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
 </dialog>
@@ -303,6 +318,22 @@ input[type=checkbox]{accent-color:var(--acc)}
  <p id="goName" class="who"></p>
  <div class="goBtns"><a id="goG" class="btn primary" target="_blank" rel="noopener">Google Maps</a><a id="goW" class="btn" target="_blank" rel="noopener">Waze</a></div>
  <p id="goLL" class="note"></p>
+</dialog>
+<dialog id="beraDlg" aria-labelledby="beraTitle">
+ <div class="dlgHead"><h2 id="beraTitle">Avalanche bulletin</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
+ <div id="beraMassifs" class="mchips"></div>
+ <div id="beraBody"></div>
+ <p class="note">Source: Météo-France, Bulletin d'estimation du risque d'avalanche. Always read the full bulletin before you go.</p>
+</dialog>
+<dialog id="pageDlg" aria-labelledby="pgTitle">
+ <div class="dlgHead"><h2 id="pgTitle">Route page</h2><button id="pgClose" type="button" aria-label="Close">✕</button></div>
+ <p id="pgName" class="who"></p>
+ <input id="pgLink" readonly aria-label="Route page link">
+ <p id="pgStatus" class="note"></p>
+ <div class="pgBtns"><a id="pgOpen" class="btn primary" target="_blank" rel="noopener">Open page</a><button id="pgCopy" type="button">Copy link</button></div>
+ <h3 class="dh">Ask Claude about this route</h3>
+ <p class="note">Copies a text summary (distance, heights, slope breakdown, points every ~200 m, time estimate, and the last avalanche bulletin you opened for its massif). Paste it in a Claude chat.</p>
+ <div class="pgBtns"><button id="pgClaude" type="button" class="primary">Copy for Claude</button><button id="pgClaudeShare" type="button">Share to app…</button></div>
 </dialog>
 <dialog id="shareDlg" aria-labelledby="shTitle">
  <div class="dlgHead"><h2 id="shTitle">Share tour</h2><button id="shClose" type="button" aria-label="Close">✕</button></div>
@@ -321,10 +352,10 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-11';
+const APPV='2026.12.18-12';
 /* ---------- storage ---------- */
 let db=null;
-const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',2);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
+const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
 const tx=(s,m,f)=>idb.then(d=>d?new Promise((ok,ko)=>{const t=d.transaction(s,m);const st=t.objectStore(s);const q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}):undefined);
 const tilesGet=k=>tx('tiles','readonly',s=>s.get(k));
 const tilesHas=k=>tx('tiles','readonly',s=>s.getKey(k));
@@ -597,9 +628,9 @@ $('ver').textContent='Version '+APPV;
 map.on('click',()=>{if(innerWidth<=760)side(false)});
 
 /* ---------- profile (pace + safety contact) ---------- */
-const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',updated:0};
+const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',mfKey:'',updated:0};
 let PROF={...PDEF,...ls.get('profile',{})};
-const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName'};
+const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName',pMf:'mfKey'};
 const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k]};
 paintProf();
 const profDirty=()=>Object.entries(PF).some(([id,k])=>String($(id).value).trim()!==String(PROF[k]));
@@ -607,9 +638,10 @@ for(const id of Object.keys(PF))$(id).addEventListener('input',()=>{$('pSave').d
 $('pSave').addEventListener('click',()=>{
  const next={...PROF};
  for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
-  if(!['wa','waName'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${$(id).closest('label').firstChild.textContent.trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
+  if(!['wa','waName','mfKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${$(id).closest('label').firstChild.textContent.trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
   next[k]=v}
  if(next.wa&&next.wa.replace(/[^0-9]/g,'').length<8){$('pMsg').textContent='The WhatsApp number looks too short. Use the international format, e.g. +33 6 12 34 56 78.';$('pWa').focus();return}
+ if(next.mfKey!==PROF.mfKey)beraReset();
  next.updated=Date.now();PROF=next;ls.set('profile',PROF);sync.saveProfile(PROF);
  $('pSave').disabled=true;$('acctDlg').close();toast('Profile saved');
 });
@@ -696,6 +728,160 @@ $('shCopy').addEventListener('click',async()=>{SH.sent=true;try{await navigator.
 const shClose=()=>{if(SH&&!SH.sent&&SH.saved)sync.delShare(SH.id);SH=null;$('shareDlg').close()};
 $('shClose').addEventListener('click',shClose);
 $('shareDlg').addEventListener('cancel',e=>{e.preventDefault();shClose()});
+
+/* ---------- avalanche bulletins (Météo-France DPBRA API, user's own key) ---------- */
+const MF='https://public-api.meteofrance.fr/public/DPBRA/v1';
+const kvGet=k=>tx('kv','readonly',s=>s.get(k)).catch(()=>undefined);
+const kvPut=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)).catch(()=>{});
+const RCOL={1:'#ccff66',2:'#ffff00',3:'#ff9900',4:'#ff0000',5:'#9e1b1b'};
+const RTXT={1:'faible',2:'limité',3:'marqué',4:'fort',5:'très fort'};
+let MASSIFS=null,beraCur=null;const beraMem=new Map();
+function beraReset(){beraMem.clear()}
+async function mfFetch(path,type){
+ if(!PROF.mfKey)throw Object.assign(new Error('nokey'),{code:'nokey'});
+ const r=await fetch(MF+path,{headers:{apikey:PROF.mfKey}});
+ if(r.status===401)throw Object.assign(new Error('Météo-France refused the API key (expired or wrong). Generate a new one and paste it in Profile.'),{code:401});
+ if(r.status===403)throw Object.assign(new Error('This API key is not subscribed to the "Bulletins Avalanche" API on the Météo-France portal.'),{code:403});
+ if(r.status===404)return{off:await r.text()};
+ if(r.status===429)throw new Error('Too many requests to Météo-France, try again in a minute.');
+ if(!r.ok)throw new Error('Météo-France answered '+r.status);
+ return type==='blob'?r.blob():r.text();
+}
+async function massifs(){
+ if(MASSIFS)return MASSIFS;
+ const c=await kvGet('mf.massifs');
+ if(c&&Date.now()-c.t<30*864e5){MASSIFS=c.v;return MASSIFS}
+ try{const t=await mfFetch('/liste-massifs');if(t.off)throw new Error('no massif list');
+  const j=JSON.parse(t);MASSIFS=j.features.filter(f=>f.properties&&f.properties.code!=null).map(f=>{const g=f.geometry;let bb=null;
+   if(g){const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;let s=90,w=180,n=-90,e=-180;for(const P of polys)for(const[x,y]of P[0]){s=Math.min(s,y);n=Math.max(n,y);w=Math.min(w,x);e=Math.max(e,x)}bb=[s,w,n,e]}
+   return{id:+f.properties.code,name:f.properties.title||String(f.properties.code),c:[f.properties.lat_center,f.properties.lon_center],g,bb}});
+  kvPut('mf.massifs',{t:Date.now(),v:MASSIFS});return MASSIFS}
+ catch(e){if(c){MASSIFS=c.v;return MASSIFS}throw e}
+}
+const inRing=(x,y,r)=>{let o=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[x1,y1]=r[i],[x2,y2]=r[j];if((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)o=!o}return o};
+function massifAt(M,lat,lng){
+ for(const m of M){if(!m.g)continue;const polys=m.g.type==='Polygon'?[m.g.coordinates]:m.g.coordinates;if(polys.some(P=>P.length&&inRing(lng,lat,P[0])&&!P.slice(1).some(h=>inRing(lng,lat,h))))return m}
+ return null;
+}
+function massifsInView(M){
+ const b=map.getBounds(),c=map.getCenter();
+ let v=M.filter(m=>m.bb?!(m.bb[0]>b.getNorth()||m.bb[2]<b.getSouth()||m.bb[1]>b.getEast()||m.bb[3]<b.getWest()):b.pad(.3).contains(m.c));
+ const at=massifAt(M,c.lat,c.lng);
+ const dist=m=>(m.c[0]-c.lat)**2+((m.c[1]-c.lng)*Math.cos(c.lat*rad))**2;
+ v.sort((a,b)=>(b===at)-(a===at)||dist(a)-dist(b));
+ if(!v.length&&!M.some(m=>m.g)){const near=[...M].sort((a,b)=>dist(a)-dist(b))[0];if(near&&dist(near)<0.25)v=[near]}
+ return{list:v.slice(0,6),at};
+}
+function parseBRA(xml){
+ const x=new DOMParser().parseFromString(xml,'application/xml'),r=x.documentElement;
+ if(!r||r.nodeName==='message')return{off:(r&&r.textContent||'').trim()};
+ if(r.nodeName==='parsererror'||!r.getAttribute('MASSIF'))throw new Error('Unreadable bulletin');
+ const q=n=>x.getElementsByTagName(n)[0],t=n=>{const e=q(n);return e?e.textContent.trim():''};
+ const R=q('RISQUE'),P=q('PENTE'),A=(e,k)=>e?e.getAttribute(k)||'':'';
+ return{massif:r.getAttribute('MASSIF'),date:r.getAttribute('DATEBULLETIN'),valid:r.getAttribute('DATEVALIDITE')||t('DateValidite'),
+  max:A(R,'RISQUEMAXI'),r1:A(R,'RISQUE1'),loc1:A(R,'LOC1'),alt:A(R,'ALTITUDE'),r2:A(R,'RISQUE2'),loc2:A(R,'LOC2'),ev1:A(R,'EVOLURISQUE1'),ev2:A(R,'EVOLURISQUE2'),com:A(R,'COMMENTAIRE'),
+  j2:A(R,'RISQUEMAXIJ2'),j2date:A(R,'DATE_RISQUE_J2'),j2txt:t('CommentaireRisqueJ2'),
+  slopes:['N','NE','E','SE','S','SW','W','NW'].filter(k=>A(P,k)==='true'),slopeCom:A(P,'COMMENTAIRE'),
+  resume:t('RESUME'),avis:t('AVIS'),vigil:t('VIGILANCE'),title:(()=>{const s=q('STABILITE');const e=s&&s.getElementsByTagName('TITRE')[0];return e?e.textContent.trim():''})(),
+  stab:(()=>{const s=q('STABILITE');const e=s&&s.getElementsByTagName('TEXTESANSTITRE')[0];return e?e.textContent.trim():''})()};
+}
+async function bulletin(id,force){
+ const key='mf.bra.'+id;let c=beraMem.get(id)||await kvGet(key);
+ const fresh=c&&Date.now()-c.t<3*3600e3;
+ if(c&&fresh&&!force)return c;
+ try{const xml=await mfFetch(`/massif/BRA?id-massif=${id}&format=xml`);
+  let b;if(xml.off!=null)b={off:xml.off};else b=parseBRA(xml);
+  let img=null;if(!b.off){try{const bl=await mfFetch(`/massif/image/montagne-risques?id-massif=${id}`,'blob');if(bl instanceof Blob&&bl.size)img=bl}catch(e){}}
+  c={t:Date.now(),b,img};beraMem.set(id,c);kvPut(key,c);return c}
+ catch(e){if(c&&e.code!=='nokey'){c.stale=e.message;return c}throw e}
+}
+const fDT=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+function rose(sl){const pos={NW:0,N:1,NE:2,W:3,E:5,SW:6,S:7,SE:8};const cells=Array(9).fill('');for(const k in pos)cells[pos[k]]=`<span class="${sl.includes(k)?'on':''}">${k}</span>`;cells[4]='<span style="background:none"></span>';return `<span class="rose" aria-label="Dangerous slopes: ${sl.join(', ')||'none given'}">${cells.join('')}</span>`}
+function beraHTML(c){
+ const b=c.b;if(b.off)return `<p class="txt">${esc(b.off)}</p>`;
+ const rk=v=>v?`<b style="background:${RCOL[v]||'#ccc'};${v==5?'color:#fff':''}">${esc(v)}</b>`:'';
+ const split=b.r2&&b.alt?`<p class="note">Below ${esc(b.alt)} m: risk ${esc(b.r1)}${b.loc1?' ('+esc(b.loc1)+')':''} · above: risk ${esc(b.r2)}${b.loc2?' ('+esc(b.loc2)+')':''}</p>`:(b.loc1?`<p class="note">${esc(b.loc1)}</p>`:'');
+ return `${c.stale?`<p class="note" style="color:#e3035b">Offline or error (${esc(c.stale)}). Showing the copy saved ${esc(fDT(c.t))}.</p>`:''}
+ <div class="rbig">${rk(b.max)}<div><div class="who">${esc(b.massif)} · risque ${esc(b.max)} (${esc(RTXT[b.max]||'')})</div><div class="note">Valid until ${esc(fDT(b.valid))} · issued ${esc(fDT(b.date))}</div></div></div>
+ ${split}${b.com?`<p class="txt">${esc(b.com)}</p>`:''}
+ <p>${rose(b.slopes)} <span class="note">Most dangerous slopes${b.slopeCom?': '+esc(b.slopeCom):''}</span></p>
+ ${b.title?`<h3 class="dh">${esc(b.title)}</h3>`:''}${b.resume?`<p class="txt">${esc(b.resume)}</p>`:''}
+ ${b.stab?`<details><summary>Snowpack stability</summary><p class="txt">${esc(b.stab)}</p></details>`:''}
+ ${b.j2?`<p class="note">Next day (${esc(fDT(b.j2date).split(' ').slice(0,3).join(' '))}): risk ${esc(b.j2)}${b.j2txt?' · '+esc(b.j2txt):''}</p>`:''}
+ ${c.img?`<img alt="Risk by altitude" src="${URL.createObjectURL(c.img)}">`:''}
+ <div class="pgBtns"><button id="beraPdf" type="button">Full bulletin (PDF)</button><button id="beraRefresh" type="button">Refresh</button></div>`;
+}
+async function beraShow(m,force){
+ beraCur=m;for(const b of $('beraMassifs').children)b.classList.toggle('on',+b.dataset.id===m.id);
+ const body=$('beraBody');body.innerHTML='<p class="note">Loading the bulletin…</p>';
+ try{const c=await bulletin(m.id,force);if(beraCur!==m)return;body.innerHTML=beraHTML(c);
+  const fab=$('beraFab');if(c.b&&c.b.max){fab.textContent='BERA '+c.b.max;fab.dataset.r=c.b.max;fab.style.background=RCOL[c.b.max];fab.style.color=c.b.max==5?'#fff':''}
+  const pdf=$('beraPdf');if(pdf)pdf.addEventListener('click',async()=>{pdf.disabled=true;pdf.textContent='Downloading…';try{const bl=await mfFetch(`/massif/BRA?id-massif=${m.id}&format=pdf`,'blob');if(!(bl instanceof Blob))throw new Error('not available');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`BERA ${m.name}.pdf`;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('PDF: '+e.message,5000)}pdf.disabled=false;pdf.textContent='Full bulletin (PDF)'});
+  const rf=$('beraRefresh');if(rf)rf.addEventListener('click',()=>beraShow(m,true));
+ }catch(e){if(beraCur!==m)return;body.innerHTML=e.code==='nokey'?`<p class="txt">Add your free Météo-France API key in Profile to see bulletins here.</p><div class="pgBtns"><button id="beraKey" class="primary" type="button">Open Profile</button><a class="btn" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">meteofrance.com</a></div>`:`<p class="txt">${esc(e.message||'Could not load the bulletin.')}</p>`;
+  const k=$('beraKey');if(k)k.addEventListener('click',()=>{$('beraDlg').close();$('acctDlg').showModal();setTimeout(()=>$('pMf').focus(),100)})}
+}
+async function beraOpen(){
+ try{$('beraDlg').showModal()}catch(e){$('beraDlg').setAttribute('open','')}
+ const chips=$('beraMassifs'),body=$('beraBody');chips.innerHTML='';
+ if(!PROF.mfKey){beraShow({id:-1,name:''});return}
+ body.innerHTML='<p class="note">Finding the massif…</p>';
+ let M;try{M=await massifs()}catch(e){body.innerHTML=`<p class="txt">${esc(e.code==='nokey'?'Add your Météo-France API key in Profile.':e.message||'Could not load the massif list (offline?).')}</p>`;return}
+ const{list,at}=massifsInView(M);
+ if(!list.length){body.innerHTML='<p class="txt">No French avalanche bulletin massif in this map area. Move the map over the Alps, Pyrenees or Corsica.</p>';return}
+ chips.innerHTML=list.map(m=>`<button type="button" data-id="${m.id}">${esc(m.name)}</button>`).join('');
+ chips.onclick=e=>{const b=e.target.closest('button');if(b)beraShow(list.find(m=>m.id===+b.dataset.id))};
+ beraShow(list[0]);
+}
+$('beraFab').addEventListener('click',beraOpen);
+$('beraClose').addEventListener('click',()=>$('beraDlg').close());
+$('beraDlg').addEventListener('click',e=>{if(e.target===$('beraDlg'))$('beraDlg').close()});
+async function beraForTrack(t){
+ try{const M=MASSIFS||(await kvGet('mf.massifs')||{}).v;if(!M)return null;const q=t.pts[0];const m=massifAt(M,q[0],q[1]);if(!m)return null;
+  const c=beraMem.get(m.id)||await kvGet('mf.bra.'+m.id);return{m,c}}catch(e){return null}
+}
+
+/* ---------- route page + summary for Claude ---------- */
+let PG=null;
+async function pageId(t){const u=sync.uid();const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':route:'+t.id)));return 'r'+[...h.slice(0,16)].map(b=>b.toString(36).padStart(2,'0')).join('')}
+async function pageOpen(){
+ const t=T.get(sel);if(!t)return;PG={t};
+ const prep=()=>claudeText(t).then(x=>{if(PG&&PG.t===t)PG.text=x});prep();
+ $('pgName').textContent=t.name;
+ try{$('pageDlg').showModal()}catch(e){$('pageDlg').setAttribute('open','')}
+ const has=!!sync.uid();for(const id of['pgLink','pgOpen','pgCopy'])$(id).hidden=!has;
+ if(!has){$('pgStatus').textContent='Sign in (Profile) to get a page for this route that opens on any device.';return}
+ const id=await pageId(t);const url=new URL('view.html#'+id,location.href).href;PG.url=url;prep();
+ $('pgLink').value=url;$('pgOpen').href=url;$('pgStatus').textContent='Updating the page…';
+ try{await Promise.race([sync.saveShare(id,t,null,null),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),8000))]);if(PG&&PG.t===t)$('pgStatus').textContent='View only. Anyone with this link can see the route. The link stays the same, and the page updates when you open this again after editing.'}
+ catch(e){if(PG&&PG.t===t)$('pgStatus').textContent=e.message==='offline'?'No connection: the page will be updated once you are back online.':'Could not update the page: '+e.message}
+}
+async function claudeText(t){
+ const a=t.a,P=t.pts,n=P.length,r=v=>Math.round(v);
+ const L=[];L.push(`Route: ${t.name}`+(t.folder?` (group: ${t.folder})`:''));
+ L.push(`Distance ${(a.len/1000).toFixed(2)} km`+(a.hasEle?`, D+ ${r(a.up)} m, D- ${r(a.dn)} m, highest ${r(a.max)} m, lowest ${r(a.min)} m, steepest ~${r(a.steep)}° (over 50 m)`:', no elevation data'));
+ if(a.hasEle){const bins=[[0,15],[15,25],[25,30],[30,35],[35,40],[40,45],[45,90]],tot=bins.map(()=>0);for(let i=1;i<n;i++){const s=a.slope[i],dd=a.d[i]-a.d[i-1];if(!isFinite(s))continue;const k=bins.findIndex(([lo,hi])=>s>=lo&&s<hi);if(k>=0)tot[k]+=dd}
+  L.push('Distance by slope of the track itself (15 m window): '+bins.map(([lo,hi],k)=>`${hi===90?'>'+lo:lo+'-'+hi}°: ${(tot[k]/1000).toFixed(2)} km`).join(', '));
+  const e=estimate(t);L.push(`Time estimate with my pace (up ${PROF.up} m/h, down ${PROF.down} m/h, flat ${PROF.flat} km/h, ${PROF.breaks} min breaks): ${fmtDur(e.h)}`)}
+ L.push(`Start ${P[0][0].toFixed(5)}, ${P[0][1].toFixed(5)} · End ${P[n-1][0].toFixed(5)}, ${P[n-1][1].toFixed(5)}`);
+ const bt=await beraForTrack(t);
+ if(bt&&bt.c&&bt.c.b&&!bt.c.b.off){const b=bt.c.b;L.push(`Météo-France avalanche bulletin, massif ${b.massif}, issued ${b.date}, valid until ${b.valid}: max risk ${b.max}/5${b.r2&&b.alt?` (below ${b.alt} m: ${b.r1}, above: ${b.r2})`:''}. Dangerous slopes: ${b.slopes.join(' ')||'n/a'}. ${b.resume.replace(/\s+/g,' ')} ${b.com}`.trim())}
+ else if(bt)L.push(`Avalanche bulletin massif: ${bt.m.name} (no bulletin saved on this device).`);
+ if(PG&&PG.url)L.push(`Route page (view only): ${PG.url}`);
+ L.push('','Points about every 200 m (km, lat, lon, elevation m, slope ° of the track):');
+ let last=-1e9;for(let i=0;i<n;i++){if(a.d[i]-last>=200||i===n-1){last=a.d[i];L.push(`${(a.d[i]/1000).toFixed(2)}, ${P[i][0].toFixed(5)}, ${P[i][1].toFixed(5)}, ${isFinite(a.ele[i])?r(a.ele[i]):'-'}, ${isFinite(a.slope[i])?r(a.slope[i]):'-'}`)}}
+ let s=L.join('\n');if(s.length>12000)s=s.slice(0,12000)+'\n…(cut)';
+ return 'Here is a route from my slope map app. '+s;
+}
+$('ppage').addEventListener('click',pageOpen);
+$('pgClose').addEventListener('click',()=>{PG=null;$('pageDlg').close()});
+$('pageDlg').addEventListener('click',e=>{if(e.target===$('pageDlg'))$('pageDlg').close()});
+$('pgCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('pgLink').value);toast('Link copied')}catch(e){$('pgLink').select();toast('Select and copy the link')}});
+/* text is prepared when the dialog opens, so copy/share run straight from the tap (iOS needs that) */
+const pgText=()=>PG&&PG.text;
+$('pgClaude').addEventListener('click',()=>{const s=pgText();if(!s){toast('Still preparing, tap again');return}
+ navigator.clipboard.writeText(s).then(()=>toast('Summary copied: paste it in Claude',4000),()=>{const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Summary copied: paste it in Claude':'Copy failed: use Share to app',4000)})});
+$('pgClaudeShare').addEventListener('click',()=>{const s=pgText();if(!s){toast('Still preparing, tap again');return}if(navigator.share)navigator.share({text:s}).catch(()=>{});else navigator.clipboard.writeText(s).then(()=>toast('Summary copied'),()=>{})});
 
 /* ---------- personal heatmap from a Strava export ---------- */
 const HEAT=[];let heatTypes=new Set(ls.get('heatTypes',[]));
@@ -977,7 +1163,7 @@ const sync=(()=>{
  function saveProfile(p){if(user)fs.collection('users').doc(user.uid).set(p).catch(()=>{})}
  async function saveShare(id,t,start,end){
   const d=await body(t);delete d.added;delete d.updated;delete d.deleted;
-  Object.assign(d,{owner:user.uid,start,end,created:Date.now(),len:Math.round(t.a.len),up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0)});
+  if(start!=null)Object.assign(d,{start,end});Object.assign(d,{owner:user.uid,created:Date.now(),len:Math.round(t.a.len),up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0)});
   await fs.collection('shares').doc(id).set(d);
  }
  function delShare(id){if(user)fs.collection('shares').doc(id).delete().catch(()=>{})}
@@ -991,7 +1177,7 @@ const sync=(()=>{
  list();storeInfo();sync.start();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
-window.__st={T,analyse,parseGPX,addFiles,HEAT,map};
+window.__st={T,analyse,parseGPX,addFiles,HEAT,map,claudeText,get sel(){return sel}};
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});

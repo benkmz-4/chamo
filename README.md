@@ -21,3 +21,12 @@ After changing `src/index.src.html`, run `build.py` and bump `V` in `sw.js`.
 
 "Share tour" (on the selected route) writes a view-only copy to `shares/{random id}` and opens WhatsApp (`https://wa.me/<number>?text=…`) with departure, estimated return and a link to `view.html#<id>`.
 Estimate: uphill sections DIN 33466 (larger of climb time and distance time, plus half the smaller); downhill sections drop ÷ downhill pace; plus breaks. Pace and safety contact live in Profile (synced to `users/{uid}`).
+
+## Avalanche bulletin (BERA)
+The BERA button shows the Météo-France bulletin for the massif in the map area, from the official "Bulletins Avalanche" API (DPBRA, portail-api.meteofrance.fr). Each user pastes their own free API key in Profile (kept in their account). The last bulletin per massif is saved on the device for offline use.
+
+## Route page and "Copy for Claude"
+"Page" on a route makes a fixed view-only link (view.html#id, same link every time for that route) and copies a text summary of the route to paste into a Claude chat.
+
+## My heatmap
+Import your Strava bulk export (.zip, or the GPX/TCX/FIT files). Stays on the device.
