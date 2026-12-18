@@ -40,7 +40,8 @@ button:disabled{opacity:.5;cursor:default}
 #tracks input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
 .tname{font-weight:600;overflow-wrap:anywhere}
 .tstats{grid-column:2/4;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}
-.tedit{min-height:32px;padding:2px 10px;font-size:13px;background:none}
+.tedit,.tgo{min-height:32px;padding:2px 10px;font-size:13px;background:none}
+.tbtns{display:flex;gap:6px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .acctBtn{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border-radius:999px;flex:none;max-width:60%}
 .acctLbl{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -75,6 +76,9 @@ dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,
 .shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
 #pshare{position:absolute;top:6px;right:56px;min-height:32px;padding:2px 12px;font-weight:600}
+#pgo{position:absolute;top:6px;right:134px;min-height:32px;padding:2px 12px;font-weight:600}
+dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+.goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
 button.link{background:none;border:0;color:var(--acc);padding:4px 0;min-height:32px;justify-self:start}
 .who{margin:0 0 8px;overflow-wrap:anywhere;font-weight:600}
@@ -117,7 +121,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 #profile{background:var(--panel);border-top:1px solid var(--line);height:170px;position:relative;display:none}
 #profile.on{display:block}
 #profile canvas{width:100%;height:100%;display:block;touch-action:none}
-#ptip{position:absolute;top:10px;left:12px;right:150px;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel);padding:2px 6px;border-radius:6px;pointer-events:none}
+#ptip{position:absolute;top:10px;left:12px;right:236px;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel);padding:2px 6px;border-radius:6px;pointer-events:none}
 #pclose{position:absolute;top:6px;right:8px;min-height:32px;padding:2px 10px}
 .fab{position:absolute;right:12px;z-index:500;width:44px;height:44px;padding:0;border-radius:12px;background:var(--panel);box-shadow:0 1px 4px #0003;display:grid;place-items:center;font-size:18px}
 #locate{top:12px}
@@ -235,7 +239,7 @@ input[type=checkbox]{accent-color:var(--acc)}
    <p id="eHint" class="note"></p>
    <div class="erow btns end"><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
   </div>
-  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pshare" type="button">Share tour</button><button id="pclose" aria-label="Close profile">✕</button></div>
+  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
@@ -280,6 +284,12 @@ input[type=checkbox]{accent-color:var(--acc)}
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
 </dialog>
+<dialog id="goDlg" aria-labelledby="goTitle">
+ <div class="dlgHead"><h2 id="goTitle">Directions to the start</h2><button id="goClose" type="button" aria-label="Close">✕</button></div>
+ <p id="goName" class="who"></p>
+ <div class="goBtns"><a id="goG" class="btn primary" target="_blank" rel="noopener">Google Maps</a><a id="goW" class="btn" target="_blank" rel="noopener">Waze</a></div>
+ <p id="goLL" class="note"></p>
+</dialog>
 <dialog id="shareDlg" aria-labelledby="shTitle">
  <div class="dlgHead"><h2 id="shTitle">Share tour</h2><button id="shClose" type="button" aria-label="Close">✕</button></div>
  <p id="shName" class="who"></p>
@@ -296,7 +306,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-9';
+const APPV='2026.12.18-10';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tracks',{keyPath:'id'});d.createObjectStore('tiles')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -437,7 +447,7 @@ function list(){
  const by=new Map();for(const t of arr){const k=t.folder||'';if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
  const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
  const grouped=keys.length>1||keys[0]!=='';
- const item=t=>`<li data-id="${esc(t.id)}" class="${t.id===sel?'sel':''}"><input type="checkbox" aria-label="Show on map" ${t.visible?'checked':''}><span class="tname">${esc(t.name)}</span><button class="tedit" aria-label="Edit route">Edit</button><span class="tstats"><span>${km(t.a.len)}</span>${t.a.hasEle?`<span>+${Math.round(t.a.up)} m</span><span>−${Math.round(t.a.dn)} m</span><span>top ${Math.round(t.a.max)} m</span><span>steepest ${Math.round(t.a.steep)}°</span>`:'<span>no elevation data</span>'}</span></li>`;
+ const item=t=>`<li data-id="${esc(t.id)}" class="${t.id===sel?'sel':''}"><input type="checkbox" aria-label="Show on map" ${t.visible?'checked':''}><span class="tname">${esc(t.name)}</span><span class="tbtns"><button class="tgo" aria-label="Directions to the start">Directions</button><button class="tedit" aria-label="Edit route">Edit</button></span><span class="tstats"><span>${km(t.a.len)}</span>${t.a.hasEle?`<span>+${Math.round(t.a.up)} m</span><span>−${Math.round(t.a.dn)} m</span><span>top ${Math.round(t.a.max)} m</span><span>steepest ${Math.round(t.a.steep)}°</span>`:'<span>no elevation data</span>'}</span></li>`;
  ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
   return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis" type="button">${anyOn?'Hide all':'Show all'}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
@@ -454,6 +464,7 @@ $('tracks').addEventListener('click',e=>{
  const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);if(!t)return;
  if(e.target.matches('input[type=checkbox]')){t.visible=e.target.checked;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);return}
  if(e.target.matches('.tedit')){editStart(t.id);return}
+ if(e.target.matches('.tgo')){goOpen(t);return}
  select(t.id,true);
 });
 const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
@@ -492,7 +503,7 @@ const pc=$('pc');let hoverI=-1,hm=null;
 function prof(){
  const t=T.get(sel);if(!t)return;const a=t.a,ctx=pc.getContext('2d'),dpr=devicePixelRatio||1;
  const W=pc.clientWidth,Hh=pc.clientHeight;pc.width=W*dpr;pc.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
- const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),line=cs.getPropertyValue('--line');
+ const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),dark=matchMedia('(prefers-color-scheme: dark)').matches,line=dark?'#3d4a57':cs.getPropertyValue('--line');
  const L0=50,R0=14,T0=40,B0=22,w=W-L0-R0,h=Hh-T0-B0;
  if(!a.hasEle){ctx.fillStyle=mute;ctx.font='14px system-ui';ctx.fillText('This GPX has no elevation data, so there is no profile.',L0,Hh/2);$('ptip').textContent=t.name;return}
  let lo=a.min,hi=a.max;const pad=Math.max(20,(hi-lo)*.1);lo-=pad;hi+=pad;
@@ -505,7 +516,7 @@ function prof(){
  /* one filled block per colour run (no hairlines), soft fill + strong outline */
  {let i0=1;const E=a.ele;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){
    ctx.beginPath();ctx.moveTo(X(a.d[i0-1]),T0+h);for(let k=i0-1;k<i;k++){if(isFinite(E[k]))ctx.lineTo(X(a.d[k]),Y(E[k]))}ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();
-   ctx.globalAlpha=.75;ctx.fillStyle=a.col[i0];ctx.fill();ctx.globalAlpha=1;i0=i}}}
+   ctx.globalAlpha=dark?1:.8;ctx.fillStyle=a.col[i0];ctx.fill();ctx.globalAlpha=1;i0=i}}}
  ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y(e)):ctx.moveTo(X(a.d[i]),Y(e));st=true});ctx.stroke();
  if(hoverI>=0){const x=X(a.d[hoverI]);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T0);ctx.lineTo(x,T0+h);ctx.stroke();
   $('ptip').textContent=`${km(a.d[hoverI])} · ${isFinite(a.ele[hoverI])?Math.round(a.ele[hoverI])+' m':'–'} · ${isFinite(a.slope[hoverI])?Math.round(a.slope[hoverI])+'°':'–'}`}
@@ -609,6 +620,20 @@ const fmtDur=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)} h ${String
 const fmtTime=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const fmtDay=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const localInput=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+
+/* ---------- directions to the start (Google Maps / Waze official URL formats) ---------- */
+function goOpen(t){
+ const q=t.pts[0],ll=q[0].toFixed(6)+'%2C'+q[1].toFixed(6);
+ $('goName').textContent=t.name;
+ $('goG').href=`https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`;
+ $('goW').href=`https://waze.com/ul?ll=${ll}&navigate=yes`;
+ $('goLL').textContent=`Start point: ${q[0].toFixed(5)}, ${q[1].toFixed(5)}`;
+ try{$('goDlg').showModal()}catch(e){$('goDlg').setAttribute('open','')}
+}
+$('pgo').addEventListener('click',()=>{const t=T.get(sel);if(t)goOpen(t)});
+$('goClose').addEventListener('click',()=>$('goDlg').close());
+for(const a of [$('goG'),$('goW')])a.addEventListener('click',()=>setTimeout(()=>$('goDlg').close(),300));
+$('goDlg').addEventListener('click',e=>{if(e.target===$('goDlg'))$('goDlg').close()});
 
 /* ---------- share tour ---------- */
 let SH=null;
