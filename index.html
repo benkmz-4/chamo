@@ -725,6 +725,7 @@ button:disabled{opacity:.5;cursor:default}
 .av.in.pending::after,.av.in.offline::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#f1a60b;border:2px solid var(--panel)}
 .av.big{width:44px;height:44px;font-size:18px}
 #acctFab{top:64px}
+@media(min-width:761px){#acctFab{display:none!important}#beraFab{top:64px!important}}
 dialog#acctDlg{border:0;border-radius:16px;padding:0 18px 12px;max-height:calc(100dvh - 24px);overflow-y:auto;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 dialog::backdrop{background:#0008}
 .dlgHead{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
@@ -1148,7 +1149,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-22';
+const APPV='2026.12.18-23';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
