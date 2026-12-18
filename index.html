@@ -1071,7 +1071,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-16';
+const APPV='2026.12.18-17';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1804,7 +1804,7 @@ $('heatDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='
 heatLoad().then(()=>{if(HEAT.length&&ls.get('heatOn',false)){$('heatOn').checked=true;heatLayer.addTo(map)}});
 
 /* ---------- my webcams (pinned by the user, stored in the profile) ---------- */
-const camLayer=L.layerGroup();let CAM=null,picking=null;
+const camLayer=L.layerGroup();let CAM=null,picking=null,pickBack=null;
 const okUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}};
 const camIcon=L.divIcon({className:'',html:'<div class="camPin">📷</div>',iconSize:[28,28],iconAnchor:[14,14]});
 function camSaveAll(){PROF={...PROF,cams:PROF.cams.slice(),updated:Date.now()};ls.set('profile',PROF);sync.saveProfile(PROF);camRender()}
@@ -1830,11 +1830,11 @@ function camForm(c){
  dlgOpen($('camDlg'));setTimeout(()=>$('camName').focus(),50);
 }
 function pickStart(cb){picking=cb;if(innerWidth<=760)side(false);$('camDlg').close();document.body.classList.add('picking');$('pickBar').hidden=false;map.getContainer().style.cursor='crosshair'}
-function pickEnd(){picking=null;document.body.classList.remove('picking');$('pickBar').hidden=true;map.getContainer().style.cursor=''}
+function pickEnd(){picking=null;pickBack=null;document.body.classList.remove('picking');$('pickBar').hidden=true;map.getContainer().style.cursor=''}
 map.on('click',ev=>{if(!picking)return;const cb=picking;pickEnd();cb(ev.latlng)});
-$('pickCancel').addEventListener('click',()=>{const c=CAM;pickEnd();if(c&&c.id)camForm(c)});
-$('camAdd').addEventListener('click',()=>{if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true);camRender()}pickStart(ll=>camForm({lat:ll.lat,lon:ll.lng}))});
-$('camMove').addEventListener('click',()=>{const c={...CAM,name:$('camName').value,url:$('camUrl').value,img:$('camImgUrl').value};pickStart(ll=>{c.lat=ll.lat;c.lon=ll.lng;camForm(c)})});
+$('pickCancel').addEventListener('click',()=>{const c=pickBack;pickEnd();if(c)camForm(c)});
+$('camAdd').addEventListener('click',()=>{CAM=null;if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true);camRender()}pickStart(ll=>camForm({lat:ll.lat,lon:ll.lng}))});
+$('camMove').addEventListener('click',()=>{const c={...CAM,name:$('camName').value,url:$('camUrl').value,img:$('camImgUrl').value};pickBack=c;pickStart(ll=>{c.lat=ll.lat;c.lon=ll.lng;camForm(c)})});
 $('camEditBtn').addEventListener('click',()=>camForm(CAM));
 $('camSave').addEventListener('click',()=>{
  const name=$('camName').value.trim(),url=$('camUrl').value.trim(),img=$('camImgUrl').value.trim();
