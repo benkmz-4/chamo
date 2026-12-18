@@ -114,6 +114,10 @@ input[type=checkbox]{accent-color:var(--acc)}
 .legend span{display:flex;flex-direction:column;gap:3px;color:var(--mute)}
 .legend i{height:10px;border-radius:3px;display:block}
 .note{color:var(--mute);font-size:12.5px;margin:6px 0 0}
+.prog2{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px;display:none}.prog2 div{height:100%;width:0;background:#fc4c02;transition:width .2s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13.5px;min-height:34px;cursor:pointer}
+.chips label span{color:var(--mute)}
 #prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px;display:none}
 #prog div{height:100%;width:0;background:var(--acc);transition:width .2s}
 #main{position:relative;display:grid;grid-template-rows:1fr auto;min-height:0}
@@ -204,6 +208,16 @@ input[type=checkbox]{accent-color:var(--acc)}
     <span><i style="background:#f1e70b"></i>30°+ as map</span>
    </div>
 
+   <h2>My heatmap</h2>
+   <p class="note" style="margin-top:0">Your own activities from your Strava export, drawn on this device only. Get the archive on strava.com: Settings → My Account → Download your account.</p>
+   <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label></div>
+   <div id="heatProg" class="prog2"><div></div></div>
+   <p id="heatInfo" class="note"></p>
+   <div id="heatCtl" hidden>
+    <label class="ctl"><input id="heatOn" type="checkbox"> Show my heatmap</label>
+    <div id="heatTypes" class="chips"></div>
+    <div class="row" style="margin-top:6px"><button id="heatDel" type="button">Delete heatmap data</button></div>
+   </div>
    <h2>Offline</h2>
    <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
    <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
@@ -300,16 +314,17 @@ input[type=checkbox]{accent-color:var(--acc)}
  <div class="shBtns"><a id="shWa" class="btn primary" target="_blank" rel="noopener">Send on WhatsApp</a><button id="shOther" type="button">Other apps</button><button id="shCopy" type="button">Copy</button></div>
 </dialog>
 <script>/*LEAFLET_JS*/</script>
+<script src="vendor/fflate.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-10';
+const APPV='2026.12.18-11';
 /* ---------- storage ---------- */
 let db=null;
-const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tracks',{keyPath:'id'});d.createObjectStore('tiles')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
+const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',2);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
 const tx=(s,m,f)=>idb.then(d=>d?new Promise((ok,ko)=>{const t=d.transaction(s,m);const st=t.objectStore(s);const q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}):undefined);
 const tilesGet=k=>tx('tiles','readonly',s=>s.get(k));
 const tilesHas=k=>tx('tiles','readonly',s=>s.getKey(k));
@@ -682,6 +697,91 @@ const shClose=()=>{if(SH&&!SH.sent&&SH.saved)sync.delShare(SH.id);SH=null;$('sha
 $('shClose').addEventListener('click',shClose);
 $('shareDlg').addEventListener('cancel',e=>{e.preventDefault();shClose()});
 
+/* ---------- personal heatmap from a Strava export ---------- */
+const HEAT=[];let heatTypes=new Set(ls.get('heatTypes',[]));
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';rows.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+const FITSPORT={1:'Run',2:'Ride',5:'Swim',10:'Workout',11:'Walk',12:'Nordic Ski',13:'Alpine Ski',14:'Snowboard',17:'Hike',21:'E-Bike Ride',37:'Backcountry Ski'};
+function parseFIT(u){
+ const dv=new DataView(u.buffer,u.byteOffset,u.byteLength);const hs=u[0];if(u.length<14||String.fromCharCode(u[8],u[9],u[10],u[11])!=='.FIT')throw new Error('not FIT');
+ const end=Math.min(u.length,hs+dv.getUint32(4,true));const defs=[];const pts=[];let sport=null,sub=null,p=hs;
+ while(p<end){const h=u[p++];
+  if(!(h&0x80)&&(h&0x40)){const loc=h&15,dev=h&0x20;p++;const le=u[p++]===0;const g=le?dv.getUint16(p,true):dv.getUint16(p,false);p+=2;const n=u[p++];const fl=[];for(let i=0;i<n;i++){fl.push([u[p],u[p+1],u[p+2]]);p+=3}let devSize=0;if(dev){const m=u[p++];for(let i=0;i<m;i++){devSize+=u[p+1];p+=3}}defs[loc]={g,le,fl,devSize};continue}
+  const loc=h&0x80?(h>>5)&3:h&15;const d=defs[loc];if(!d)throw new Error('bad FIT');
+  if(d.g===20){let la=null,lo=null,q=p;for(const[num,sz]of d.fl){if((num===0||num===1)&&sz===4){const v=dv.getInt32(q,d.le);if(v!==0x7FFFFFFF){if(num===0)la=v;else lo=v}}q+=sz}if(la!==null&&lo!==null)pts.push(la*(180/2147483648),lo*(180/2147483648))}
+  else if(d.g===18||d.g===12){let q=p;for(const[num,sz]of d.fl){if(d.g===18?num===5:num===0)sport=u[q];if(d.g===18?num===6:num===1)sub=u[q];q+=sz}}
+  p+=d.fl.reduce((a,f)=>a+f[1],0)+d.devSize;
+ }
+ return{pts,type:sub===37?'Backcountry Ski':sport===2&&sub===8?'Mountain Bike Ride':sport===2&&(sub===28||sub===29)?'E-Bike Ride':FITSPORT[sport]||null};
+}
+function parseXMLTrack(txt){
+ const x=new DOMParser().parseFromString(txt,'application/xml');const pts=[];
+ for(const e of x.getElementsByTagName('trkpt')){const a=+e.getAttribute('lat'),b=+e.getAttribute('lon');if(isFinite(a)&&isFinite(b))pts.push(a,b)}
+ if(!pts.length)for(const e of x.getElementsByTagName('Position')){const a=e.getElementsByTagName('LatitudeDegrees')[0],b=e.getElementsByTagName('LongitudeDegrees')[0];if(a&&b)pts.push(+a.textContent,+b.textContent)}
+ const trk=x.getElementsByTagName('trk')[0],ty=trk&&[...trk.children].find(c=>c.localName==='type'),act=x.getElementsByTagName('Activity')[0];
+ const t=ty?ty.textContent.trim():act?act.getAttribute('Sport'):null;
+ return{pts,type:t&&t.length<40&&!/^\d+$/.test(t)?t:null};
+}
+function thin(flat){const out=[];let la=NaN,lo=NaN;for(let i=0;i<flat.length;i+=2){const a=flat[i],b=flat[i+1];if(isNaN(la)||Math.abs(a-la)>0.00012||Math.abs(b-lo)>0.00017){out.push(a,b);la=a;lo=b}}if(flat.length>=2&&(out[out.length-2]!==flat[flat.length-2]))out.push(flat[flat.length-2],flat[flat.length-1]);return new Float32Array(out)}
+async function heatImport(files){
+ const bar=$('heatProg'),info=$('heatInfo');bar.style.display='block';const setP=f=>bar.firstChild.style.width=(f*100)+'%';
+ const acts=new Map();let csv=null,nFiles=0,nBad=0;
+ const want=n=>/(^|\/)activities\.csv$/i.test(n)||/\.(gpx|tcx|fit)(\.gz)?$/i.test(n);
+ const handle=(name,u)=>{try{
+   if(/activities\.csv$/i.test(name)){csv=new TextDecoder().decode(u);return}
+   let b=u;if(/\.gz$/i.test(name))b=fflate.gunzipSync(u);
+   const base=name.replace(/\.gz$/i,'');let r;
+   if(/\.fit$/i.test(base))r=parseFIT(b);else{let t=new TextDecoder().decode(b).replace(/^\s+/,'');r=parseXMLTrack(t)}
+   nFiles++;if(r.pts.length<4)return;
+   acts.set(name.split('/').pop().replace(/\.(gpx|tcx|fit)(\.gz)?$/i,''),{type:r.type,pts:thin(r.pts)});
+  }catch(e){nBad++}};
+ let total=files.reduce((a,f)=>a+f.size,0),readB=0;
+ for(const f of files){
+  if(/\.zip$/i.test(f.name)){
+   const uz=new fflate.Unzip();uz.register(fflate.UnzipInflate);const ready=[];
+   uz.onfile=fl=>{if(!want(fl.name))return;const ch=[];fl.ondata=(err,d,fin)=>{if(err){nBad++;return}ch.push(d);if(fin){let n=0;for(const c of ch)n+=c.length;const all=new Uint8Array(n);let o=0;for(const c of ch){all.set(c,o);o+=c.length}ready.push([fl.name,all])}};fl.start()};
+   const rd=f.stream().getReader();
+   for(;;){const{done,value}=await rd.read();if(done){uz.push(new Uint8Array(0),true);break}uz.push(value);readB+=value.length;
+    while(ready.length){const[n,u]=ready.shift();handle(n,u)}setP(readB/total);info.textContent=`Reading… ${nFiles} activities`;await new Promise(r=>setTimeout(r,0))}
+   while(ready.length){const[n,u]=ready.shift();handle(n,u)}
+  }else if(want(f.name)){handle(f.name,new Uint8Array(await f.arrayBuffer()));readB+=f.size;setP(readB/total)}
+ }
+ // activity types and dates from activities.csv
+ const meta=new Map();
+ if(csv){const rows=parseCSV(csv);const H=rows[0]||[];const ix=k=>H.findIndex(h=>h.trim().toLowerCase()===k);const iT=ix('activity type'),iF=ix('filename'),iD=ix('activity date'),iN=ix('activity name');
+  for(const r of rows.slice(1)){if(iF<0||!r[iF])continue;const k=r[iF].split('/').pop().replace(/\.(gpx|tcx|fit)(\.gz)?$/i,'');meta.set(k,{type:iT>=0?r[iT]:null,date:iD>=0?r[iD]:'',name:iN>=0?r[iN]:''})}}
+ const recs=[];for(const[k,a]of acts){const m=meta.get(k)||{};let s=90,w=180,n=-90,e=-180;for(let i=0;i<a.pts.length;i+=2){s=Math.min(s,a.pts[i]);n=Math.max(n,a.pts[i]);w=Math.min(w,a.pts[i+1]);e=Math.max(e,a.pts[i+1])}
+  const prev=HEAT.find(h=>h.id===k)||{};recs.push({id:k,type:(m.type||prev.type||a.type||'Other').trim(),date:m.date||prev.date||'',name:m.name||prev.name||'',bb:[s,w,n,e],pts:a.pts})}
+ await tx('heat','readwrite',st=>{for(const r of recs)st.put(r)}).catch(()=>{});
+ bar.style.display='none';
+ if(!recs.length){info.textContent=nFiles?'No GPS tracks found in these files.':'No activity files found. Pick the Strava export .zip, or the files from its activities folder.';return}
+ info.textContent=`Imported ${recs.length} activities with GPS${nBad?`, ${nBad} files could not be read`:''}.`;
+ if(!heatTypes.size){/* first import: show all sports */}
+ await heatLoad();$('heatOn').checked=true;ls.set('heatOn',true);heatLayer.addTo(map);heatLayer.redraw();
+}
+async function heatLoad(){
+ const rows=await tx('heat','readonly',st=>st.getAll()).catch(()=>null)||[];HEAT.length=0;HEAT.push(...rows);
+ const counts={};for(const r of HEAT)counts[r.type]=(counts[r.type]||0)+1;
+ const types=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+ if(!ls.get('heatTypesSet',false)){heatTypes=new Set(types)}
+ $('heatCtl').hidden=!HEAT.length;
+ if(HEAT.length&&!$('heatInfo').textContent)$('heatInfo').textContent=`${HEAT.length} activities on this device.`;
+ $('heatTypes').innerHTML=types.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${heatTypes.has(t)?'checked':''}>${esc(t)} <span>${counts[t]}</span></label>`).join('');
+}
+const HeatLayer=L.GridLayer.extend({createTile(c){
+ const cv=document.createElement('canvas'),ts=this.getTileSize();cv.width=ts.x;cv.height=ts.y;const ctx=cv.getContext('2d');
+ const nw=map.unproject(c.scaleBy(ts),c.z),se=map.unproject(c.add([1,1]).scaleBy(ts),c.z);const pad=.002;
+ const origin=c.scaleBy(ts);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=c.z>=15?3:c.z>=13?2:1.5;ctx.strokeStyle='rgba(252,76,2,0.45)';ctx.globalCompositeOperation='source-over';
+ for(const r of HEAT){if(!heatTypes.has(r.type))continue;const b=r.bb;if(b[0]>nw.lat+pad||b[2]<se.lat-pad||b[1]>se.lng+pad||b[3]<nw.lng-pad)continue;
+  ctx.beginPath();const P=r.pts;for(let i=0;i<P.length;i+=2){const pt=map.project([P[i],P[i+1]],c.z);const x=pt.x-origin.x,y=pt.y-origin.y;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ return cv}});
+const heatLayer=new HeatLayer({zIndex:8,maxZoom:19});
+$('heatFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)heatImport(f).catch(er=>{$('heatProg').style.display='none';$('heatInfo').textContent='Import failed: '+er.message})});
+$('heatOn').addEventListener('change',e=>{ls.set('heatOn',e.target.checked);e.target.checked?heatLayer.addTo(map):map.removeLayer(heatLayer)});
+$('heatTypes').addEventListener('change',e=>{const v=e.target.value;e.target.checked?heatTypes.add(v):heatTypes.delete(v);ls.set('heatTypes',[...heatTypes]);ls.set('heatTypesSet',true);heatLayer.redraw()});
+$('heatDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete heatmap data'},3000);return}
+ tx('heat','readwrite',st=>st.clear()).then(()=>{HEAT.length=0;map.removeLayer(heatLayer);$('heatInfo').textContent='Heatmap data deleted from this device.';$('heatCtl').hidden=true;b.dataset.sure='';b.textContent='Delete heatmap data'})});
+heatLoad().then(()=>{if(HEAT.length&&ls.get('heatOn',false)){$('heatOn').checked=true;heatLayer.addTo(map)}});
+
 /* ---------- route editor ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);
 const cloneP=p=>p.map(q=>q.slice());
@@ -891,7 +991,7 @@ const sync=(()=>{
  list();storeInfo();sync.start();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
-window.__st={T,analyse,parseGPX,addFiles};
+window.__st={T,analyse,parseGPX,addFiles,HEAT,map};
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
