@@ -34,7 +34,20 @@ button.primary,.btn.primary{background:var(--acc);color:var(--acc-ink);border-co
 button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
-#tracks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#tracks{list-style:none;margin:0;padding:0;display:grid;gap:0}
+#sideTabs{margin:0 16px 6px}
+#side .seg button{min-height:34px}
+.filt{display:flex!important;gap:6px;align-items:center}.filt input[type=search]{flex:1;min-width:0}
+.chip{flex:none;min-height:40px;padding:2px 10px;border-radius:10px;font-size:13px;white-space:nowrap}.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tracks li.r{display:flex!important;align-items:center;gap:10px;padding:8px 4px 8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;cursor:pointer}
+#tracks li.r.sel{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;border-bottom-color:transparent;box-shadow:none}
+.eye{flex:none;width:34px;height:34px;min-height:34px;padding:0;border-radius:9px;display:grid;place-items:center;background:none}
+.eye svg{width:18px;height:18px}.eye.off{opacity:.35}
+.eye,.eye[aria-pressed=true]{background:none!important;color:var(--ink)!important;border:1px solid var(--line)}
+.filt{margin:8px 0}
+.dot{flex:none;width:10px;height:10px;border-radius:50%}
+.nm{flex:1;min-width:0;display:grid}.nm b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm span{font-size:12.5px;color:var(--mute)}
+.chev{flex:none;color:var(--mute);font-size:18px}
 #tracks li{border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;cursor:pointer}
 #tracks li.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 #tracks input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
@@ -75,7 +88,7 @@ dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,
 .est{font-size:15px;margin:10px 0 0;font-weight:600}
 .shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
-#pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
+#pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns button i{font-style:normal;margin-right:4px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
 #beraFab{top:116px;font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:44px}
 #beraFab[data-r]{color:#111}
 dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
@@ -98,6 +111,8 @@ table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
 .wxday{margin:10px 0 2px;font-weight:700}.wxday::first-letter{text-transform:uppercase}
 .bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:6px 0 2px}.bars div{flex:1;background:#2f7fd8;border-radius:3px 3px 0 0;min-height:1px;position:relative}.bars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px}
 .barl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.barl span{flex:1;text-align:center}
+dialog#moreDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+.moreList{display:grid;gap:6px}.moreList button{min-height:44px;text-align:left;padding:4px 14px;display:flex;gap:10px;align-items:center}.moreList button i{font-style:normal;width:22px;text-align:center}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
@@ -112,7 +127,8 @@ li.gh{display:flex!important;align-items:center;gap:6px;border:0!important;paddi
 .gh .fold::before{content:"▾";display:inline-block;transition:transform .15s;color:var(--mute)}
 .gh.closed .fold::before{transform:rotate(-90deg)}
 .gh .cnt{color:var(--mute);font-weight:500}
-.gh .gvis{min-height:32px;padding:2px 10px;font-size:13px;background:none}
+.gh .gvis{margin-right:0}
+.gh .fold{text-transform:uppercase;font-size:12.5px;letter-spacing:.03em;color:var(--mute)}
 #edit{position:absolute;left:12px;right:12px;top:12px;z-index:650;background:var(--panel);border-radius:14px;box-shadow:0 4px 18px #0004;padding:8px;display:grid;gap:6px;max-width:720px;margin:0 auto}
 #edit[hidden]{display:none}
 .erow{display:flex;gap:6px;align-items:center}
@@ -192,6 +208,8 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
  #beraFab{top:calc(max(12px,env(safe-area-inset-top)) + 104px)}
  #pbtns{right:44px;gap:4px}#pbtns button{padding:2px 9px}
+ #ptip{top:46px;right:12px;font-size:12px}
+ #profile{height:205px!important}
  #profile{height:180px}
  #edit{left:6px;right:6px;top:max(6px,env(safe-area-inset-top))}
  .etools{margin:0 -8px;padding:0 8px}
@@ -207,18 +225,23 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <div class="hrow"><h1>Slope tracks</h1><button id="acctBtn" class="acctBtn" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span><span class="acctLbl">Sign in</span></button></div>
    <p class="sub">Load GPX files, see them over the IGN slope map, keep them offline.</p>
   </header>
+  <div id="sideTabs" class="seg" role="tablist"><button type="button" data-tab="routes" class="on">Routes</button><button type="button" data-tab="map">Map</button><button type="button" data-tab="offline">Offline</button></div>
   <div id="scroll">
+   <section data-tab="routes">
    <div class="row" style="margin-top:4px">
     <label class="btn primary" style="display:flex;align-items:center;justify-content:center">Add GPX files<input id="file" type="file" multiple hidden></label>
     <button id="newRoute" type="button">Draw a route</button>
    </div>
-   <h2>Routes</h2>
    <div class="filt">
     <input id="q" type="search" placeholder="Search routes" aria-label="Search routes" autocomplete="off">
-    <label class="ctl small"><input id="inArea" type="checkbox"> Only routes in this map area</label>
+    <button id="inViewChip" class="chip" type="button" aria-pressed="false" title="Only routes in the map area">In view</button>
+    <button id="sortChip" class="chip" type="button" title="Sort">Recent</button>
+    <input id="inArea" type="checkbox" hidden>
    </div>
    <ul id="tracks"></ul>
    <datalist id="groups"></datalist>
+   </section>
+   <section data-tab="map" hidden>
 
    <h2>Map</h2>
    <select id="base" aria-label="Base map">
@@ -261,6 +284,8 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <label class="ctl"><input id="camOn" type="checkbox"> Show my webcams on the map</label>
    <ul id="camList" class="camList"></ul>
    <div class="row" style="margin-top:6px"><button id="camAdd" type="button">Add a webcam</button></div>
+   </section>
+   <section data-tab="offline" hidden>
    <h2>Offline</h2>
    <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
    <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
@@ -279,6 +304,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <p id="store" class="note"></p>
    <h2>App</h2>
    <p class="note" id="ver"></p>
+   </section>
   </div>
  </aside>
  <main id="main">
@@ -297,7 +323,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    </div>
    <div class="efoot"><div id="eInfo"><b id="eStats"></b> <span id="eHint"></span></div><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
   </div>
-  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="ppage" type="button">Page</button><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
+  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button><button id="pedit" type="button">Edit</button><button id="pmore" type="button" aria-label="More actions">⋯</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
@@ -364,6 +390,16 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
  <div id="wxBody" data-p="wx" hidden></div>
  <p id="condSrc" class="note">Source: Météo-France, Bulletin d'estimation du risque d'avalanche. Always read the full bulletin before you go.</p>
 </dialog>
+<dialog id="moreDlg" aria-labelledby="moreTitle">
+ <div class="dlgHead"><h2 id="moreTitle">Route</h2><button id="moreClose" type="button" aria-label="Close">✕</button></div>
+ <div class="moreList">
+  <button id="mPage" type="button"><i>🔗</i>Route page and Copy for Claude</button>
+  <button id="mOffline" type="button"><i>⤓</i>Save the map around this route</button>
+  <button id="mAsp" type="button"><i>⚠</i><span>Flag BERA dangerous slopes</span></button>
+  <button id="mGpx" type="button"><i>📄</i>Export GPX</button>
+  <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
+ </div>
+</dialog>
 <dialog id="camDlg" aria-labelledby="camTitle">
  <div class="dlgHead"><h2 id="camTitle">Webcam</h2><button id="camClose" type="button" aria-label="Close">✕</button></div>
  <div id="camView">
@@ -407,7 +443,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-18';
+const APPV='2026.12.18-19';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -537,24 +573,33 @@ const nearest=(t,ll)=>{let b=-1,bd=Infinity;t.pts.forEach((q,i)=>{const dd=(q[0]
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
 const fold=new Set(ls.get('fold',[]));
 const tBounds=t=>t._b||(t._b=L.latLngBounds(t.pts.map(q=>[q[0],q[1]])));
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+let sortBy=ls.get('sortBy','recent');
 function list(){
  const ul=$('tracks');
  const folders=[...new Set([...T.values()].map(t=>t.folder||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  $('groups').innerHTML=folders.map(f=>`<option value="${esc(f)}">`).join('');
  if(!T.size){ul.innerHTML='<li class="empty" style="display:block;cursor:default">No routes yet. Add GPX files, drop them on the map, or draw a route.</li>';return}
  const q=$('q').value.trim().toLowerCase(),area=$('inArea').checked,mb=map.getBounds();
- const arr=[...T.values()].filter(t=>t.pts.length>1&&(!q||t.name.toLowerCase().includes(q)||(t.folder||'').toLowerCase().includes(q))&&(!area||mb.intersects(tBounds(t)))).sort((a,b)=>b.added-a.added);
+ const arr=[...T.values()].filter(t=>t.pts.length>1&&(!q||t.name.toLowerCase().includes(q)||(t.folder||'').toLowerCase().includes(q))&&(!area||mb.intersects(tBounds(t)))).sort(sortBy==='az'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.added-a.added);
  if(!arr.length){ul.innerHTML=`<li class="empty" style="display:block;cursor:default">${area?'No routes in this map area.':'No routes match.'}</li>`;return}
  const by=new Map();for(const t of arr){const k=t.folder||'';if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
  const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
  const grouped=keys.length>1||keys[0]!=='';
- const item=t=>`<li data-id="${esc(t.id)}" class="${t.id===sel?'sel':''}"><input type="checkbox" aria-label="Show on map" ${t.visible?'checked':''}><span class="tname">${esc(t.name)}</span><span class="tbtns"><button class="tgo" aria-label="Directions to the start">Directions</button><button class="tedit" aria-label="Edit route">Edit</button></span><span class="tstats"><span>${km(t.a.len)}</span>${t.a.hasEle?`<span>+${Math.round(t.a.up)} m</span><span>−${Math.round(t.a.dn)} m</span><span>top ${Math.round(t.a.max)} m</span><span>steepest ${Math.round(t.a.steep)}°</span>`:'<span>no elevation data</span>'}</span></li>`;
+ const item=t=>`<li data-id="${esc(t.id)}" class="r${t.id===sel?' sel':''}"><button class="eye${t.visible?'':' off'}" type="button" aria-pressed="${t.visible}" aria-label="${t.visible?'Hide on map':'Show on map'}" title="${t.visible?'Hide on map':'Show on map'}">${EYE}</button><span class="dot" style="background:${t.a.hasEle?colOf(t.a.steep):'#7d8790'}" title="Steepest part"></span><span class="nm"><b>${esc(t.name)}</b><span>${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m · max ${Math.round(t.a.steep)}°`:' · no heights'}</span></span><span class="chev" aria-hidden="true">›</span></li>`;
  ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
-  return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis" type="button">${anyOn?'Hide all':'Show all'}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
+  return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis eye${anyOn?'':' off'}" type="button" aria-label="${anyOn?'Hide group on map':'Show group on map'}" title="${anyOn?'Hide group on map':'Show group on map'}">${EYE}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
 $('q').addEventListener('input',list);
 $('inArea').addEventListener('change',e=>{ls.set('inArea',e.target.checked);list()});
 $('inArea').checked=ls.get('inArea',false);
+const chipPaint=()=>{$('inViewChip').setAttribute('aria-pressed',$('inArea').checked);$('sortChip').textContent=sortBy==='az'?'A–Z':'Recent'};chipPaint();
+$('inViewChip').addEventListener('click',()=>{$('inArea').checked=!$('inArea').checked;ls.set('inArea',$('inArea').checked);chipPaint();list()});
+$('sortChip').addEventListener('click',()=>{sortBy=sortBy==='az'?'recent':'az';ls.set('sortBy',sortBy);chipPaint();list()});
+/* side panel tabs */
+function sideTab(t){for(const b of $('sideTabs').children)b.classList.toggle('on',b.dataset.tab===t);for(const sec of document.querySelectorAll('#scroll>section'))sec.hidden=sec.dataset.tab!==t;ls.set('sideTab',t);$('scroll').scrollTop=0}
+$('sideTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sideTab(b.dataset.tab)});
+sideTab(ls.get('sideTab','routes'));
 map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
  const gh=e.target.closest('li.gh');if(!gh)return;const k=gh.dataset.g;
@@ -563,9 +608,7 @@ $('tracks').addEventListener('click',e=>{
 });
 $('tracks').addEventListener('click',e=>{
  const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);if(!t)return;
- if(e.target.matches('input[type=checkbox]')){t.visible=e.target.checked;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);return}
- if(e.target.matches('.tedit')){editStart(t.id);return}
- if(e.target.matches('.tgo')){goOpen(t);return}
+ if(e.target.closest('.eye')){t.visible=!t.visible;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);list();return}
  select(t.id,true);
 });
 const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
@@ -606,7 +649,7 @@ function prof(){
  const t=curT();if(!t)return;const a=t.a,ctx=pc.getContext('2d'),dpr=devicePixelRatio||1;
  const W=pc.clientWidth,Hh=pc.clientHeight;pc.width=W*dpr;pc.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
  const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),dark=matchMedia('(prefers-color-scheme: dark)').matches,line=dark?'#3d4a57':cs.getPropertyValue('--line');
- const L0=50,R0=14,T0=40,B0=22,w=W-L0-R0,h=Hh-T0-B0;
+ const L0=50,R0=14,T0=innerWidth<=760?66:40,B0=22,w=W-L0-R0,h=Hh-T0-B0;
  if(!a.hasEle||t.pts.length<2){ctx.fillStyle=mute;ctx.font='14px system-ui';ctx.fillText(E?(t.pts.length<2?'Add points to see the elevation profile.':(navigator.onLine?'Loading heights…':'Heights need a connection; they will be estimated on save.')):'This GPX has no elevation data, so there is no profile.',L0,Hh/2);$('ptip').textContent=t.name;return}
  let lo=a.min,hi=a.max;const pad=Math.max(20,(hi-lo)*.1);lo-=pad;hi+=pad;
  const X=dd=>L0+dd/a.len*w,Y=e=>T0+h-(e-lo)/(hi-lo)*h;
@@ -784,6 +827,15 @@ function goOpen(t){
  try{$('goDlg').showModal()}catch(e){$('goDlg').setAttribute('open','')}
 }
 $('pgo').addEventListener('click',()=>{const t=T.get(sel);if(t)goOpen(t)});
+$('pedit').addEventListener('click',()=>{if(sel&&T.get(sel))editStart(sel)});
+$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging BERA dangerous slopes':'Flag BERA dangerous slopes';const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
+$('moreClose').addEventListener('click',()=>$('moreDlg').close());
+$('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))$('moreDlg').close()});
+$('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
+$('mOffline').addEventListener('click',()=>{$('moreDlg').close();svOpen(true)});
+$('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=!$('aspOn').checked;ls.set('aspOn',$('aspOn').checked);aspUpdate();if(!$('aspOn').checked)toast('Dangerous-slope flags off')});
+$('mGpx').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;const blob=new Blob([toGPX(t.name,t.folder||'',t.pts)],{type:'application/gpx+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('moreDlg').close()});
+$('mDel').addEventListener('click',e=>{const b=e.currentTarget,t=T.get(sel);if(!t)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Tap again to delete '+t.name;return}$('moreDlg').close();delTrack(t);toast('Route deleted')});
 $('goClose').addEventListener('click',()=>$('goDlg').close());
 for(const a of [$('goG'),$('goW')])a.addEventListener('click',()=>setTimeout(()=>$('goDlg').close(),300));
 $('goDlg').addEventListener('click',e=>{if(e.target===$('goDlg'))$('goDlg').close()});
@@ -1100,7 +1152,6 @@ async function claudeText(t){
  let s=L.join('\n');if(s.length>12000)s=s.slice(0,12000)+'\n…(cut)';
  return 'Here is a route from my slope map app. '+s;
 }
-$('ppage').addEventListener('click',pageOpen);
 $('pgClose').addEventListener('click',()=>{PG=null;$('pageDlg').close()});
 $('pageDlg').addEventListener('click',e=>{if(e.target===$('pageDlg'))$('pageDlg').close()});
 $('pgCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('pgLink').value);toast('Link copied')}catch(e){$('pgLink').select();toast('Select and copy the link')}});
