@@ -747,6 +747,13 @@ dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;wi
 #beraBody .txt{white-space:pre-line;font-size:14px;line-height:1.4}
 .pgBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pgBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center}
 #pgLink{width:100%;font-size:13px}
+dialog#camDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+#camImg{width:100%;border-radius:10px;background:var(--line);min-height:60px;display:block}#camImg[hidden]{display:none}
+#camForm label.wa input{width:100%;box-sizing:border-box}
+.camList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.camList li{display:flex;align-items:center;gap:8px}.camList button{flex:1;text-align:left;min-height:34px;padding:2px 10px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camPin{font-size:20px;line-height:28px;width:28px;height:28px;text-align:center;background:var(--panel);border-radius:50%;box-shadow:0 1px 4px #0006;border:2px solid #0a6cff}
+#pickBar{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));z-index:660;max-width:480px;margin:0 auto;background:var(--panel);border-radius:14px;box-shadow:0 4px 18px #0005;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:14px}#pickBar[hidden]{display:none}#pickBar span{flex:1}
+body.picking .fab{display:none!important}
 .seg{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:10px;margin:4px 0 8px}.seg button{flex:1;min-height:34px;border:0;background:none;border-radius:8px;font-weight:600}.seg button.on{background:var(--panel);box-shadow:0 1px 3px #0002}
 table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}table.cond th,table.cond td{padding:4px 3px;text-align:left;border-bottom:1px solid var(--line)}table.cond th{color:var(--mute);font-weight:600}table.cond td.n{text-align:right;font-variant-numeric:tabular-nums}
 .wxday{margin:10px 0 2px;font-weight:700}.wxday::first-letter{text-transform:uppercase}
@@ -908,6 +915,11 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
     <div id="heatTypes" class="chips"></div>
     <div class="row" style="margin-top:6px"><button id="heatDel" type="button">Delete heatmap data</button></div>
    </div>
+   <h2>Webcams</h2>
+   <p class="note" style="margin-top:0">Only the webcams you add. Synced to your account when signed in.</p>
+   <label class="ctl"><input id="camOn" type="checkbox"> Show my webcams on the map</label>
+   <ul id="camList" class="camList"></ul>
+   <div class="row" style="margin-top:6px"><button id="camAdd" type="button">Add a webcam</button></div>
    <h2>Offline</h2>
    <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
    <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
@@ -949,6 +961,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
   <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Mountain conditions: avalanche bulletin, snow, weather" title="Avalanche, snow and weather">BERA</button>
+  <div id="pickBar" hidden><span>Tap the map where the webcam is.</span><button id="pickCancel" type="button">Cancel</button></div>
   <div id="saveFrame" hidden></div>
   <div id="saveBar" hidden><div id="sbInfo"></div><div class="sbBtns"><button id="sbCancel" type="button">Cancel</button><button id="sbGo" type="button" class="primary">Save offline</button></div></div>
   <div id="drop">Drop GPX files</div>
@@ -1010,6 +1023,22 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
  <div id="wxBody" data-p="wx" hidden></div>
  <p id="condSrc" class="note">Source: Météo-France, Bulletin d'estimation du risque d'avalanche. Always read the full bulletin before you go.</p>
 </dialog>
+<dialog id="camDlg" aria-labelledby="camTitle">
+ <div class="dlgHead"><h2 id="camTitle">Webcam</h2><button id="camClose" type="button" aria-label="Close">✕</button></div>
+ <div id="camView">
+  <a id="camImgA" target="_blank" rel="noopener"><img id="camImg" alt="Webcam image"></a>
+  <p id="camImgNote" class="note"></p>
+  <div class="pgBtns"><a id="camOpen" class="btn primary" target="_blank" rel="noopener">Open webcam</a><button id="camEditBtn" type="button">Edit</button></div>
+ </div>
+ <div id="camForm" hidden>
+  <label class="wa">Name<input id="camName" type="text" placeholder="e.g. Col de la Colombière" autocomplete="off"></label>
+  <label class="wa">Webcam page link<input id="camUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></label>
+  <label class="wa">Image link (optional)<input id="camImgUrl" type="url" inputmode="url" placeholder="https://…/image.jpg" autocomplete="off"></label>
+  <p class="note">Image link: on the webcam page, long-press (or right-click) the picture and copy the image address. If it works, the latest picture shows right here. <button id="camMove" type="button" class="link">Move pin on the map</button></p>
+  <p id="camMsg" class="note" role="status"></p>
+  <div class="pgBtns"><button id="camDel" type="button" class="danger">Delete</button><button id="camSave" type="button" class="primary">Save</button></div>
+ </div>
+</dialog>
 <dialog id="pageDlg" aria-labelledby="pgTitle">
  <div class="dlgHead"><h2 id="pgTitle">Route page</h2><button id="pgClose" type="button" aria-label="Close">✕</button></div>
  <p id="pgName" class="who"></p>
@@ -1042,7 +1071,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-15';
+const APPV='2026.12.18-16';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1368,7 +1397,7 @@ $('ver').textContent='Version '+APPV;
 map.on('click',()=>{if(innerWidth<=760)side(false)});
 
 /* ---------- profile (pace + safety contact) ---------- */
-const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',mfKey:'',updated:0};
+const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',mfKey:'',cams:[],updated:0};
 let PROF={...PDEF,...ls.get('profile',{})};
 const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName',pMf:'mfKey'};
 const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k]};
@@ -1387,7 +1416,7 @@ $('pSave').addEventListener('click',()=>{
 });
 $('pCancel').addEventListener('click',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent='';$('acctDlg').close()});
 $('acctDlg').addEventListener('close',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent=''});
-function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;PROF={...PDEF,...p};ls.set('profile',PROF);paintProf()}
+function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;PROF={...PDEF,...p};ls.set('profile',PROF);paintProf();if(window.camRender)camRender()}
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
 function estimate(t){
  const a=t.a,P=t.pts;if(!a.hasEle)return{h:a.len/1000/PROF.flat+PROF.breaks/60,noEle:true};
@@ -1773,6 +1802,57 @@ $('heatTypes').addEventListener('change',e=>{const v=e.target.value;e.target.che
 $('heatDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete heatmap data'},3000);return}
  tx('heat','readwrite',st=>st.clear()).then(()=>{HEAT.length=0;map.removeLayer(heatLayer);$('heatInfo').textContent='Heatmap data deleted from this device.';$('heatCtl').hidden=true;b.dataset.sure='';b.textContent='Delete heatmap data'})});
 heatLoad().then(()=>{if(HEAT.length&&ls.get('heatOn',false)){$('heatOn').checked=true;heatLayer.addTo(map)}});
+
+/* ---------- my webcams (pinned by the user, stored in the profile) ---------- */
+const camLayer=L.layerGroup();let CAM=null,picking=null;
+const okUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}};
+const camIcon=L.divIcon({className:'',html:'<div class="camPin">📷</div>',iconSize:[28,28],iconAnchor:[14,14]});
+function camSaveAll(){PROF={...PROF,cams:PROF.cams.slice(),updated:Date.now()};ls.set('profile',PROF);sync.saveProfile(PROF);camRender()}
+function camRender(){
+ camLayer.clearLayers();const cams=PROF.cams||[];
+ for(const c of cams)L.marker([c.lat,c.lon],{icon:camIcon,title:c.name,keyboard:false}).on('click',()=>camShow(c.id)).addTo(camLayer);
+ $('camList').innerHTML=cams.map(c=>`<li><button type="button" data-id="${esc(c.id)}">📷 ${esc(c.name)}</button></li>`).join('');
+ if($('camOn').checked)camLayer.addTo(map);else map.removeLayer(camLayer);
+}
+window.camRender=camRender;
+function dlgOpen(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function camShow(id){
+ const c=(PROF.cams||[]).find(x=>x.id===id);if(!c)return;CAM={...c};
+ $('camTitle').textContent=c.name;$('camView').hidden=false;$('camForm').hidden=true;
+ $('camOpen').href=c.url;$('camImgA').href=c.url;
+ const img=$('camImg');img.hidden=!c.img;$('camImgNote').textContent=c.img?'Loading the latest picture…':'No image link: tap Open webcam, or add an image link with Edit.';
+ if(c.img){img.onload=()=>{$('camImgNote').textContent='Tap the picture to open the webcam page.'};img.onerror=()=>{img.hidden=true;$('camImgNote').textContent=navigator.onLine?'The image link did not load (the site may block it or the link expired). Open webcam still works.':'Offline: webcams need a connection.'};img.src=c.img.includes('?')?c.img:c.img+'?_='+Math.floor(Date.now()/60000)} /* bust the cache for plain image links so the picture is fresh */
+ dlgOpen($('camDlg'));
+}
+function camForm(c){
+ CAM=c;$('camTitle').textContent=c.id?'Edit webcam':'New webcam';$('camView').hidden=true;$('camForm').hidden=false;
+ $('camName').value=c.name||'';$('camUrl').value=c.url||'';$('camImgUrl').value=c.img||'';$('camMsg').textContent='';$('camDel').hidden=!c.id;
+ dlgOpen($('camDlg'));setTimeout(()=>$('camName').focus(),50);
+}
+function pickStart(cb){picking=cb;if(innerWidth<=760)side(false);$('camDlg').close();document.body.classList.add('picking');$('pickBar').hidden=false;map.getContainer().style.cursor='crosshair'}
+function pickEnd(){picking=null;document.body.classList.remove('picking');$('pickBar').hidden=true;map.getContainer().style.cursor=''}
+map.on('click',ev=>{if(!picking)return;const cb=picking;pickEnd();cb(ev.latlng)});
+$('pickCancel').addEventListener('click',()=>{const c=CAM;pickEnd();if(c&&c.id)camForm(c)});
+$('camAdd').addEventListener('click',()=>{if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true);camRender()}pickStart(ll=>camForm({lat:ll.lat,lon:ll.lng}))});
+$('camMove').addEventListener('click',()=>{const c={...CAM,name:$('camName').value,url:$('camUrl').value,img:$('camImgUrl').value};pickStart(ll=>{c.lat=ll.lat;c.lon=ll.lng;camForm(c)})});
+$('camEditBtn').addEventListener('click',()=>camForm(CAM));
+$('camSave').addEventListener('click',()=>{
+ const name=$('camName').value.trim(),url=$('camUrl').value.trim(),img=$('camImgUrl').value.trim();
+ if(!name){$('camMsg').textContent='Give it a name.';$('camName').focus();return}
+ if(!okUrl(url)){$('camMsg').textContent='Paste the webcam page link (starting with https://).';$('camUrl').focus();return}
+ if(img&&!okUrl(img)){$('camMsg').textContent='The image link must start with https://, or leave it empty.';$('camImgUrl').focus();return}
+ const c={id:CAM.id||('c'+Date.now().toString(36)),name:name.slice(0,80),url,img,lat:+CAM.lat.toFixed(6),lon:+CAM.lon.toFixed(6)};
+ const list=(PROF.cams||[]).filter(x=>x.id!==c.id);list.push(c);list.sort((a,b)=>a.name.localeCompare(b.name));PROF.cams=list;camSaveAll();
+ toast(sync.uid()?'Webcam saved':'Webcam saved on this device (sign in to sync it)');camShow(c.id);
+});
+$('camDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete'},3000);return}
+ b.dataset.sure='';b.textContent='Delete';PROF.cams=(PROF.cams||[]).filter(x=>x.id!==CAM.id);camSaveAll();$('camDlg').close();toast('Webcam deleted')});
+$('camClose').addEventListener('click',()=>$('camDlg').close());
+$('camDlg').addEventListener('click',e=>{if(e.target===$('camDlg'))$('camDlg').close()});
+$('camList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=(PROF.cams||[]).find(x=>x.id===b.dataset.id);if(!c)return;if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true)}camRender();if(innerWidth<=760)side(false);map.setView([c.lat,c.lon],Math.max(map.getZoom(),13));camShow(c.id)});
+$('camOn').checked=ls.get('camOn',false);
+$('camOn').addEventListener('change',e=>{ls.set('camOn',e.target.checked);camRender()});
+camRender();
 
 /* ---------- route editor ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);

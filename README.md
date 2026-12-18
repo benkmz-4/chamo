@@ -33,3 +33,6 @@ Import your Strava bulk export (.zip, or the GPX/TCX/FIT files). Stays on the de
 
 ## Offline areas and compass
 "Choose an area to save…" shows a frame on the map with the tile count and size before saving; "Show saved areas on the map" draws what is stored (from zoom-13 slope tiles). The GPS dot shows a direction cone from the phone compass (iPhone asks for permission on the first tap).
+
+## Webcams
+Only the webcams you pin: "Add a webcam", tap the map, give a name, the webcam page link and optionally a direct image link. Hidden by default; stored in your profile (synced when signed in).
