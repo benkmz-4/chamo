@@ -40,6 +40,11 @@ button:disabled{opacity:.5;cursor:default}
 .tname{font-weight:600;overflow-wrap:anywhere}
 .tstats{grid-column:2/4;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}
 .tdel{min-height:32px;padding:2px 8px;font-size:13px;background:none}
+#authForm{display:grid;gap:8px}
+#authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+button.link{background:none;border:0;color:var(--acc);padding:4px 0;min-height:32px;justify-self:start}
+.who{margin:0 0 8px;overflow-wrap:anywhere;font-weight:600}
+#authMsg:empty{display:none}
 .empty{color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
 label.ctl{display:flex;align-items:center;gap:10px;min-height:40px}
 input[type=range]{flex:1;accent-color:var(--acc)}
@@ -87,6 +92,20 @@ input[type=checkbox]{accent-color:var(--acc)}
    <div class="row" style="margin-top:4px">
     <label class="btn primary" style="display:flex;align-items:center;justify-content:center">Add GPX files<input id="file" type="file" multiple hidden></label>
    </div>
+   <section id="acct" hidden>
+    <h2>Account</h2>
+    <form id="authForm" autocomplete="on">
+     <input id="email" type="email" autocomplete="username" placeholder="Email" required aria-label="Email">
+     <input id="pass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" minlength="6" required aria-label="Password">
+     <div class="row"><button class="primary" id="signIn" type="submit">Sign in</button><button id="signUp" type="button">Create account</button></div>
+     <button id="forgot" type="button" class="link">Forgot password?</button>
+    </form>
+    <div id="me" hidden>
+     <p class="who"><span id="meEmail"></span><br><span id="syncState" class="note"></span></p>
+     <button id="signOut" type="button">Sign out</button>
+    </div>
+    <p id="authMsg" class="note" role="status"></p>
+   </section>
    <h2>Tracks</h2>
    <ul id="tracks"></ul>
 
@@ -113,7 +132,7 @@ input[type=checkbox]{accent-color:var(--acc)}
    </div>
 
    <h2>Offline</h2>
-   <p class="note" style="margin-top:0">Saves IGN map and slope tiles so they show with no signal. Tracks are always kept on this device.</p>
+   <p class="note" style="margin-top:0">Saves IGN map and slope tiles on this device so they show with no signal. Tracks are always kept on this device too.</p>
    <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
    <div class="row" style="margin-top:6px">
     <button id="dlTrack" disabled>Save around selected track</button>
@@ -139,6 +158,10 @@ input[type=checkbox]{accent-color:var(--acc)}
  </main>
 </div>
 <script>/*LEAFLET_JS*/</script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <script>
 {
 /* ---------- storage ---------- */
@@ -258,11 +281,11 @@ $('tracks').addEventListener('click',e=>{
  if(e.target.matches('.tdel')){delTrack(t);return}
  select(t.id,true);
 });
-const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,visible:t.visible})).catch(()=>{});
+const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
 function delTrack(t){
  const li=document.querySelector(`li[data-id="${CSS.escape(t.id)}"] .tdel`);
  if(li&&li.dataset.sure!=='1'){li.dataset.sure='1';li.textContent='Sure?';setTimeout(()=>{if(li.isConnected){li.dataset.sure='';li.textContent='Delete'}},3000);return}
- map.removeLayer(t.group);T.delete(t.id);tx('tracks','readwrite',s=>s.delete(t.id)).catch(()=>{});
+ removeLocal(t.id);sync.del(t);
  if(sel===t.id){sel=null;$('profile').classList.remove('on');$('dlTrack').disabled=true;map.invalidateSize()}
  list();
 }
@@ -277,11 +300,12 @@ async function addFiles(files){
  let ok=0,last=null;
  for(const f of files){
   try{const txt=await f.text();const g=parseGPX(txt,f.name.replace(/\.gpx$/i,''));
-   const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:g.name,gpx:txt,added:Date.now(),visible:true,pts:g.pts,a:analyse(g.pts)};
-   T.set(t.id,t);draw(t);await save(t);ok++;last=t;
+   const now=Date.now();
+   const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:g.name,gpx:txt,added:now,updated:now,visible:true,owner:sync.uid(),pts:g.pts,a:analyse(g.pts)};
+   T.set(t.id,t);draw(t);await save(t);sync.push(t);ok++;last=t;
   }catch(e){toast(f.name+': '+e.message,5000)}
  }
- if(last){list();select(last.id,true);toast(ok+' track'+(ok>1?'s':'')+' added and saved on this device')}
+ if(last){list();select(last.id,true);toast(ok+' track'+(ok>1?'s':'')+' added'+(sync.uid()?' and synced to your account':' and saved on this device'))}
 }
 $('file').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 let dc=0;
@@ -362,11 +386,95 @@ $('locate').addEventListener('click',()=>{
 $('menu').addEventListener('click',()=>$('side').classList.toggle('open'));
 map.on('click',()=>{if(innerWidth<=760)$('side').classList.remove('open')});
 
+/* ---------- local track helpers (used by sync) ---------- */
+function removeLocal(id){
+ const t=T.get(id);if(!t)return;
+ if(t.group)map.removeLayer(t.group);T.delete(id);tx('tracks','readwrite',s=>s.delete(id)).catch(()=>{});
+ if(sel===id){sel=null;hover(-1);$('profile').classList.remove('on');$('dlTrack').disabled=true;map.invalidateSize()}
+}
+function upsertLocal(r){
+ const old=T.get(r.id);const g=parseGPX(r.gpx,r.name);
+ const t={id:r.id,name:r.name||g.name,gpx:r.gpx,added:r.added||Date.now(),updated:r.updated||Date.now(),visible:old?old.visible:true,owner:r.owner,pts:g.pts,a:analyse(g.pts)};
+ if(old&&old.group)map.removeLayer(old.group);
+ T.set(t.id,t);draw(t);save(t);
+}
+
+/* ---------- account + cloud sync (Firebase) ---------- */
+const sync=(()=>{
+ const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
+ const off={uid:()=>null,push(){},del(){},start(){}};
+ if(!cfg||!fb)return off;
+ $('acct').hidden=false;
+ let fs,auth;
+ try{fb.initializeApp(cfg);fs=fb.firestore();auth=fb.auth();if(window.FIREBASE_EMULATOR){fs.useEmulator('127.0.0.1',8080);auth.useEmulator('http://127.0.0.1:9099')}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){$('authMsg').textContent='Account service failed to start: '+e.message;return off}
+ let user=null,unsub=null,pending=0,cached=true;
+ const col=()=>fs.collection('users').doc(user.uid).collection('tracks');
+ const canGz=typeof CompressionStream!=='undefined';
+ const gz=async s=>new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+ const gunz=async u=>new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ const MAX=1000000;
+ async function body(t){
+  const d={name:t.name,added:t.added,updated:t.updated||t.added,deleted:false};
+  if(canGz){const u=await gz(t.gpx);if(u.length>MAX)throw new Error('too big');d.gz=fb.firestore.Blob.fromUint8Array(u)}
+  else{if(t.gpx.length>MAX)throw new Error('too big');d.gpx=t.gpx}
+  return d;
+ }
+ async function decode(d){if(d.gz)return gunz(d.gz.toUint8Array());return d.gpx||''}
+ const state=()=>{const el=$('syncState');if(!user){el.textContent='';return}el.textContent=pending?'Changes waiting, they will sync when online':(cached&&!navigator.onLine?'Offline, using tracks saved on this device':'All tracks synced')};
+ async function push(t){
+  if(!user)return;
+  try{await col().doc(t.id).set(await body(t))}catch(e){toast(e.message==='too big'?`${t.name} is too large to sync, kept on this device only`:`Sync failed for ${t.name}: ${e.message}`,6000)}
+ }
+ function del(t){if(!user||t.owner!==user.uid)return;col().doc(t.id).set({deleted:true,updated:Date.now()}).catch(()=>{})}
+ let firstServer=false;
+ function listen(){
+  firstServer=false;
+  unsub=col().onSnapshot({includeMetadataChanges:true},async snap=>{
+   pending=snap.metadata.hasPendingWrites?1:0;cached=snap.metadata.fromCache;state();
+   let changed=false;const remote=new Map();
+   for(const doc of snap.docs){
+    const d=doc.data();remote.set(doc.id,d);const loc=T.get(doc.id);
+    if(d.deleted){if(loc){removeLocal(doc.id);changed=true}continue}
+    if(!loc||(d.updated||0)>(loc.updated||0)){try{upsertLocal({id:doc.id,name:d.name,gpx:await decode(d),added:d.added,updated:d.updated,owner:user.uid});changed=true}catch(e){}}
+   }
+   if(!snap.metadata.fromCache&&!firstServer){
+    firstServer=true;
+    for(const t of T.values())if(t.owner===user.uid&&(!remote.has(t.id)||((remote.get(t.id).updated||0)<(t.updated||0)&&!remote.get(t.id).deleted)))push(t);
+   }
+   if(changed)list();
+  },e=>{$('authMsg').textContent='Sync stopped: '+e.message});
+ }
+ const start=()=>auth.onAuthStateChanged(u=>{
+  const prev=user;if(unsub){unsub();unsub=null}
+  user=u;
+  if(u){
+   $('authForm').hidden=true;$('me').hidden=false;$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';
+   try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
+   let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
+   if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
+   listen();
+  }else{
+   $('authForm').hidden=false;$('me').hidden=true;
+   const lastUid=prev?prev.uid:ls.get('lastUid',null);
+   if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
+  }
+  list();state();
+ });
+ const msg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Use Create account.','auth/email-already-in-use':'An account already exists with this email. Use Sign in.','auth/weak-password':'Password too short (6 characters minimum).','auth/invalid-email':'That email address does not look right.','auth/network-request-failed':'No connection. Sign in needs the internet once, then works offline.','auth/too-many-requests':'Too many tries. Wait a few minutes.'}[e.code]||e.message);
+ const creds=()=>[$('email').value.trim(),$('pass').value];
+ $('authForm').addEventListener('submit',e=>{e.preventDefault();const[m,p]=creds();$('authMsg').textContent='Signing in…';auth.signInWithEmailAndPassword(m,p).catch(er=>$('authMsg').textContent=msg(er))});
+ $('signUp').addEventListener('click',()=>{const[m,p]=creds();if(!$('authForm').reportValidity())return;$('authMsg').textContent='Creating account…';auth.createUserWithEmailAndPassword(m,p).catch(er=>$('authMsg').textContent=msg(er))});
+ $('forgot').addEventListener('click',()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='Type your email first, then tap Forgot password.';return}auth.sendPasswordResetEmail(m).then(()=>$('authMsg').textContent='Reset email sent to '+m+'. Check your inbox and spam folder.').catch(er=>$('authMsg').textContent=msg(er))});
+ $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again: your synced tracks leave this device';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut()});
+ addEventListener('online',state);addEventListener('offline',state);
+ return{uid:()=>user?user.uid:null,push,del,start};
+})();
+
 /* ---------- boot ---------- */
 (async()=>{
  const rows=await tx('tracks','readonly',s=>s.getAll()).catch(()=>null)||[];
- for(const r of rows){try{const g=parseGPX(r.gpx,r.name);const t={...r,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
- list();storeInfo();
+ for(const r of rows){if(T.has(r.id))continue;try{const g=parseGPX(r.gpx,r.name);const t={...r,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
+ list();storeInfo();sync.start();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
 window.__st={T,analyse,parseGPX,addFiles};
