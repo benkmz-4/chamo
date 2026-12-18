@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#13202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,8 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#11181f);--panel:light-dark(#ffffff,#18222b);--ink:light-dark(#13202b,#e8edf1);--mute:light-dark(#5d6b77,#93a1ad);--line:light-dark(#dfe4e8,#2a3540);--acc:#0a6cff;--acc-ink:#fff}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 #app{display:grid;grid-template-columns:340px 1fr;height:100dvh}
 #side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;z-index:2}
@@ -107,6 +108,10 @@ input[type=checkbox]{accent-color:var(--acc)}
 .fab{position:absolute;right:12px;z-index:500;width:44px;height:44px;padding:0;border-radius:12px;background:var(--panel);box-shadow:0 1px 4px #0003;display:grid;place-items:center;font-size:18px}
 #locate{top:12px}
 #menu{top:12px;left:12px;right:auto;display:none}
+#sideClose{display:none;position:absolute;right:12px;top:12px;min-height:36px;padding:2px 12px}
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:1300;background:#13202b;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px #0005}
+#upd.on{display:flex}#upd button{min-height:36px;background:var(--acc);color:#fff;border:0}
+.appRow{display:flex;gap:8px;align-items:center;margin-top:10px}
 #drop{position:absolute;inset:0;z-index:900;background:#0a6cffcc;color:#fff;display:none;place-items:center;font-size:22px;font-weight:600}
 #drop.on{display:grid}
 #toast{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:950;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
@@ -114,8 +119,16 @@ input[type=checkbox]{accent-color:var(--acc)}
 .me{width:16px;height:16px;border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff66}
 @media(max-width:760px){
  #app{grid-template-columns:1fr}
- #side{position:fixed;inset:auto 0 0 0;max-height:70dvh;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;box-shadow:0 -4px 20px #0003;padding-bottom:env(safe-area-inset-bottom)}
+ html,body{position:fixed;inset:0;width:100%}
+ select{font-size:16px}
+ #side{position:fixed;z-index:1200;inset:auto 0 0 0;max-height:82dvh;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;box-shadow:0 -4px 20px #0003;padding-bottom:env(safe-area-inset-bottom)}
  #side.open{transform:none}
+ #side header{padding-top:8px;position:relative}
+ #side header::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+ #sideClose{display:block}
+ #acctBtn{display:none!important}
+ #shade{position:fixed;inset:0;background:#0005;z-index:1100;display:none}
+ #side.open~#main #shade,#shade.on{display:block}
  #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
  #locate{top:max(12px,env(safe-area-inset-top))}
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
@@ -132,6 +145,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <div id="app">
  <aside id="side">
   <header>
+   <button id="sideClose" type="button" aria-label="Close panel">Close</button>
    <div class="hrow"><h1>Slope tracks</h1><button id="acctBtn" class="acctBtn" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span><span class="acctLbl">Sign in</span></button></div>
    <p class="sub">Load GPX files, see them over the IGN slope map, keep them offline.</p>
   </header>
@@ -187,6 +201,8 @@ input[type=checkbox]{accent-color:var(--acc)}
     <button id="clearTiles">Clear saved tiles</button>
    </div>
    <p id="store" class="note"></p>
+   <h2>App</h2>
+   <p class="note" id="ver"></p>
   </div>
  </aside>
  <main id="main">
@@ -211,8 +227,10 @@ input[type=checkbox]{accent-color:var(--acc)}
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
   <div id="drop">Drop GPX files</div>
   <div id="toast" role="status"></div>
+  <div id="shade"></div>
  </main>
 </div>
+<div id="upd" role="status"><span>New version ready</span><button id="updGo" type="button">Reload</button></div>
 <dialog id="acctDlg" aria-labelledby="dlgTitle">
  <div class="dlgHead"><h2 id="dlgTitle">Account</h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
  <div id="outView">
@@ -239,6 +257,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
+const APPV='2026.12.18-7';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tracks',{keyPath:'id'});d.createObjectStore('tiles')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -400,7 +419,7 @@ function select(id,fit){
  if(fit)map.fitBounds(L.latLngBounds(t.pts.map(q=>[q[0],q[1]])),{padding:[30,30]});
  $('dlTrack').disabled=false;list();
  $('profile').classList.add('on');map.invalidateSize();prof();
- if(innerWidth<=760)$('side').classList.remove('open');
+ if(innerWidth<=760)side(false);
 }
 async function addFiles(files){
  let ok=0,last=null;
@@ -489,8 +508,16 @@ $('locate').addEventListener('click',()=>{
  if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null;if(me){map.removeLayer(me);me=null}toast('Location off');return}
  wid=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(!me){me=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]}),interactive:false}).addTo(map);map.setView(ll,Math.max(map.getZoom(),15))}else me.setLatLng(ll)},err=>{toast('Location refused or unavailable: '+err.message,5000);wid=null},{enableHighAccuracy:true});
 });
-$('menu').addEventListener('click',()=>$('side').classList.toggle('open'));
-map.on('click',()=>{if(innerWidth<=760)$('side').classList.remove('open')});
+const side=(o)=>{$('side').classList.toggle('open',o);$('shade').classList.toggle('on',o)};
+$('menu').addEventListener('click',()=>side(!$('side').classList.contains('open')));
+$('sideClose').addEventListener('click',()=>side(false));
+$('shade').addEventListener('click',()=>side(false));
+/* stop accidental page zoom on iPhone (the map keeps its own pinch zoom) */
+for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>{if(!e.target.closest||!e.target.closest('#map'))e.preventDefault()},{passive:false});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<300&&!e.target.closest('#map'))e.preventDefault();lastTouch=n},{passive:false});
+$('updGo').addEventListener('click',()=>location.reload());
+$('ver').textContent='Version '+APPV;
+map.on('click',()=>{if(innerWidth<=760)side(false)});
 
 /* ---------- route editor ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);
@@ -501,7 +528,7 @@ function editStart(id){
  E={id,name:t?t.name:'',folder:t?(t.folder||''):'',pts:t?cloneP(t.pts):[],undo:[],si:-1,add:!t};
  if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}$('profile').classList.remove('on');hover(-1);map.invalidateSize()}
  $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').textContent='Delete route';$('eDel').dataset.sure='';
- $('edit').hidden=false;document.body.classList.add('editing');if(innerWidth<=760)$('side').classList.remove('open');
+ $('edit').hidden=false;document.body.classList.add('editing');if(innerWidth<=760)side(false);
  map.doubleClickZoom.disable();
  if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[30,30],paddingBottomRight:[30,$('edit').offsetHeight+30]});
  renderEdit();
@@ -694,7 +721,11 @@ const sync=(()=>{
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
 window.__st={T,analyse,parseGPX,addFiles};
-if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)$('upd').classList.add('on')});
+}
 addEventListener('online',()=>toast('Back online'));addEventListener('offline',()=>toast('Offline: showing saved tiles and tracks'));
 }
 </script>
