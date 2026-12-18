@@ -36,3 +36,6 @@ Import your Strava bulk export (.zip, or the GPX/TCX/FIT files). Stays on the de
 
 ## Webcams
 Only the webcams you pin: "Add a webcam", tap the map, give a name, the webcam page link and optionally a direct image link. Hidden by default; stored in your profile (synced when signed in).
+
+## Dangerous slopes on the route (BERA)
+Optional ("Flag dangerous slopes on the selected route"). For the selected route, terrain aspect and steepness come from IGN heights 15 m around a point every ~40 m. Sections on terrain of 30° or more whose aspect is one of the bulletin's dangerous slopes, in the altitude band with the higher risk, are shown in red on the map and the chart. Needs the Météo-France key; an aid, not a substitute for reading the bulletin.

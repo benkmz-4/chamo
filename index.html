@@ -890,6 +890,8 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <label class="ctl"><input id="slopeOn" type="checkbox" checked> Slope map (IGN, ≥30°)</label>
    <label class="ctl"><input id="pistesOn" type="checkbox"> Ski resort pistes (OpenSnowMap, online only)</label>
    <label class="ctl"><input id="randoOn" type="checkbox"> Ski touring routes (IGN)</label>
+   <label class="ctl"><input id="aspOn" type="checkbox"> Flag dangerous slopes on the selected route (BERA)</label>
+   <p id="aspNote" class="note" hidden></p>
    <label class="ctl">Opacity <input id="slopeOp" type="range" min="0.2" max="1" step="0.05" value="0.65"></label>
    <div class="legend" aria-label="Slope map legend">
     <span><i style="background:#f1e70b"></i>30–35°</span>
@@ -1071,7 +1073,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-17';
+const APPV='2026.12.18-18';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1236,12 +1238,12 @@ const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,ad
 function delTrack(t){
  removeLocal(t.id);sync.del(t);
  if(sel===t.id){sel=null;$('profile').classList.remove('on');$('dlTrack').disabled=true;map.invalidateSize()}
- list();
+ list();aspUpdate();
 }
 function select(id,fit){
  sel=id;const t=T.get(id);if(!t.visible){t.visible=true;t.group.addTo(map);save(t)}
  if(fit)map.fitBounds(L.latLngBounds(t.pts.map(q=>[q[0],q[1]])),{padding:[30,30]});
- $('dlTrack').disabled=false;list();
+ $('dlTrack').disabled=false;list();aspUpdate();
  $('profile').classList.add('on');map.invalidateSize();prof();
  if(innerWidth<=760)side(false);
 }
@@ -1283,6 +1285,7 @@ function prof(){
  {let i0=1;const E=a.ele;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){
    ctx.beginPath();ctx.moveTo(X(a.d[i0-1]),T0+h);for(let k=i0-1;k<i;k++){if(isFinite(E[k]))ctx.lineTo(X(a.d[k]),Y(E[k]))}ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();
    ctx.globalAlpha=dark?1:.8;ctx.fillStyle=a.col[i0];ctx.fill();ctx.globalAlpha=1;i0=i}}}
+ if(!E&&t.flags&&t.flags.length){ctx.fillStyle='#d0021b';ctx.globalAlpha=.18;for(const[d0,d1]of t.flags)ctx.fillRect(X(d0),T0,Math.max(2,X(d1)-X(d0)),h);ctx.globalAlpha=1;for(const[d0,d1]of t.flags)ctx.fillRect(X(d0),T0+h-5,Math.max(2,X(d1)-X(d0)),5)}
  ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y(e)):ctx.moveTo(X(a.d[i]),Y(e));st=true});ctx.stroke();
  if(hoverI>=0){const x=X(a.d[hoverI]);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T0);ctx.lineTo(x,T0+h);ctx.stroke();
   $('ptip').textContent=`${km(a.d[hoverI])} · ${isFinite(a.ele[hoverI])?Math.round(a.ele[hoverI])+' m':'–'} · ${isFinite(a.slope[hoverI])?Math.round(a.slope[hoverI])+'°':'–'}`}
@@ -1296,7 +1299,7 @@ function hover(i){
 }
 const pmove=e=>{const t=curT();if(!t||!pc._w)return;const r=pc.getBoundingClientRect();const dd=Math.max(0,Math.min(1,(e.clientX-r.left-pc._L0)/pc._w))*t.a.len;let b=0;const D=t.a.d;let lo=0,hi=D.length-1;while(lo<hi){const m=(lo+hi)>>1;D[m]<dd?lo=m+1:hi=m}b=lo;hover(b)};
 pc.addEventListener('pointermove',pmove);pc.addEventListener('pointerdown',pmove);pc.addEventListener('pointerleave',()=>hover(-1));
-$('pclose').addEventListener('click',()=>{$('profile').classList.remove('on');hover(-1);sel=null;list();map.invalidateSize()});
+$('pclose').addEventListener('click',()=>{$('profile').classList.remove('on');hover(-1);sel=null;list();map.invalidateSize();aspUpdate()});
 const pro=new ResizeObserver(()=>prof());pro.observe(pc);
 
 /* ---------- offline tiles ---------- */
@@ -1672,6 +1675,61 @@ async function beraForTrack(t){
  try{const M=MASSIFS||(await kvGet('mf.massifs')||{}).v;if(!M)return null;const q=t.pts[0];const m=massifAt(M,q[0],q[1]);if(!m)return null;
   const c=beraMem.get(m.id)||await kvGet('mf.bra.'+m.id);return{m,c}}catch(e){return null}
 }
+
+/* ---------- dangerous aspects (BERA) on the selected route ----------
+   Terrain aspect and steepness from IGN heights 15 m east/west/north/south of a point every 40 m.
+   Flagged: terrain >= 30° whose aspect is one of the bulletin's dangerous slopes, in the altitude band with the higher risk. */
+const aspLayer=L.layerGroup().addTo(map);const ASPK=['N','NE','E','SE','S','SW','W','NW'];let aspRun=0;
+async function aspTerrain(t){
+ const key='asp.'+t.id+':'+t.pts.length+':'+t.pts[0][0].toFixed(5)+':'+t.pts[t.pts.length-1][1].toFixed(5);
+ const c=await kvGet(key);if(c)return c;
+ const a=t.a,S=[];let last=-1e9;for(let i=0;i<t.pts.length;i++){if(a.d[i]-last>=40||i===t.pts.length-1){S.push(i);last=a.d[i]}}
+ if(S.length>600)throw new Error('Route too long for this check (over ~24 km).');
+ const q=[];for(const i of S){const[la,lo]=t.pts[i],dl=15/111320,dn=15/(111320*Math.cos(la*rad));q.push([la,lo+dn],[la,lo-dn],[la+dl,lo],[la-dl,lo])}
+ const z=new Array(q.length).fill(NaN);
+ for(let s=0;s<q.length;s+=100){const g=q.slice(s,s+100);
+  const r=await fetch(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${g.map(x=>x[1].toFixed(6)).join('|')}&lat=${g.map(x=>x[0].toFixed(6)).join('|')}&resource=ign_rge_alti_wld&zonly=true`);
+  if(!r.ok)throw new Error('IGN heights unavailable ('+r.status+')');const j=await r.json();g.forEach((_,k)=>{const v=j.elevations&&j.elevations[k];if(typeof v==='number'&&v>-1000)z[s+k]=v})}
+ const out=S.map((i,k)=>{const[zE,zW,zN,zS]=z.slice(k*4,k*4+4);const gx=(zE-zW)/30,gy=(zN-zS)/30;
+  const sl=Math.atan(Math.hypot(gx,gy))/rad,asp=(Math.atan2(-gx,-gy)/rad+360)%360;
+  return{i,d:a.d[i],e:isFinite(t.pts[i][2])?t.pts[i][2]:(zE+zW+zN+zS)/4,sl:isFinite(sl)?sl:NaN,asp:ASPK[Math.round(asp/45)%8]}});
+ const v={t:Date.now(),s:out};kvPut(key,v);return v;
+}
+function aspNote(m){$('aspNote').hidden=!m;$('aspNote').textContent=m||''}
+async function aspUpdate(){
+ const run=++aspRun;aspLayer.clearLayers();for(const t of T.values())if(t.flags){t.flags=null}
+ const t=sel&&T.get(sel);
+ if(!$('aspOn').checked){aspNote('');if(t)prof();return}
+ if(!t){aspNote('Select a route to check it.');return}
+ if(!t.a.hasEle){aspNote('This route has no heights, so it cannot be checked.');return}
+ aspNote('Checking '+t.name+'…');
+ let bt;try{
+  if(!PROF.mfKey){aspNote('Needs your Météo-France API key (Profile) to read the bulletin.');return}
+  const M=await massifs();const q=t.pts[0];const m=massifAt(M,q[0],q[1])||massifAt(M,...t.pts[t.pts.length>>1]);
+  if(!m){aspNote('This route is outside the French avalanche bulletin massifs.');return}
+  const c=await bulletin(m.id);bt={m,c};
+ }catch(e){if(run===aspRun)aspNote(e.code==='nokey'?'Needs your Météo-France API key (Profile).':'Bulletin unavailable: '+(e.message||e));return}
+ const b=bt.c.b;if(run!==aspRun)return;
+ if(b.off){aspNote(`No bulletin for ${bt.m.name} right now (off season).`);return}
+ if(!b.slopes.length){aspNote(`${b.massif} bulletin (risk ${b.max}) names no particular dangerous slopes.`);return}
+ const r1=+b.r1||0,r2=+b.r2||0,alt=+b.alt||0;let band=e=>true,bandTxt='';
+ if(alt&&r2&&r1!==r2){band=r2>r1?e=>e>=alt:e=>e<alt;bandTxt=r2>r1?` above ${alt} m`:` below ${alt} m`}
+ let T_;try{T_=await aspTerrain(t)}catch(e){if(run===aspRun)aspNote('Could not get the terrain: '+e.message);return}
+ if(run!==aspRun||sel!==t.id)return;
+ const hit=T_.s.map(x=>x.sl>=30&&b.slopes.includes(x.asp)&&band(x.e));
+ const flags=[];for(let k=0;k<hit.length;k++){if(!hit[k])continue;const d0=Math.max(0,T_.s[k].d-20),d1=Math.min(t.a.len,T_.s[k].d+20);if(flags.length&&d0<=flags[flags.length-1][1]+25)flags[flags.length-1][1]=d1;else flags.push([d0,d1])}
+ t.flags=flags;
+ for(const[d0,d1]of flags){const ll=t.pts.filter((_,i)=>t.a.d[i]>=d0&&t.a.d[i]<=d1).map(q=>[q[0],q[1]]);if(ll.length<2){const i=t.a.d.findIndex(d=>d>=d0);if(i>=0)ll.push([t.pts[i][0],t.pts[i][1]],[t.pts[Math.min(i+1,t.pts.length-1)][0],t.pts[Math.min(i+1,t.pts.length-1)][1]])}
+  L.polyline(ll,{color:'#d0021b',weight:16,opacity:.45,lineCap:'round',interactive:false}).addTo(aspLayer)}
+ aspLayer.eachLayer(l=>l.bringToBack&&l.bringToBack());
+ const km_=flags.reduce((s,[a,b_])=>s+b_-a,0);
+ aspNote(flags.length?`${flags.length} section${flags.length>1?'s':''} (${(km_/1000).toFixed(1)} km) cross slopes of 30° or more facing ${b.slopes.join(', ')}${bandTxt}, the dangerous slopes in the ${b.massif} bulletin (risk ${b.max}, valid until ${fDT(b.valid)}). Shown in red on the map and the chart.`
+  :`No section crosses slopes of 30° or more facing ${b.slopes.join(', ')}${bandTxt} (${b.massif} bulletin, risk ${b.max}).`);
+ if(flags.length)toast(`⚠ ${flags.length} section${flags.length>1?'s':''} on the bulletin's dangerous slopes`,4000);
+ prof();
+}
+$('aspOn').checked=ls.get('aspOn',false);
+$('aspOn').addEventListener('change',e=>{ls.set('aspOn',e.target.checked);aspUpdate()});
 
 /* ---------- route page + summary for Claude ---------- */
 let PG=null;
