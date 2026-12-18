@@ -50,7 +50,7 @@ button:disabled{opacity:.5;cursor:default}
 .av.in.pending::after,.av.in.offline::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#f1a60b;border:2px solid var(--panel)}
 .av.big{width:44px;height:44px;font-size:18px}
 #acctFab{top:64px}
-dialog#acctDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+dialog#acctDlg{border:0;border-radius:16px;padding:0 18px 12px;max-height:calc(100dvh - 24px);overflow-y:auto;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 dialog::backdrop{background:#0008}
 .dlgHead{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
 .dlgHead h2{margin:0;font-size:18px;color:var(--ink)}
@@ -62,6 +62,8 @@ dialog::backdrop{background:#0008}
 #signOut{width:100%}
 #authForm{display:grid;gap:8px}
 .dh{font-size:15px;margin:18px 0 8px}
+.profBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:var(--panel);padding:8px 0 0}.profBtns button{min-width:100px}
+#pMsg:empty{display:none}
 .pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pace label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .pace span{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
@@ -115,7 +117,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 #profile{background:var(--panel);border-top:1px solid var(--line);height:170px;position:relative;display:none}
 #profile.on{display:block}
 #profile canvas{width:100%;height:100%;display:block;touch-action:none}
-#ptip{position:absolute;top:8px;left:12px;font-size:13px;background:var(--panel);padding:2px 6px;border-radius:6px;pointer-events:none}
+#ptip{position:absolute;top:10px;left:12px;right:150px;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--panel);padding:2px 6px;border-radius:6px;pointer-events:none}
 #pclose{position:absolute;top:6px;right:8px;min-height:32px;padding:2px 10px}
 .fab{position:absolute;right:12px;z-index:500;width:44px;height:44px;padding:0;border-radius:12px;background:var(--panel);box-shadow:0 1px 4px #0003;display:grid;place-items:center;font-size:18px}
 #locate{top:12px}
@@ -144,7 +146,7 @@ input[type=checkbox]{accent-color:var(--acc)}
  #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
  #locate{top:max(12px,env(safe-area-inset-top))}
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
- #profile{height:150px}
+ #profile{height:180px}
  #edit{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:10px;gap:6px}
  .erow.btns:not(.end){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}
  .erow.btns:not(.end) button{flex:none}
@@ -275,6 +277,8 @@ input[type=checkbox]{accent-color:var(--acc)}
   <label>WhatsApp number<span><input id="pWa" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" autocomplete="off"></span></label>
  </div>
  <p class="note">"Share tour" sends your plan straight to this person on WhatsApp. Leave empty to choose the contact each time.</p>
+ <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
+ <p id="pMsg" class="note" role="status"></p>
 </dialog>
 <dialog id="shareDlg" aria-labelledby="shTitle">
  <div class="dlgHead"><h2 id="shTitle">Share tour</h2><button id="shClose" type="button" aria-label="Close">✕</button></div>
@@ -292,7 +296,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-8';
+const APPV='2026.12.18-9';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tracks',{keyPath:'id'});d.createObjectStore('tiles')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -387,7 +391,16 @@ function analyse(pts){
  for(const e of ele){if(!isFinite(e))continue;mx=Math.max(mx,e);mn=Math.min(mn,e);if(ref==null){ref=e;continue}const dz=e-ref;if(dz>=4){up+=dz;ref=e}else if(dz<=-4){dn-=dz;ref=e}}
  let steep=0;
  if(hasEle){let k=0;for(let i=0;i<n;i++){while(k<n-1&&d[k]-d[i]<50)k++;if(d[k]-d[i]>=40&&isFinite(ele[k])&&isFinite(ele[i]))steep=Math.max(steep,Math.atan(Math.abs(ele[k]-ele[i])/(d[k]-d[i]))/rad)}}
- return{d,ele,slope,hasEle,up,dn,max:mx,min:mn,steep,len:d[n-1]};
+ /* colour classes for display: slope over a ~50 m window, then runs shorter than 60 m merged into their neighbour */
+ const col=new Array(n).fill('#7d8790');
+ if(hasEle){
+  const sm=new Float32Array(n).fill(NaN);let j=0,k=0;
+  for(let i=0;i<n;i++){while(j<i&&d[i]-d[j+1]>=25)j++;if(k<i)k=i;while(k<n-1&&d[k]-d[i]<25)k++;const run=d[k]-d[j];if(run>3&&isFinite(ele[k])&&isFinite(ele[j]))sm[i]=Math.atan(Math.abs(ele[k]-ele[j])/run)/rad}
+  const runs=[];for(let i=0;i<n;i++){const c=colOf(sm[i]);if(runs.length&&runs[runs.length-1].c===c)runs[runs.length-1].e=i;else runs.push({c,s:i,e:i})}
+  for(let pass=0;pass<3;pass++)for(let r=0;r<runs.length;r++){const R_=runs[r];const len=d[R_.e]-d[R_.s]+(R_.e+1<n?d[R_.e+1]-d[R_.e]:0);if(len<60&&runs.length>1){const nb=r>0?runs[r-1]:runs[r+1];R_.c=nb.c}}
+  for(const r of runs)for(let i=r.s;i<=r.e;i++)col[i]=r.c;
+ }
+ return{d,ele,slope,col,hasEle,up,dn,max:mx,min:mn,steep,len:d[n-1]};
 }
 const COL=[[15,'#2f7fd8'],[25,'#22a36b'],[30,'#9ccf2f'],[35,'#f1e70b'],[40,'#f86f21'],[45,'#e3035b'],[91,'#cb87ba']];
 const colOf=s=>{if(!isFinite(s))return'#7d8790';for(const[l,c]of COL)if(s<l)return c;return'#cb87ba'};
@@ -399,8 +412,8 @@ function draw(t){
  if(t.pts.length<2){t.group=L.layerGroup();return}
  const g=L.layerGroup(),p=t.pts,a=t.a,ll=p.map(q=>[q[0],q[1]]);
  L.polyline(ll,{color:'#13202b',weight:8,opacity:.75,interactive:false}).addTo(g);
- let s=0,c=colOf(a.slope[0]);
- for(let i=1;i<p.length;i++){const ci=colOf(a.slope[i]);if(ci!==c||i===p.length-1){L.polyline(ll.slice(s,i+1),{color:c,weight:5,opacity:1,interactive:false}).addTo(g);s=i;c=ci}}
+ let s=0,c=a.col[0];
+ for(let i=1;i<p.length;i++){const ci=a.col[i];if(ci!==c||i===p.length-1){L.polyline(ll.slice(s,i+1),{color:c,weight:5,opacity:1,interactive:false}).addTo(g);s=i;c=ci}}
  const hit=L.polyline(ll,{color:'#000',weight:22,opacity:0}).addTo(g);
  hit.on('click',()=>{if(!E)select(t.id,false)});
  hit.on('mousemove',e=>{if(sel===t.id)hover(nearest(t,e.latlng))});
@@ -480,17 +493,20 @@ function prof(){
  const t=T.get(sel);if(!t)return;const a=t.a,ctx=pc.getContext('2d'),dpr=devicePixelRatio||1;
  const W=pc.clientWidth,Hh=pc.clientHeight;pc.width=W*dpr;pc.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
  const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),line=cs.getPropertyValue('--line');
- const L0=46,R0=14,T0=34,B0=22,w=W-L0-R0,h=Hh-T0-B0;
+ const L0=50,R0=14,T0=40,B0=22,w=W-L0-R0,h=Hh-T0-B0;
  if(!a.hasEle){ctx.fillStyle=mute;ctx.font='14px system-ui';ctx.fillText('This GPX has no elevation data, so there is no profile.',L0,Hh/2);$('ptip').textContent=t.name;return}
  let lo=a.min,hi=a.max;const pad=Math.max(20,(hi-lo)*.1);lo-=pad;hi+=pad;
  const X=dd=>L0+dd/a.len*w,Y=e=>T0+h-(e-lo)/(hi-lo)*h;
- ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.font='12px system-ui';ctx.lineWidth=1;
+ ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.font='13px system-ui';ctx.lineWidth=1;
  const step=[10,20,50,100,200,250,500,1000].find(s=>(hi-lo)/s<=4)||1000;
  for(let e=Math.ceil(lo/step)*step;e<=hi;e+=step){ctx.beginPath();ctx.moveTo(L0,Y(e));ctx.lineTo(W-R0,Y(e));ctx.stroke();ctx.fillText(e+' m',4,Y(e)+4)}
  const ks=[.5,1,2,5,10,20,50].find(s=>a.len/1000/s<=6)||50;
  for(let k=ks;k*1000<a.len;k+=ks){ctx.fillText(k+' km',X(k*1000)-12,Hh-6)}
- for(let i=1;i<a.d.length;i++){if(!isFinite(a.ele[i])||!isFinite(a.ele[i-1]))continue;ctx.fillStyle=colOf(a.slope[i]);ctx.beginPath();ctx.moveTo(X(a.d[i-1]),Y(a.ele[i-1]));ctx.lineTo(X(a.d[i]),Y(a.ele[i]));ctx.lineTo(X(a.d[i]),T0+h);ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();ctx.fill()}
- ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y(e)):ctx.moveTo(X(a.d[i]),Y(e));st=true});ctx.stroke();
+ /* one filled block per colour run (no hairlines), soft fill + strong outline */
+ {let i0=1;const E=a.ele;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){
+   ctx.beginPath();ctx.moveTo(X(a.d[i0-1]),T0+h);for(let k=i0-1;k<i;k++){if(isFinite(E[k]))ctx.lineTo(X(a.d[k]),Y(E[k]))}ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();
+   ctx.globalAlpha=.75;ctx.fillStyle=a.col[i0];ctx.fill();ctx.globalAlpha=1;i0=i}}}
+ ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y(e)):ctx.moveTo(X(a.d[i]),Y(e));st=true});ctx.stroke();
  if(hoverI>=0){const x=X(a.d[hoverI]);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T0);ctx.lineTo(x,T0+h);ctx.stroke();
   $('ptip').textContent=`${km(a.d[hoverI])} · ${isFinite(a.ele[hoverI])?Math.round(a.ele[hoverI])+' m':'–'} · ${isFinite(a.slope[hoverI])?Math.round(a.slope[hoverI])+'°':'–'}`}
  else $('ptip').textContent=`${t.name} · ${km(a.len)} · +${Math.round(a.up)} m · steepest ${Math.round(a.steep)}°`;
@@ -558,12 +574,21 @@ map.on('click',()=>{if(innerWidth<=760)side(false)});
 const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',updated:0};
 let PROF={...PDEF,...ls.get('profile',{})};
 const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName'};
-const paintProf=()=>{for(const[id,k]of Object.entries(PF))if(document.activeElement!==$(id))$(id).value=PROF[k]};
+const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k]};
 paintProf();
-for(const[id,k]of Object.entries(PF))$(id).addEventListener('change',()=>{
- let v=$(id).value.trim();if(!['wa','waName'].includes(k)){v=+v;if(!isFinite(v)||v<=0&&k!=='breaks'){paintProf();return}}
- PROF[k]=v;PROF.updated=Date.now();ls.set('profile',PROF);sync.saveProfile(PROF);
+const profDirty=()=>Object.entries(PF).some(([id,k])=>String($(id).value).trim()!==String(PROF[k]));
+for(const id of Object.keys(PF))$(id).addEventListener('input',()=>{$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
+$('pSave').addEventListener('click',()=>{
+ const next={...PROF};
+ for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
+  if(!['wa','waName'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${$(id).closest('label').firstChild.textContent.trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
+  next[k]=v}
+ if(next.wa&&next.wa.replace(/[^0-9]/g,'').length<8){$('pMsg').textContent='The WhatsApp number looks too short. Use the international format, e.g. +33 6 12 34 56 78.';$('pWa').focus();return}
+ next.updated=Date.now();PROF=next;ls.set('profile',PROF);sync.saveProfile(PROF);
+ $('pSave').disabled=true;$('acctDlg').close();toast('Profile saved');
 });
+$('pCancel').addEventListener('click',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent='';$('acctDlg').close()});
+$('acctDlg').addEventListener('close',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent=''});
 function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;PROF={...PDEF,...p};ls.set('profile',PROF);paintProf()}
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
 function estimate(t){
