@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13202b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Slopes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Slope tracks</title>
+<meta name="description" content="Offline GPX viewer with the IGN slope map, track gradient colours and elevation profile.">
+<style>/*LEAFLET_CSS*/</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#11181f);--panel:light-dark(#ffffff,#18222b);--ink:light-dark(#13202b,#e8edf1);--mute:light-dark(#5d6b77,#93a1ad);--line:light-dark(#dfe4e8,#2a3540);--acc:#0a6cff;--acc-ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:340px 1fr;height:100dvh}
+#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;z-index:2}
+#side header{padding:16px 16px 10px;padding-top:max(16px,env(safe-area-inset-top))}
+h1{font-size:22px;line-height:1.1;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px;margin:0}
+#scroll{overflow-y:auto;flex:1;padding:0 16px 16px}
+h2{font-size:13px;font-weight:650;color:var(--mute);margin:18px 0 8px}
+button,select,.btn{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:8px 12px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible,.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+button.primary,.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+#tracks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#tracks li{border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start;cursor:pointer}
+#tracks li.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+#tracks input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
+.tname{font-weight:600;overflow-wrap:anywhere}
+.tstats{grid-column:2/4;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.tdel{min-height:32px;padding:2px 8px;font-size:13px;background:none}
+.empty{color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
+label.ctl{display:flex;align-items:center;gap:10px;min-height:40px}
+input[type=range]{flex:1;accent-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc)}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:12px;margin-top:6px}
+.legend span{display:flex;flex-direction:column;gap:3px;color:var(--mute)}
+.legend i{height:10px;border-radius:3px;display:block}
+.note{color:var(--mute);font-size:12.5px;margin:6px 0 0}
+#prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px;display:none}
+#prog div{height:100%;width:0;background:var(--acc);transition:width .2s}
+#main{position:relative;display:grid;grid-template-rows:1fr auto;min-height:0}
+#map{min-height:0;background:#dfe4e8}
+#profile{background:var(--panel);border-top:1px solid var(--line);height:170px;position:relative;display:none}
+#profile.on{display:block}
+#profile canvas{width:100%;height:100%;display:block;touch-action:none}
+#ptip{position:absolute;top:8px;left:12px;font-size:13px;background:var(--panel);padding:2px 6px;border-radius:6px;pointer-events:none}
+#pclose{position:absolute;top:6px;right:8px;min-height:32px;padding:2px 10px}
+.fab{position:absolute;right:12px;z-index:500;width:44px;height:44px;padding:0;border-radius:12px;background:var(--panel);box-shadow:0 1px 4px #0003;display:grid;place-items:center;font-size:18px}
+#locate{top:12px}
+#menu{top:12px;left:12px;right:auto;display:none}
+#drop{position:absolute;inset:0;z-index:900;background:#0a6cffcc;color:#fff;display:none;place-items:center;font-size:22px;font-weight:600}
+#drop.on{display:grid}
+#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:950;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
+.leaflet-container{font:inherit}
+.me{width:16px;height:16px;border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff66}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr}
+ #side{position:fixed;inset:auto 0 0 0;max-height:70dvh;border-right:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .25s;box-shadow:0 -4px 20px #0003;padding-bottom:env(safe-area-inset-bottom)}
+ #side.open{transform:none}
+ #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
+ #locate{top:max(12px,env(safe-area-inset-top))}
+ #profile{height:150px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <aside id="side">
+  <header>
+   <h1>Slope tracks</h1>
+   <p class="sub">Load GPX files, see them over the IGN slope map, keep them offline.</p>
+  </header>
+  <div id="scroll">
+   <div class="row" style="margin-top:4px">
+    <label class="btn primary" style="display:flex;align-items:center;justify-content:center">Add GPX files<input id="file" type="file" multiple hidden></label>
+   </div>
+   <h2>Tracks</h2>
+   <ul id="tracks"></ul>
+
+   <h2>Map</h2>
+   <select id="base" aria-label="Base map">
+    <option value="plan">Plan IGN</option>
+    <option value="ortho">Aerial photos (IGN)</option>
+    <option value="otm">OpenTopoMap (world)</option>
+   </select>
+   <label class="ctl"><input id="slopeOn" type="checkbox" checked> Slope map (IGN, ≥30°)</label>
+   <label class="ctl">Opacity <input id="slopeOp" type="range" min="0.2" max="1" step="0.05" value="0.65"></label>
+   <div class="legend" aria-label="Slope map legend">
+    <span><i style="background:#f1e70b"></i>30–35°</span>
+    <span><i style="background:#f86f21"></i>35–40°</span>
+    <span><i style="background:#e3035b"></i>40–45°</span>
+    <span><i style="background:#cb87ba"></i>&gt;45°</span>
+   </div>
+   <p class="note">Track colours show the gradient along the track itself, from the GPX elevations. Same colours as the map from 30° up; blue and green below.</p>
+   <div class="legend" aria-label="Track gradient legend">
+    <span><i style="background:#2f7fd8"></i>&lt;15°</span>
+    <span><i style="background:#22a36b"></i>15–25°</span>
+    <span><i style="background:#9ccf2f"></i>25–30°</span>
+    <span><i style="background:#f1e70b"></i>30°+ as map</span>
+   </div>
+
+   <h2>Offline</h2>
+   <p class="note" style="margin-top:0">Saves IGN map and slope tiles so they show with no signal. Tracks are always kept on this device.</p>
+   <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
+   <div class="row" style="margin-top:6px">
+    <button id="dlTrack" disabled>Save around selected track</button>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <button id="dlView">Save visible area</button>
+   </div>
+   <div id="prog"><div></div></div>
+   <p id="dlInfo" class="note"></p>
+   <div class="row" style="margin-top:8px">
+    <button id="clearTiles">Clear saved tiles</button>
+   </div>
+   <p id="store" class="note"></p>
+  </div>
+ </aside>
+ <main id="main">
+  <div id="map"></div>
+  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pclose" aria-label="Close profile">✕</button></div>
+  <button id="menu" class="fab" aria-label="Open panel">☰</button>
+  <button id="locate" class="fab" aria-label="Show my position">◎</button>
+  <div id="drop">Drop GPX files</div>
+  <div id="toast" role="status"></div>
+ </main>
+</div>
+<script>/*LEAFLET_JS*/</script>
+<script>
+{
+/* ---------- storage ---------- */
+let db=null;
+const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tracks',{keyPath:'id'});d.createObjectStore('tiles')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(s,m,f)=>idb.then(d=>d?new Promise((ok,ko)=>{const t=d.transaction(s,m);const st=t.objectStore(s);const q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}):undefined);
+const tilesGet=k=>tx('tiles','readonly',s=>s.get(k));
+const tilesHas=k=>tx('tiles','readonly',s=>s.getKey(k));
+const tilesPut=(k,b)=>tx('tiles','readwrite',s=>s.put(b,k));
+const ls={get(k,d){try{const v=localStorage.getItem('st.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('st.'+k,JSON.stringify(v))}catch(e){}}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=(m,ms=3000)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)};
+
+/* ---------- tile sources ---------- */
+const ign=(layer,fmt,maxN)=>({url:(z,x,y)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=${fmt}`,maxN,attr:'© <a href="https://www.ign.fr/">IGN</a> Géoplateforme',offline:true});
+const SRC={
+ plan:ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png',19),
+ ortho:ign('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg',19),
+ slope:ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN','image/png',16),
+ otm:{url:(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,maxN:17,attr:'© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), © OpenStreetMap contributors',offline:false}
+};
+const Cached=L.GridLayer.extend({
+ createTile(c,done){
+  const img=document.createElement('img');img.alt='';img.setAttribute('role','presentation');
+  const src=SRC[this.options.src],k=this.options.src+'/'+c.z+'/'+c.x+'/'+c.y;
+  img.onload=()=>{if(img._u)URL.revokeObjectURL(img._u);done(null,img)};
+  img.onerror=()=>{img.style.visibility='hidden';done(null,img)};
+  const net=()=>{img.src=src.url(c.z,c.x,c.y)};
+  if(!src.offline){net();return img}
+  tilesGet(k).then(b=>{if(b){img._u=URL.createObjectURL(b);img.src=img._u}else net()}).catch(net);
+  return img;
+ }
+});
+const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,maxZoom:19,attribution:SRC[src].attr,tileSize:256},o));
+
+/* ---------- map ---------- */
+const view=ls.get('view',{c:[46.155,6.56],z:13});
+const map=L.map('map',{zoomControl:true,attributionControl:true}).setView(view.c,view.z);
+map.zoomControl.setPosition('bottomright');
+let base=null;
+const setBase=v=>{if(base)map.removeLayer(base);base=mk(v).addTo(map);base.bringToBack();ls.set('base',v)};
+$('base').value=ls.get('base','plan');setBase($('base').value);
+const slope=mk('slope',{opacity:ls.get('op',0.65),zIndex:5});
+$('slopeOp').value=ls.get('op',0.65);$('slopeOn').checked=ls.get('slopeOn',true);
+if($('slopeOn').checked)slope.addTo(map);
+$('base').addEventListener('change',e=>setBase(e.target.value));
+$('slopeOn').addEventListener('change',e=>{e.target.checked?slope.addTo(map):map.removeLayer(slope);ls.set('slopeOn',e.target.checked)});
+$('slopeOp').addEventListener('input',e=>{slope.setOpacity(+e.target.value);ls.set('op',+e.target.value)});
+map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
+
+/* ---------- GPX ---------- */
+const R=6371008.8,rad=Math.PI/180;
+const hav=(a,b)=>{const dLat=(b[0]-a[0])*rad,dLon=(b[1]-a[1])*rad,s=Math.sin(dLat/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
+function parseGPX(text,fallback){
+ const x=new DOMParser().parseFromString(text,'application/xml');
+ if(x.getElementsByTagName('parsererror').length)throw new Error('Not a valid GPX file');
+ const tag=(el,n)=>el.getElementsByTagName(n);
+ let pts=[...tag(x,'trkpt')];if(!pts.length)pts=[...tag(x,'rtept')];
+ if(!pts.length)throw new Error('No track points in this file');
+ const nm=(tag(x,'trk')[0]&&tag(tag(x,'trk')[0],'name')[0])||(tag(x,'rte')[0]&&tag(tag(x,'rte')[0],'name')[0])||(tag(x,'metadata')[0]&&tag(tag(x,'metadata')[0],'name')[0]);
+ const p=pts.map(e=>{const el=tag(e,'ele')[0];return[+e.getAttribute('lat'),+e.getAttribute('lon'),el?+el.textContent:NaN]}).filter(q=>isFinite(q[0])&&isFinite(q[1]));
+ return{name:(nm&&nm.textContent.trim())||fallback,pts:p};
+}
+function analyse(pts){
+ const n=pts.length,d=new Float64Array(n);
+ for(let i=1;i<n;i++)d[i]=d[i-1]+hav(pts[i-1],pts[i]);
+ const hasEle=pts.some(p=>isFinite(p[2]));
+ const ele=pts.map(p=>p[2]);
+ const slope=new Float32Array(n).fill(NaN);
+ if(hasEle){
+  const H=15;let j=0,k=0;
+  for(let i=0;i<n;i++){
+   while(j<i&&d[i]-d[j+1]>=H)j++;
+   if(k<i)k=i;while(k<n-1&&d[k]-d[i]<H)k++;
+   const run=d[k]-d[j];
+   if(run>3&&isFinite(ele[k])&&isFinite(ele[j]))slope[i]=Math.atan(Math.abs(ele[k]-ele[j])/run)/rad;
+  }
+ }
+ let up=0,dn=0,ref=null,mx=-Infinity,mn=Infinity;
+ for(const e of ele){if(!isFinite(e))continue;mx=Math.max(mx,e);mn=Math.min(mn,e);if(ref==null){ref=e;continue}const dz=e-ref;if(dz>=4){up+=dz;ref=e}else if(dz<=-4){dn-=dz;ref=e}}
+ let steep=0;
+ if(hasEle){let k=0;for(let i=0;i<n;i++){while(k<n-1&&d[k]-d[i]<50)k++;if(d[k]-d[i]>=40&&isFinite(ele[k])&&isFinite(ele[i]))steep=Math.max(steep,Math.atan(Math.abs(ele[k]-ele[i])/(d[k]-d[i]))/rad)}}
+ return{d,ele,slope,hasEle,up,dn,max:mx,min:mn,steep,len:d[n-1]};
+}
+const COL=[[15,'#2f7fd8'],[25,'#22a36b'],[30,'#9ccf2f'],[35,'#f1e70b'],[40,'#f86f21'],[45,'#e3035b'],[91,'#cb87ba']];
+const colOf=s=>{if(!isFinite(s))return'#7d8790';for(const[l,c]of COL)if(s<l)return c;return'#cb87ba'};
+
+/* ---------- track state ---------- */
+const T=new Map();let sel=null;
+function draw(t){
+ if(t.group)map.removeLayer(t.group);
+ const g=L.layerGroup(),p=t.pts,a=t.a,ll=p.map(q=>[q[0],q[1]]);
+ L.polyline(ll,{color:'#13202b',weight:8,opacity:.75,interactive:false}).addTo(g);
+ let s=0,c=colOf(a.slope[0]);
+ for(let i=1;i<p.length;i++){const ci=colOf(a.slope[i]);if(ci!==c||i===p.length-1){L.polyline(ll.slice(s,i+1),{color:c,weight:5,opacity:1,interactive:false}).addTo(g);s=i;c=ci}}
+ const hit=L.polyline(ll,{color:'#000',weight:22,opacity:0}).addTo(g);
+ hit.on('click',()=>select(t.id,false));
+ hit.on('mousemove',e=>{if(sel===t.id)hover(nearest(t,e.latlng))});
+ hit.on('mouseout',()=>{if(sel===t.id)hover(-1)});
+ const dot=(q,c)=>L.circleMarker([q[0],q[1]],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(g);
+ dot(p[0],'#22a36b');dot(p[p.length-1],'#e3035b');
+ t.group=g;if(t.visible)g.addTo(map);
+}
+const nearest=(t,ll)=>{let b=-1,bd=Infinity;t.pts.forEach((q,i)=>{const dd=(q[0]-ll.lat)**2+((q[1]-ll.lng)*Math.cos(q[0]*rad))**2;if(dd<bd){bd=dd;b=i}});return b};
+const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
+function list(){
+ const ul=$('tracks'),arr=[...T.values()].sort((a,b)=>b.added-a.added);
+ if(!arr.length){ul.innerHTML='<li class="empty" style="display:block;cursor:default">No tracks yet. Add GPX files, or drop them on the map.</li>';return}
+ ul.innerHTML=arr.map(t=>`<li data-id="${esc(t.id)}" class="${t.id===sel?'sel':''}"><input type="checkbox" aria-label="Show on map" ${t.visible?'checked':''}><span class="tname">${esc(t.name)}</span><button class="tdel" aria-label="Delete track">Delete</button><span class="tstats"><span>${km(t.a.len)}</span>${t.a.hasEle?`<span>+${Math.round(t.a.up)} m</span><span>−${Math.round(t.a.dn)} m</span><span>top ${Math.round(t.a.max)} m</span><span>steepest ${Math.round(t.a.steep)}°</span>`:'<span>no elevation data</span>'}</span></li>`).join('');
+}
+$('tracks').addEventListener('click',e=>{
+ const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);
+ if(e.target.matches('input[type=checkbox]')){t.visible=e.target.checked;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);return}
+ if(e.target.matches('.tdel')){delTrack(t);return}
+ select(t.id,true);
+});
+const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,visible:t.visible})).catch(()=>{});
+function delTrack(t){
+ const li=document.querySelector(`li[data-id="${CSS.escape(t.id)}"] .tdel`);
+ if(li&&li.dataset.sure!=='1'){li.dataset.sure='1';li.textContent='Sure?';setTimeout(()=>{if(li.isConnected){li.dataset.sure='';li.textContent='Delete'}},3000);return}
+ map.removeLayer(t.group);T.delete(t.id);tx('tracks','readwrite',s=>s.delete(t.id)).catch(()=>{});
+ if(sel===t.id){sel=null;$('profile').classList.remove('on');$('dlTrack').disabled=true;map.invalidateSize()}
+ list();
+}
+function select(id,fit){
+ sel=id;const t=T.get(id);if(!t.visible){t.visible=true;t.group.addTo(map);save(t)}
+ if(fit)map.fitBounds(L.latLngBounds(t.pts.map(q=>[q[0],q[1]])),{padding:[30,30]});
+ $('dlTrack').disabled=false;list();
+ $('profile').classList.add('on');map.invalidateSize();prof();
+ if(innerWidth<=760)$('side').classList.remove('open');
+}
+async function addFiles(files){
+ let ok=0,last=null;
+ for(const f of files){
+  try{const txt=await f.text();const g=parseGPX(txt,f.name.replace(/\.gpx$/i,''));
+   const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:g.name,gpx:txt,added:Date.now(),visible:true,pts:g.pts,a:analyse(g.pts)};
+   T.set(t.id,t);draw(t);await save(t);ok++;last=t;
+  }catch(e){toast(f.name+': '+e.message,5000)}
+ }
+ if(last){list();select(last.id,true);toast(ok+' track'+(ok>1?'s':'')+' added and saved on this device')}
+}
+$('file').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();dc++;$('drop').classList.add('on')});
+addEventListener('dragleave',e=>{if(--dc<=0){dc=0;$('drop').classList.remove('on')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').classList.remove('on');addFiles([...e.dataTransfer.files].filter(f=>/\.gpx$/i.test(f.name)||/xml/.test(f.type)))});
+
+/* ---------- profile ---------- */
+const pc=$('pc');let hoverI=-1,hm=null;
+function prof(){
+ const t=T.get(sel);if(!t)return;const a=t.a,ctx=pc.getContext('2d'),dpr=devicePixelRatio||1;
+ const W=pc.clientWidth,Hh=pc.clientHeight;pc.width=W*dpr;pc.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
+ const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),line=cs.getPropertyValue('--line');
+ const L0=46,R0=14,T0=34,B0=22,w=W-L0-R0,h=Hh-T0-B0;
+ if(!a.hasEle){ctx.fillStyle=mute;ctx.font='14px system-ui';ctx.fillText('This GPX has no elevation data, so there is no profile.',L0,Hh/2);$('ptip').textContent=t.name;return}
+ let lo=a.min,hi=a.max;const pad=Math.max(20,(hi-lo)*.1);lo-=pad;hi+=pad;
+ const X=dd=>L0+dd/a.len*w,Y=e=>T0+h-(e-lo)/(hi-lo)*h;
+ ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.font='12px system-ui';ctx.lineWidth=1;
+ const step=[10,20,50,100,200,250,500,1000].find(s=>(hi-lo)/s<=4)||1000;
+ for(let e=Math.ceil(lo/step)*step;e<=hi;e+=step){ctx.beginPath();ctx.moveTo(L0,Y(e));ctx.lineTo(W-R0,Y(e));ctx.stroke();ctx.fillText(e+' m',4,Y(e)+4)}
+ const ks=[.5,1,2,5,10,20,50].find(s=>a.len/1000/s<=6)||50;
+ for(let k=ks;k*1000<a.len;k+=ks){ctx.fillText(k+' km',X(k*1000)-12,Hh-6)}
+ for(let i=1;i<a.d.length;i++){if(!isFinite(a.ele[i])||!isFinite(a.ele[i-1]))continue;ctx.fillStyle=colOf(a.slope[i]);ctx.beginPath();ctx.moveTo(X(a.d[i-1]),Y(a.ele[i-1]));ctx.lineTo(X(a.d[i]),Y(a.ele[i]));ctx.lineTo(X(a.d[i]),T0+h);ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();ctx.fill()}
+ ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y(e)):ctx.moveTo(X(a.d[i]),Y(e));st=true});ctx.stroke();
+ if(hoverI>=0){const x=X(a.d[hoverI]);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T0);ctx.lineTo(x,T0+h);ctx.stroke();
+  $('ptip').textContent=`${km(a.d[hoverI])} · ${isFinite(a.ele[hoverI])?Math.round(a.ele[hoverI])+' m':'–'} · ${isFinite(a.slope[hoverI])?Math.round(a.slope[hoverI])+'°':'–'}`}
+ else $('ptip').textContent=`${t.name} · ${km(a.len)} · +${Math.round(a.up)} m · steepest ${Math.round(a.steep)}°`;
+ pc._X=X;pc._L0=L0;pc._w=w;
+}
+function hover(i){
+ hoverI=i;const t=T.get(sel);if(!t)return;
+ if(i<0){if(hm){map.removeLayer(hm);hm=null}}else{const q=t.pts[i];if(!hm)hm=L.circleMarker([q[0],q[1]],{radius:8,color:'#fff',weight:3,fillColor:'#13202b',fillOpacity:1,interactive:false}).addTo(map);hm.setLatLng([q[0],q[1]])}
+ prof();
+}
+const pmove=e=>{const t=T.get(sel);if(!t||!pc._w)return;const r=pc.getBoundingClientRect();const dd=Math.max(0,Math.min(1,(e.clientX-r.left-pc._L0)/pc._w))*t.a.len;let b=0;const D=t.a.d;let lo=0,hi=D.length-1;while(lo<hi){const m=(lo+hi)>>1;D[m]<dd?lo=m+1:hi=m}b=lo;hover(b)};
+pc.addEventListener('pointermove',pmove);pc.addEventListener('pointerdown',pmove);pc.addEventListener('pointerleave',()=>hover(-1));
+$('pclose').addEventListener('click',()=>{$('profile').classList.remove('on');hover(-1);sel=null;list();map.invalidateSize()});
+const pro=new ResizeObserver(()=>prof());pro.observe(pc);
+
+/* ---------- offline tiles ---------- */
+const tileRange=(b,z)=>{const n=2**z,lx=l=>Math.floor((l+180)/360*n),ly=l=>{const r=l*rad;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};return{x0:lx(b.getWest()),x1:lx(b.getEast()),y0:ly(b.getNorth()),y1:ly(b.getSouth())}};
+function plan(boxes,maxz){
+ const want=new Set();const srcs=[ $('base').value==='otm'?'plan':$('base').value,'slope'];
+ for(const s of srcs){const top=Math.min(maxz,s==='slope'?16:maxz);for(let z=10;z<=top;z++)for(const b of boxes){const r=tileRange(b,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)want.add(s+'/'+z+'/'+x+'/'+y)}}
+ return[...want];
+}
+let busy=false;
+async function download(boxes,label){
+ if(busy)return;const maxz=+$('maxz').value;let keys=plan(boxes,maxz);
+ if(keys.length>15000){toast(`That is ${keys.length} tiles, too many at once. Zoom in or lower the max zoom.`,6000);return}
+ busy=true;$('dlView').disabled=$('dlTrack').disabled=true;$('prog').style.display='block';
+ let done=0,got=0,fail=0,bytes=0;const info=$('dlInfo');
+ const todo=[];for(const k of keys){if(await tilesHas(k)===undefined)todo.push(k);else done++}
+ const tick=()=>{$('prog').firstChild.style.width=(done/keys.length*100)+'%';info.textContent=`${label}: ${done} / ${keys.length} tiles${fail?`, ${fail} failed`:''} · ${(bytes/1048576).toFixed(1)} MB new`};
+ tick();let i=0;
+ const worker=async()=>{while(i<todo.length){const k=todo[i++];const[s,z,x,y]=k.split('/');try{const r=await fetch(SRC[s].url(+z,+x,+y));if(!r.ok)throw 0;const b=await r.blob();bytes+=b.size;await tilesPut(k,b);got++}catch(e){fail++}done++;if(done%10==0)tick()}};
+ await Promise.all(Array.from({length:6},worker));tick();
+ info.textContent+=fail?' · Some tiles failed, run it again to retry.':' · Done, available offline.';
+ busy=false;$('dlView').disabled=false;$('dlTrack').disabled=!sel;storeInfo();
+}
+$('dlView').addEventListener('click',()=>download([map.getBounds()],'Visible area'));
+$('dlTrack').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;
+ /* corridor: boxes of ~1 km around each 500 m stretch */
+ const boxes=[];const p=t.pts,a=t.a;let s=0;for(let i=1;i<p.length;i++){if(a.d[i]-a.d[s]>=500||i===p.length-1){const b=L.latLngBounds(p.slice(s,i+1).map(q=>[q[0],q[1]]));boxes.push(b.pad(0).extend(L.latLng(b.getNorth()+.008,b.getEast()+.012)).extend(L.latLng(b.getSouth()-.008,b.getWest()-.012)));s=i}}
+ download(boxes,'Around '+t.name)});
+$('clearTiles').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete all saved tiles';setTimeout(()=>{b.dataset.sure='';b.textContent='Clear saved tiles'},3000);return}
+ tx('tiles','readwrite',s=>s.clear()).then(()=>{b.dataset.sure='';b.textContent='Clear saved tiles';toast('Saved tiles deleted');storeInfo()})});
+async function storeInfo(){let n=await tx('tiles','readonly',s=>s.count()).catch(()=>0)||0;let t='';try{const e=await navigator.storage.estimate();t=` · ${(e.usage/1048576).toFixed(0)} MB used on this device`}catch(e){}$('store').textContent=`${n} tiles saved${t}`}
+
+/* ---------- locate ---------- */
+let me=null,wid=null;
+$('locate').addEventListener('click',()=>{
+ if(!navigator.geolocation){toast('Location is not available here');return}
+ if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null;if(me){map.removeLayer(me);me=null}toast('Location off');return}
+ wid=navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(!me){me=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[22,22]}),interactive:false}).addTo(map);map.setView(ll,Math.max(map.getZoom(),15))}else me.setLatLng(ll)},err=>{toast('Location refused or unavailable: '+err.message,5000);wid=null},{enableHighAccuracy:true});
+});
+$('menu').addEventListener('click',()=>$('side').classList.toggle('open'));
+map.on('click',()=>{if(innerWidth<=760)$('side').classList.remove('open')});
+
+/* ---------- boot ---------- */
+(async()=>{
+ const rows=await tx('tracks','readonly',s=>s.getAll()).catch(()=>null)||[];
+ for(const r of rows){try{const g=parseGPX(r.gpx,r.name);const t={...r,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
+ list();storeInfo();
+ if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
+})();
+window.__st={T,analyse,parseGPX,addFiles};
+if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>toast('Back online'));addEventListener('offline',()=>toast('Offline: showing saved tiles and tracks'));
+}
+</script>
+</body>
+</html>
