@@ -701,6 +701,25 @@ button:disabled{opacity:.5;cursor:default}
 .tname{font-weight:600;overflow-wrap:anywhere}
 .tstats{grid-column:2/4;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}
 .tdel{min-height:32px;padding:2px 8px;font-size:13px;background:none}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acctBtn{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border-radius:999px;flex:none;max-width:60%}
+.acctLbl{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:30px;height:30px;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;position:relative}
+.av::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--mute);box-shadow:0 9px 0 3px var(--mute);transform:translateY(-4px);clip-path:inset(-10px -10px -4px -10px)}
+.av.in{background:var(--acc);color:#fff}.av.in::before{display:none}
+.av.in.pending::after,.av.in.offline::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#f1a60b;border:2px solid var(--panel)}
+.av.big{width:44px;height:44px;font-size:18px}
+#acctFab{top:64px}
+dialog#acctDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+dialog::backdrop{background:#0008}
+.dlgHead{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.dlgHead h2{margin:0;font-size:18px;color:var(--ink)}
+.dlgHead button{min-height:36px;padding:2px 10px;background:none;border:0;font-size:18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:12px}
+.tabs button{border:0;background:none;min-height:38px;border-radius:8px}
+.tabs button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 3px #0002;font-weight:600}
+.meRow{display:flex;gap:12px;align-items:center;margin:6px 0 14px}
+#signOut{width:100%}
 #authForm{display:grid;gap:8px}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
 button.link{background:none;border:0;color:var(--acc);padding:4px 0;min-height:32px;justify-self:start}
@@ -737,6 +756,7 @@ input[type=checkbox]{accent-color:var(--acc)}
  #side.open{transform:none}
  #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
  #locate{top:max(12px,env(safe-area-inset-top))}
+ #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
  #profile{height:150px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -746,27 +766,13 @@ input[type=checkbox]{accent-color:var(--acc)}
 <div id="app">
  <aside id="side">
   <header>
-   <h1>Slope tracks</h1>
+   <div class="hrow"><h1>Slope tracks</h1><button id="acctBtn" class="acctBtn" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span><span class="acctLbl">Sign in</span></button></div>
    <p class="sub">Load GPX files, see them over the IGN slope map, keep them offline.</p>
   </header>
   <div id="scroll">
    <div class="row" style="margin-top:4px">
     <label class="btn primary" style="display:flex;align-items:center;justify-content:center">Add GPX files<input id="file" type="file" multiple hidden></label>
    </div>
-   <section id="acct" hidden>
-    <h2>Account</h2>
-    <form id="authForm" autocomplete="on">
-     <input id="email" type="email" autocomplete="username" placeholder="Email" required aria-label="Email">
-     <input id="pass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" minlength="6" required aria-label="Password">
-     <div class="row"><button class="primary" id="signIn" type="submit">Sign in</button><button id="signUp" type="button">Create account</button></div>
-     <button id="forgot" type="button" class="link">Forgot password?</button>
-    </form>
-    <div id="me" hidden>
-     <p class="who"><span id="meEmail"></span><br><span id="syncState" class="note"></span></p>
-     <button id="signOut" type="button">Sign out</button>
-    </div>
-    <p id="authMsg" class="note" role="status"></p>
-   </section>
    <h2>Tracks</h2>
    <ul id="tracks"></ul>
 
@@ -814,10 +820,30 @@ input[type=checkbox]{accent-color:var(--acc)}
   <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
+  <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
   <div id="drop">Drop GPX files</div>
   <div id="toast" role="status"></div>
  </main>
 </div>
+<dialog id="acctDlg" aria-labelledby="dlgTitle">
+ <div class="dlgHead"><h2 id="dlgTitle">Account</h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
+ <div id="outView">
+  <div class="tabs" role="tablist"><button id="tabIn" role="tab" type="button" aria-selected="true">Sign in</button><button id="tabUp" role="tab" type="button" aria-selected="false">Create account</button></div>
+  <form id="authForm" autocomplete="on">
+   <input id="email" type="email" autocomplete="username" placeholder="Email" required aria-label="Email">
+   <input id="pass" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required aria-label="Password">
+   <button class="primary" id="authGo" type="submit">Sign in</button>
+   <button id="forgot" type="button" class="link">Forgot password?</button>
+  </form>
+  <p class="note">Your tracks sync between your phone and laptop. Saved maps stay on each device.</p>
+ </div>
+ <div id="inView" hidden>
+  <div class="meRow"><span class="av big"></span><div><div id="meEmail" class="who"></div><div id="syncState" class="note"></div></div></div>
+  <button id="signOut" type="button">Sign out</button>
+  <p class="note">Signing out removes your synced tracks from this device. They stay in your account.</p>
+ </div>
+ <p id="authMsg" class="note" role="status"></p>
+</dialog>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -1070,7 +1096,15 @@ const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
  const off={uid:()=>null,push(){},del(){},start(){}};
  if(!cfg||!fb)return off;
- $('acct').hidden=false;
+ let mode='in';
+ const dlg=$('acctDlg');
+ const openDlg=()=>{if(!user)setMode('in');$('authMsg').textContent='';try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
+ for(const b of [$('acctBtn'),$('acctFab')]){b.hidden=false;b.addEventListener('click',openDlg)}
+ $('dlgClose').addEventListener('click',()=>dlg.close());
+ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+ const setMode=m=>{mode=m;$('tabIn').setAttribute('aria-selected',m==='in');$('tabUp').setAttribute('aria-selected',m==='up');$('authGo').textContent=m==='in'?'Sign in':'Create account';$('pass').autocomplete=m==='in'?'current-password':'new-password';$('pass').placeholder=m==='in'?'Password':'Password (6+ characters)';$('forgot').hidden=m!=='in';$('authMsg').textContent=''};
+ $('tabIn').addEventListener('click',()=>setMode('in'));$('tabUp').addEventListener('click',()=>setMode('up'));
+ const paint=()=>{const av=document.querySelectorAll('.av');const init=user?((user.email||'?')[0]||'?').toUpperCase():'';av.forEach(a=>{a.textContent=init;a.classList.toggle('in',!!user);a.classList.toggle('pending',!!user&&!!pending);a.classList.toggle('offline',!!user&&!navigator.onLine)});$('acctBtn').querySelector('.acctLbl').textContent=user?(pending?'Syncing…':(!navigator.onLine?'Offline':'Synced')):'Sign in';$('acctBtn').setAttribute('aria-label',user?'Account, '+(user.email||''):'Sign in')};
  let fs,auth;
  try{fb.initializeApp(cfg);fs=fb.firestore();auth=fb.auth();if(window.FIREBASE_EMULATOR){fs.useEmulator('127.0.0.1',8080);auth.useEmulator('http://127.0.0.1:9099')}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){$('authMsg').textContent='Account service failed to start: '+e.message;return off}
  let user=null,unsub=null,pending=0,cached=true;
@@ -1086,7 +1120,7 @@ const sync=(()=>{
   return d;
  }
  async function decode(d){if(d.gz)return gunz(d.gz.toUint8Array());return d.gpx||''}
- const state=()=>{const el=$('syncState');if(!user){el.textContent='';return}el.textContent=pending?'Changes waiting, they will sync when online':(cached&&!navigator.onLine?'Offline, using tracks saved on this device':'All tracks synced')};
+ const state=()=>{paint();const el=$('syncState');if(!user){el.textContent='';return}el.textContent=pending?'Changes waiting, they will sync when online':(cached&&!navigator.onLine?'Offline, using tracks saved on this device':'All tracks synced')};
  async function push(t){
   if(!user)return;
   try{await col().doc(t.id).set(await body(t))}catch(e){toast(e.message==='too big'?`${t.name} is too large to sync, kept on this device only`:`Sync failed for ${t.name}: ${e.message}`,6000)}
@@ -1114,13 +1148,13 @@ const sync=(()=>{
   const prev=user;if(unsub){unsub();unsub=null}
   user=u;
   if(u){
-   $('authForm').hidden=true;$('me').hidden=false;$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';
+   $('outView').hidden=true;$('inView').hidden=false;$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';$('pass').value='';if(dlg.open&&prev===null&&signingIn){dlg.close();toast('Signed in as '+(u.email||''))}signingIn=false;
    try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
    listen();
   }else{
-   $('authForm').hidden=false;$('me').hidden=true;
+   $('outView').hidden=false;$('inView').hidden=true;
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
   }
@@ -1128,10 +1162,10 @@ const sync=(()=>{
  });
  const msg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Use Create account.','auth/email-already-in-use':'An account already exists with this email. Use Sign in.','auth/weak-password':'Password too short (6 characters minimum).','auth/invalid-email':'That email address does not look right.','auth/network-request-failed':'No connection. Sign in needs the internet once, then works offline.','auth/too-many-requests':'Too many tries. Wait a few minutes.'}[e.code]||e.message);
  const creds=()=>[$('email').value.trim(),$('pass').value];
- $('authForm').addEventListener('submit',e=>{e.preventDefault();const[m,p]=creds();$('authMsg').textContent='Signing in…';auth.signInWithEmailAndPassword(m,p).catch(er=>$('authMsg').textContent=msg(er))});
- $('signUp').addEventListener('click',()=>{const[m,p]=creds();if(!$('authForm').reportValidity())return;$('authMsg').textContent='Creating account…';auth.createUserWithEmailAndPassword(m,p).catch(er=>$('authMsg').textContent=msg(er))});
+ let signingIn=false;
+ $('authForm').addEventListener('submit',e=>{e.preventDefault();const[m,p]=creds();signingIn=true;$('authMsg').textContent=mode==='in'?'Signing in…':'Creating account…';(mode==='in'?auth.signInWithEmailAndPassword(m,p):auth.createUserWithEmailAndPassword(m,p)).catch(er=>{signingIn=false;$('authMsg').textContent=msg(er)})});
  $('forgot').addEventListener('click',()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='Type your email first, then tap Forgot password.';return}auth.sendPasswordResetEmail(m).then(()=>$('authMsg').textContent='Reset email sent to '+m+'. Check your inbox and spam folder.').catch(er=>$('authMsg').textContent=msg(er))});
- $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again: your synced tracks leave this device';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut()});
+ $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign out';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut().then(()=>{dlg.close();toast('Signed out')})});
  addEventListener('online',state);addEventListener('offline',state);
  return{uid:()=>user?user.uid:null,push,del,start};
 })();
