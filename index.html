@@ -890,6 +890,9 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  #shade{position:fixed;inset:0;background:#0005;z-index:1100;display:none}
  #side.open~#main #shade,#shade.on{display:block}
  #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
+ .leaflet-control-attribution.attc:not(.open){font-size:0!important;padding:0!important;width:26px;height:26px;border-radius:13px;background:var(--panel)!important;box-shadow:0 1px 4px #0003;margin:0 6px 6px 0!important;cursor:pointer}
+ .leaflet-control-attribution.attc:not(.open)::after{content:"i";font:italic 700 15px/26px Georgia,serif;color:var(--ink);display:block;text-align:center}
+ .leaflet-control-attribution.attc.open{max-width:calc(100vw - 96px);font-size:11px;border-radius:8px 0 0 0}
  .leaflet-top.leaflet-left{left:54px;top:calc(max(12px,env(safe-area-inset-top)) - 10px)}
  .mcPanel{width:min(340px,calc(100vw - 76px))}
  #locate{top:max(12px,env(safe-area-inset-top))}
@@ -1145,7 +1148,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-21';
+const APPV='2026.12.18-22';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1216,6 +1219,7 @@ map.on('click',()=>{mcOpen(false);lyrOpen(false)});
 map.on('moveend',()=>{if($('lyrPop').hidden)thumb($('lyrImg'),$('base').value)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){mcOpen(false);lyrOpen(false)}});
 lyrSync();
+{const a=map.attributionControl.getContainer();a.classList.add('attc');a.title='Map credits';a.addEventListener('click',e=>{if(innerWidth>760||e.target.closest('a'))return;a.classList.toggle('open')});map.on('click',()=>a.classList.remove('open'))}
 map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
 
 /* ---------- GPX ---------- */
