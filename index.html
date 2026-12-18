@@ -700,7 +700,7 @@ button:disabled{opacity:.5;cursor:default}
 #tracks input[type=checkbox]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
 .tname{font-weight:600;overflow-wrap:anywhere}
 .tstats{grid-column:2/4;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 12px}
-.tdel{min-height:32px;padding:2px 8px;font-size:13px;background:none}
+.tedit{min-height:32px;padding:2px 10px;font-size:13px;background:none}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .acctBtn{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 4px;border-radius:999px;flex:none;max-width:60%}
 .acctLbl{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -725,6 +725,29 @@ dialog::backdrop{background:#0008}
 button.link{background:none;border:0;color:var(--acc);padding:4px 0;min-height:32px;justify-self:start}
 .who{margin:0 0 8px;overflow-wrap:anywhere;font-weight:600}
 #authMsg:empty{display:none}
+.filt{display:grid;gap:4px;margin-bottom:8px}
+.filt input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 12px;width:100%}
+label.ctl.small{min-height:34px;font-size:14px;color:var(--mute)}
+li.gh{display:flex!important;align-items:center;gap:6px;border:0!important;padding:6px 0 0!important;cursor:default!important}
+.gh .fold{background:none;border:0;min-height:36px;padding:2px 6px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-start;text-align:left}
+.gh .fold::before{content:"▾";display:inline-block;transition:transform .15s;color:var(--mute)}
+.gh.closed .fold::before{transform:rotate(-90deg)}
+.gh .cnt{color:var(--mute);font-weight:500}
+.gh .gvis{min-height:32px;padding:2px 10px;font-size:13px;background:none}
+#edit{position:absolute;left:12px;right:12px;bottom:12px;z-index:650;background:var(--panel);border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px;display:grid;gap:8px;max-width:640px;margin:0 auto}
+#edit[hidden]{display:none}
+.erow{display:flex;gap:8px;flex-wrap:wrap}
+.erow input{flex:1 1 160px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 12px}
+.erow.btns button{flex:1 1 auto;min-height:38px;padding:6px 10px;font-size:13.5px}
+.erow.end{justify-content:flex-end}.erow.end button{flex:0 0 auto;min-width:96px}
+#edit .note{margin:0}
+button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.danger{color:#c62828}
+.vh{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0a6cff;box-sizing:border-box;margin:-8px 0 0 -8px}
+.vh.sel{background:#0a6cff;border-color:#fff;box-shadow:0 0 0 2px #0a6cff}
+.vh.end0{border-color:#22a36b}.vh.end1{border-color:#e3035b}
+.mh{width:12px;height:12px;border-radius:50%;background:#0a6cff88;border:2px solid #fff;box-sizing:border-box;margin:-6px 0 0 -6px}
+.leaflet-marker-icon.vhw,.leaflet-marker-icon.mhw{background:none;border:0}
 .empty{color:var(--mute);font-size:14px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
 label.ctl{display:flex;align-items:center;gap:10px;min-height:40px}
 input[type=range]{flex:1;accent-color:var(--acc)}
@@ -747,7 +770,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 #menu{top:12px;left:12px;right:auto;display:none}
 #drop{position:absolute;inset:0;z-index:900;background:#0a6cffcc;color:#fff;display:none;place-items:center;font-size:22px;font-weight:600}
 #drop.on{display:grid}
-#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:950;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
+#toast{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:950;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
 .leaflet-container{font:inherit}
 .me{width:16px;height:16px;border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff66}
 @media(max-width:760px){
@@ -758,6 +781,10 @@ input[type=checkbox]{accent-color:var(--acc)}
  #locate{top:max(12px,env(safe-area-inset-top))}
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
  #profile{height:150px}
+ #edit{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:10px;gap:6px}
+ .erow.btns:not(.end){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}
+ .erow.btns:not(.end) button{flex:none}
+ body.editing .leaflet-control-zoom{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -772,9 +799,15 @@ input[type=checkbox]{accent-color:var(--acc)}
   <div id="scroll">
    <div class="row" style="margin-top:4px">
     <label class="btn primary" style="display:flex;align-items:center;justify-content:center">Add GPX files<input id="file" type="file" multiple hidden></label>
+    <button id="newRoute" type="button">Draw a route</button>
    </div>
-   <h2>Tracks</h2>
+   <h2>Routes</h2>
+   <div class="filt">
+    <input id="q" type="search" placeholder="Search routes" aria-label="Search routes" autocomplete="off">
+    <label class="ctl small"><input id="inArea" type="checkbox"> Only routes in this map area</label>
+   </div>
    <ul id="tracks"></ul>
+   <datalist id="groups"></datalist>
 
    <h2>Map</h2>
    <select id="base" aria-label="Base map">
@@ -817,6 +850,20 @@ input[type=checkbox]{accent-color:var(--acc)}
  </aside>
  <main id="main">
   <div id="map"></div>
+  <div id="edit" hidden>
+   <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group, e.g. Chablais" aria-label="Group"></div>
+   <div class="erow btns">
+    <button id="eUndo" type="button" disabled>Undo</button>
+    <button id="eAdd" type="button" aria-pressed="false">Add points</button>
+    <button id="eDelPt" type="button" disabled>Delete point</button>
+    <button id="eRev" type="button">Reverse</button>
+    <button id="eSimp" type="button">Simplify</button>
+    <button id="eExport" type="button">Export GPX</button>
+    <button id="eDel" type="button" class="danger">Delete route</button>
+   </div>
+   <p id="eHint" class="note"></p>
+   <div class="erow btns end"><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
+  </div>
   <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
@@ -910,6 +957,12 @@ map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],
 /* ---------- GPX ---------- */
 const R=6371008.8,rad=Math.PI/180;
 const hav=(a,b)=>{const dLat=(b[0]-a[0])*rad,dLon=(b[1]-a[1])*rad,s=Math.sin(dLat/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
+const NS='https://benkmz-4.github.io/slope-tracks';
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toGPX(name,folder,pts){
+ const tp=pts.map(q=>`<trkpt lat="${q[0].toFixed(6)}" lon="${q[1].toFixed(6)}">${isFinite(q[2])?`<ele>${Math.round(q[2]*10)/10}</ele>`:''}${q[3]?`<time>${xe(q[3])}</time>`:''}</trkpt>`).join('\n');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Slope tracks" xmlns="http://www.topografix.com/GPX/1/1" xmlns:st="${NS}">\n<metadata><name>${xe(name)}</name>${folder?`<extensions><st:group>${xe(folder)}</st:group></extensions>`:''}</metadata>\n<trk><name>${xe(name)}</name><trkseg>\n${tp}\n</trkseg></trk>\n</gpx>\n`;
+}
 function parseGPX(text,fallback){
  const x=new DOMParser().parseFromString(text,'application/xml');
  if(x.getElementsByTagName('parsererror').length)throw new Error('Not a valid GPX file');
@@ -917,8 +970,9 @@ function parseGPX(text,fallback){
  let pts=[...tag(x,'trkpt')];if(!pts.length)pts=[...tag(x,'rtept')];
  if(!pts.length)throw new Error('No track points in this file');
  const nm=(tag(x,'trk')[0]&&tag(tag(x,'trk')[0],'name')[0])||(tag(x,'rte')[0]&&tag(tag(x,'rte')[0],'name')[0])||(tag(x,'metadata')[0]&&tag(tag(x,'metadata')[0],'name')[0]);
- const p=pts.map(e=>{const el=tag(e,'ele')[0];return[+e.getAttribute('lat'),+e.getAttribute('lon'),el?+el.textContent:NaN]}).filter(q=>isFinite(q[0])&&isFinite(q[1]));
- return{name:(nm&&nm.textContent.trim())||fallback,pts:p};
+ const p=pts.map(e=>{const el=tag(e,'ele')[0],tm=tag(e,'time')[0];const q=[+e.getAttribute('lat'),+e.getAttribute('lon'),el&&el.textContent.trim()!==''?+el.textContent:NaN];if(tm)q[3]=tm.textContent.trim();return q}).filter(q=>isFinite(q[0])&&isFinite(q[1]));
+ const fo=x.getElementsByTagNameNS(NS,'group')[0];
+ return{name:(nm&&nm.textContent.trim())||fallback,pts:p,folder:fo?fo.textContent.trim():''};
 }
 function analyse(pts){
  const n=pts.length,d=new Float64Array(n);
@@ -948,12 +1002,13 @@ const colOf=s=>{if(!isFinite(s))return'#7d8790';for(const[l,c]of COL)if(s<l)retu
 const T=new Map();let sel=null;
 function draw(t){
  if(t.group)map.removeLayer(t.group);
+ if(t.pts.length<2){t.group=L.layerGroup();return}
  const g=L.layerGroup(),p=t.pts,a=t.a,ll=p.map(q=>[q[0],q[1]]);
  L.polyline(ll,{color:'#13202b',weight:8,opacity:.75,interactive:false}).addTo(g);
  let s=0,c=colOf(a.slope[0]);
  for(let i=1;i<p.length;i++){const ci=colOf(a.slope[i]);if(ci!==c||i===p.length-1){L.polyline(ll.slice(s,i+1),{color:c,weight:5,opacity:1,interactive:false}).addTo(g);s=i;c=ci}}
  const hit=L.polyline(ll,{color:'#000',weight:22,opacity:0}).addTo(g);
- hit.on('click',()=>select(t.id,false));
+ hit.on('click',()=>{if(!E)select(t.id,false)});
  hit.on('mousemove',e=>{if(sel===t.id)hover(nearest(t,e.latlng))});
  hit.on('mouseout',()=>{if(sel===t.id)hover(-1)});
  const dot=(q,c)=>L.circleMarker([q[0],q[1]],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(g);
@@ -962,21 +1017,40 @@ function draw(t){
 }
 const nearest=(t,ll)=>{let b=-1,bd=Infinity;t.pts.forEach((q,i)=>{const dd=(q[0]-ll.lat)**2+((q[1]-ll.lng)*Math.cos(q[0]*rad))**2;if(dd<bd){bd=dd;b=i}});return b};
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
+const fold=new Set(ls.get('fold',[]));
+const tBounds=t=>t._b||(t._b=L.latLngBounds(t.pts.map(q=>[q[0],q[1]])));
 function list(){
- const ul=$('tracks'),arr=[...T.values()].sort((a,b)=>b.added-a.added);
- if(!arr.length){ul.innerHTML='<li class="empty" style="display:block;cursor:default">No tracks yet. Add GPX files, or drop them on the map.</li>';return}
- ul.innerHTML=arr.map(t=>`<li data-id="${esc(t.id)}" class="${t.id===sel?'sel':''}"><input type="checkbox" aria-label="Show on map" ${t.visible?'checked':''}><span class="tname">${esc(t.name)}</span><button class="tdel" aria-label="Delete track">Delete</button><span class="tstats"><span>${km(t.a.len)}</span>${t.a.hasEle?`<span>+${Math.round(t.a.up)} m</span><span>−${Math.round(t.a.dn)} m</span><span>top ${Math.round(t.a.max)} m</span><span>steepest ${Math.round(t.a.steep)}°</span>`:'<span>no elevation data</span>'}</span></li>`).join('');
+ const ul=$('tracks');
+ const folders=[...new Set([...T.values()].map(t=>t.folder||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('groups').innerHTML=folders.map(f=>`<option value="${esc(f)}">`).join('');
+ if(!T.size){ul.innerHTML='<li class="empty" style="display:block;cursor:default">No routes yet. Add GPX files, drop them on the map, or draw a route.</li>';return}
+ const q=$('q').value.trim().toLowerCase(),area=$('inArea').checked,mb=map.getBounds();
+ const arr=[...T.values()].filter(t=>t.pts.length>1&&(!q||t.name.toLowerCase().includes(q)||(t.folder||'').toLowerCase().includes(q))&&(!area||mb.intersects(tBounds(t)))).sort((a,b)=>b.added-a.added);
+ if(!arr.length){ul.innerHTML=`<li class="empty" style="display:block;cursor:default">${area?'No routes in this map area.':'No routes match.'}</li>`;return}
+ const by=new Map();for(const t of arr){const k=t.folder||'';if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
+ const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
+ const grouped=keys.length>1||keys[0]!=='';
+ const item=t=>`<li data-id="${esc(t.id)}" class="${t.id===sel?'sel':''}"><input type="checkbox" aria-label="Show on map" ${t.visible?'checked':''}><span class="tname">${esc(t.name)}</span><button class="tedit" aria-label="Edit route">Edit</button><span class="tstats"><span>${km(t.a.len)}</span>${t.a.hasEle?`<span>+${Math.round(t.a.up)} m</span><span>−${Math.round(t.a.dn)} m</span><span>top ${Math.round(t.a.max)} m</span><span>steepest ${Math.round(t.a.steep)}°</span>`:'<span>no elevation data</span>'}</span></li>`;
+ ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
+  return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis" type="button">${anyOn?'Hide all':'Show all'}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
+$('q').addEventListener('input',list);
+$('inArea').addEventListener('change',e=>{ls.set('inArea',e.target.checked);list()});
+$('inArea').checked=ls.get('inArea',false);
+map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
- const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);
+ const gh=e.target.closest('li.gh');if(!gh)return;const k=gh.dataset.g;
+ if(e.target.closest('.fold')){fold.has(k)?fold.delete(k):fold.add(k);ls.set('fold',[...fold]);list();return}
+ if(e.target.closest('.gvis')){const ts=[...T.values()].filter(t=>(t.folder||'')===k);const on=!ts.some(t=>t.visible);for(const t of ts){t.visible=on;on?t.group.addTo(map):map.removeLayer(t.group);save(t)}list()}
+});
+$('tracks').addEventListener('click',e=>{
+ const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);if(!t)return;
  if(e.target.matches('input[type=checkbox]')){t.visible=e.target.checked;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);return}
- if(e.target.matches('.tdel')){delTrack(t);return}
+ if(e.target.matches('.tedit')){editStart(t.id);return}
  select(t.id,true);
 });
 const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
 function delTrack(t){
- const li=document.querySelector(`li[data-id="${CSS.escape(t.id)}"] .tdel`);
- if(li&&li.dataset.sure!=='1'){li.dataset.sure='1';li.textContent='Sure?';setTimeout(()=>{if(li.isConnected){li.dataset.sure='';li.textContent='Delete'}},3000);return}
  removeLocal(t.id);sync.del(t);
  if(sel===t.id){sel=null;$('profile').classList.remove('on');$('dlTrack').disabled=true;map.invalidateSize()}
  list();
@@ -993,7 +1067,7 @@ async function addFiles(files){
  for(const f of files){
   try{const txt=await f.text();const g=parseGPX(txt,f.name.replace(/\.gpx$/i,''));
    const now=Date.now();
-   const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:g.name,gpx:txt,added:now,updated:now,visible:true,owner:sync.uid(),pts:g.pts,a:analyse(g.pts)};
+   const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:g.name,folder:g.folder,gpx:txt,added:now,updated:now,visible:true,owner:sync.uid(),pts:g.pts,a:analyse(g.pts)};
    T.set(t.id,t);draw(t);await save(t);sync.push(t);ok++;last=t;
   }catch(e){toast(f.name+': '+e.message,5000)}
  }
@@ -1078,6 +1152,107 @@ $('locate').addEventListener('click',()=>{
 $('menu').addEventListener('click',()=>$('side').classList.toggle('open'));
 map.on('click',()=>{if(innerWidth<=760)$('side').classList.remove('open')});
 
+/* ---------- route editor ---------- */
+let E=null;const eLayer=L.layerGroup().addTo(map);
+const cloneP=p=>p.map(q=>q.slice());
+function editStart(id){
+ if(E)editEnd();
+ const t=id?T.get(id):null;
+ E={id,name:t?t.name:'',folder:t?(t.folder||''):'',pts:t?cloneP(t.pts):[],undo:[],si:-1,add:!t};
+ if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}$('profile').classList.remove('on');hover(-1);map.invalidateSize()}
+ $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').textContent='Delete route';$('eDel').dataset.sure='';
+ $('edit').hidden=false;document.body.classList.add('editing');if(innerWidth<=760)$('side').classList.remove('open');
+ map.doubleClickZoom.disable();
+ if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[30,30],paddingBottomRight:[30,$('edit').offsetHeight+30]});
+ renderEdit();
+}
+function editEnd(){
+ if(!E)return;const t=E.id?T.get(E.id):null;eLayer.clearLayers();
+ if(t){t._b=null;if(t.visible)t.group.addTo(map)}
+ E=null;$('edit').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();
+ if(sel&&T.get(sel)){$('profile').classList.add('on');map.invalidateSize();prof()}
+}
+const pushU=()=>{E.undo.push(cloneP(E.pts));if(E.undo.length>100)E.undo.shift()};
+const vIcon=(c)=>L.divIcon({className:'vhw',html:`<div class="vh ${c}"></div>`,iconSize:[0,0]});
+const mIcon=L.divIcon({className:'mhw',html:'<div class="mh"></div>',iconSize:[0,0]});
+function renderEdit(){
+ eLayer.clearLayers();const P=E.pts;
+ const line=L.polyline(P.map(q=>[q[0],q[1]]),{color:'#0a6cff',weight:4,opacity:.9,interactive:false}).addTo(eLayer);
+ const vb=map.getBounds().pad(.2);const vis=[];P.forEach((q,i)=>{if(vb.contains([q[0],q[1]]))vis.push(i)});
+ const many=vis.length>400;
+ if(!many){
+  for(const i of vis){
+   const q=P[i];const cls=(i===E.si?'sel ':'')+(i===0?'end0':i===P.length-1?'end1':'');
+   const m=L.marker([q[0],q[1]],{icon:vIcon(cls),draggable:true,keyboard:false,zIndexOffset:i===E.si?1000:0}).addTo(eLayer);
+   m.on('dragstart',pushU);
+   m.on('drag',ev=>{const ll=ev.target.getLatLng();P[i][0]=ll.lat;P[i][1]=ll.lng;line.setLatLngs(P.map(q=>[q[0],q[1]]))});
+   m.on('dragend',()=>{P[i][2]=NaN;P[i].length=3;E.si=i;renderEdit()});
+   m.on('click',ev=>{L.DomEvent.stop(ev);E.si=E.si===i?-1:i;renderEdit()});
+  }
+  for(let k=0;k<vis.length;k++){const i=vis[k];if(i+1>=P.length)continue;
+   const a=P[i],b=P[i+1];const mm=L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{icon:mIcon,draggable:true,keyboard:false,zIndexOffset:-100}).addTo(eLayer);
+   let ni=-1;
+   mm.on('dragstart',ev=>{pushU();const ll=ev.target.getLatLng();P.splice(i+1,0,[ll.lat,ll.lng,NaN]);ni=i+1});
+   mm.on('drag',ev=>{const ll=ev.target.getLatLng();P[ni][0]=ll.lat;P[ni][1]=ll.lng;line.setLatLngs(P.map(q=>[q[0],q[1]]))});
+   mm.on('dragend',()=>{E.si=ni;renderEdit()});
+   mm.on('click',ev=>{L.DomEvent.stop(ev);pushU();P.splice(i+1,0,[(a[0]+b[0])/2,(a[1]+b[1])/2,NaN]);E.si=i+1;renderEdit()});
+  }
+ }
+ $('eUndo').disabled=!E.undo.length;$('eDelPt').disabled=E.si<0||E.si>=P.length;
+ $('eAdd').setAttribute('aria-pressed',E.add);$('eAdd').textContent=E.add?'Adding points: tap the map':'Add points';
+ $('eHint').textContent=many?`${P.length} points: zoom in to move points, or tap Simplify.`:(E.add?'Tap the map to add points at the end of the route.':(P.length<2?'Tap Add points, then tap the map to draw the route.':'Drag a point to move it. Drag or tap a small dot to add a point. Tap a point to select it.'))+` ${P.length} points.`;
+}
+map.on('moveend',()=>{if(E)renderEdit()});
+map.on('click',ev=>{if(!E||!E.add)return;pushU();E.pts.push([ev.latlng.lat,ev.latlng.lng,NaN]);E.si=E.pts.length-1;renderEdit()});
+$('newRoute').addEventListener('click',()=>{sel=null;editStart(null)});
+$('eUndo').addEventListener('click',()=>{if(!E.undo.length)return;E.pts=E.undo.pop();E.si=-1;renderEdit()});
+$('eAdd').addEventListener('click',()=>{E.add=!E.add;renderEdit()});
+$('eDelPt').addEventListener('click',()=>{if(E.si<0)return;pushU();E.pts.splice(E.si,1);E.si=Math.min(E.si,E.pts.length-1);if(E.si>=0&&E.si!==E.pts.length-1)E.si=-1;renderEdit()});
+$('eRev').addEventListener('click',()=>{if(E.pts.length<2)return;pushU();E.pts.reverse();E.si=-1;renderEdit();toast('Direction reversed')});
+function simplify(P,tol){
+ if(P.length<3)return P.slice();const lat0=P[0][0]*rad,k=R*rad;
+ const xy=P.map(q=>[q[1]*k*Math.cos(lat0),q[0]*k]);const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;
+ const st=[[0,P.length-1]];
+ while(st.length){const[a,b]=st.pop();let md=0,mi=-1;const[ax,ay]=xy[a],[bx,by]=xy[b],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  for(let i=a+1;i<b;i++){const[px,py]=xy[i];let t=L2?((px-ax)*dx+(py-ay)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(px-ax-t*dx,py-ay-t*dy);if(d>md){md=d;mi=i}}
+  if(md>tol){keep[mi]=1;st.push([a,mi],[mi,b])}}
+ return P.filter((q,i)=>keep[i]);
+}
+$('eSimp').addEventListener('click',()=>{const n=E.pts.length;const out=simplify(E.pts,4);if(out.length===n){toast('Already simple, nothing to remove');return}pushU();E.pts=out;E.si=-1;renderEdit();toast(`${n} → ${out.length} points (shape kept within 4 m)`)});
+async function fillEle(P){
+ const miss=[];P.forEach((q,i)=>{if(!isFinite(q[2]))miss.push(i)});if(!miss.length)return 'ok';
+ let online=navigator.onLine;
+ if(online){try{for(let s=0;s<miss.length;s+=100){const idx=miss.slice(s,s+100);
+   const u=`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${idx.map(i=>P[i][1].toFixed(6)).join('|')}&lat=${idx.map(i=>P[i][0].toFixed(6)).join('|')}&resource=ign_rge_alti_wld&zonly=true`;
+   const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();idx.forEach((i,k)=>{const z=j.elevations&&j.elevations[k];if(typeof z==='number'&&z>-1000)P[i][2]=z})}}catch(e){online=false}}
+ const left=P.some(q=>!isFinite(q[2]));
+ if(left){const d=[0];for(let i=1;i<P.length;i++)d[i]=d[i-1]+hav(P[i-1],P[i]);const known=P.map((q,i)=>isFinite(q[2])?i:-1).filter(i=>i>=0);
+  if(known.length)P.forEach((q,i)=>{if(isFinite(q[2]))return;let a=-1,b=-1;for(const k of known){if(k<i)a=k;else{b=k;break}}q[2]=a<0?P[b][2]:b<0?P[a][2]:P[a][2]+(P[b][2]-P[a][2])*((d[i]-d[a])/((d[b]-d[a])||1))});
+  return 'estimated'}
+ return 'ok';
+}
+$('eSave').addEventListener('click',async()=>{
+ const P=E.pts;if(P.length<2){toast('A route needs at least 2 points');return}
+ const btn=$('eSave');btn.disabled=true;btn.textContent='Saving…';
+ const how=await fillEle(P);
+ const name=$('eName').value.trim()||'Untitled route',folder=$('eFolder').value.trim(),now=Date.now();
+ const gpx=toGPX(name,folder,P);
+ let t=E.id?T.get(E.id):null;
+ if(t){Object.assign(t,{name,folder,gpx,pts:P,a:analyse(P),updated:now,_b:null})}
+ else{t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name,folder,gpx,added:now,updated:now,visible:true,owner:sync.uid(),pts:P,a:analyse(P)};T.set(t.id,t)}
+ t.visible=true;E.id=t.id;sel=t.id;draw(t);await save(t);sync.push(t);
+ btn.disabled=false;btn.textContent='Save';editEnd();list();select(t.id,false);
+ toast(how==='estimated'?'Saved. Some heights were estimated (offline); edit and save again online for exact ones.':'Route saved'+(sync.uid()?' and synced':''),5000);
+});
+$('eCancel').addEventListener('click',()=>{editEnd();list()});
+$('eDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Delete route'}},3000);return}
+ const t=T.get(E.id);editEnd();if(t)delTrack(t);toast('Route deleted')});
+$('eExport').addEventListener('click',()=>{
+ if(E.pts.length<2){toast('Nothing to export yet');return}
+ const name=$('eName').value.trim()||'route';const blob=new Blob([toGPX(name,$('eFolder').value.trim(),E.pts)],{type:'application/gpx+xml'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+});
+
 /* ---------- local track helpers (used by sync) ---------- */
 function removeLocal(id){
  const t=T.get(id);if(!t)return;
@@ -1086,9 +1261,10 @@ function removeLocal(id){
 }
 function upsertLocal(r){
  const old=T.get(r.id);const g=parseGPX(r.gpx,r.name);
- const t={id:r.id,name:r.name||g.name,gpx:r.gpx,added:r.added||Date.now(),updated:r.updated||Date.now(),visible:old?old.visible:true,owner:r.owner,pts:g.pts,a:analyse(g.pts)};
+ const t={id:r.id,name:r.name||g.name,folder:g.folder,gpx:r.gpx,added:r.added||Date.now(),updated:r.updated||Date.now(),visible:old?old.visible:true,owner:r.owner,pts:g.pts,a:analyse(g.pts)};
  if(old&&old.group)map.removeLayer(old.group);
  T.set(t.id,t);draw(t);save(t);
+ if(E&&E.id===t.id)map.removeLayer(t.group);
 }
 
 /* ---------- account + cloud sync (Firebase) ---------- */
@@ -1173,7 +1349,7 @@ const sync=(()=>{
 /* ---------- boot ---------- */
 (async()=>{
  const rows=await tx('tracks','readonly',s=>s.getAll()).catch(()=>null)||[];
- for(const r of rows){if(T.has(r.id))continue;try{const g=parseGPX(r.gpx,r.name);const t={...r,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
+ for(const r of rows){if(T.has(r.id))continue;try{const g=parseGPX(r.gpx,r.name);const t={...r,folder:g.folder,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
  list();storeInfo();sync.start();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
