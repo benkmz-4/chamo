@@ -767,13 +767,19 @@ li.gh{display:flex!important;align-items:center;gap:6px;border:0!important;paddi
 .gh.closed .fold::before{transform:rotate(-90deg)}
 .gh .cnt{color:var(--mute);font-weight:500}
 .gh .gvis{min-height:32px;padding:2px 10px;font-size:13px;background:none}
-#edit{position:absolute;left:12px;right:12px;bottom:12px;z-index:650;background:var(--panel);border-radius:14px;box-shadow:0 6px 24px #0004;padding:12px;display:grid;gap:8px;max-width:640px;margin:0 auto}
+#edit{position:absolute;left:12px;right:12px;top:12px;z-index:650;background:var(--panel);border-radius:14px;box-shadow:0 4px 18px #0004;padding:8px;display:grid;gap:6px;max-width:720px;margin:0 auto}
 #edit[hidden]{display:none}
-.erow{display:flex;gap:8px;flex-wrap:wrap}
-.erow input{flex:1 1 160px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 12px}
-.erow.btns button{flex:1 1 auto;min-height:38px;padding:6px 10px;font-size:13.5px}
-.erow.end{justify-content:flex-end}.erow.end button{flex:0 0 auto;min-width:96px}
-#edit .note{margin:0}
+.erow{display:flex;gap:6px;align-items:center}
+.erow input{flex:1 1 0;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:36px;padding:4px 10px}
+.etools{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.etools::-webkit-scrollbar{display:none}
+.etools button{flex:none;display:flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:13px;border-radius:9px;white-space:nowrap}
+.etools button i{font-style:normal;font-size:15px;line-height:1}
+.etools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.etools .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
+.efoot{display:flex;gap:6px;align-items:center}.efoot #eInfo{flex:1;min-width:0;font-size:12.5px;color:var(--mute);line-height:1.3}
+.efoot button{flex:none;min-height:34px;padding:2px 14px}
+body.editing .fab,body.editing #profile{display:none!important}
+body.editing #toast{top:calc(var(--edh,140px) + 20px)}
 button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.danger{color:#c62828}
 .vh{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0a6cff;box-sizing:border-box;margin:-8px 0 0 -8px}
@@ -832,10 +838,8 @@ input[type=checkbox]{accent-color:var(--acc)}
  #beraFab{top:calc(max(12px,env(safe-area-inset-top)) + 104px)}
  #pbtns{right:44px;gap:4px}#pbtns button{padding:2px 9px}
  #profile{height:180px}
- #edit{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));padding:10px;gap:6px}
- .erow.btns:not(.end){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}
- .erow.btns:not(.end) button{flex:none}
- body.editing .leaflet-control-zoom{display:none}
+ #edit{left:6px;right:6px;top:max(6px,env(safe-area-inset-top))}
+ .etools{margin:0 -8px;padding:0 8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -917,18 +921,18 @@ input[type=checkbox]{accent-color:var(--acc)}
  <main id="main">
   <div id="map"></div>
   <div id="edit" hidden>
-   <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group, e.g. Chablais" aria-label="Group"></div>
-   <div class="erow btns">
-    <button id="eUndo" type="button" disabled>Undo</button>
-    <button id="eAdd" type="button" aria-pressed="false">Add points</button>
-    <button id="eDelPt" type="button" disabled>Delete point</button>
-    <button id="eRev" type="button">Reverse</button>
-    <button id="eSimp" type="button">Simplify</button>
-    <button id="eExport" type="button">Export GPX</button>
-    <button id="eDel" type="button" class="danger">Delete route</button>
+   <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group (e.g. Chablais)" aria-label="Group"></div>
+   <div class="etools" role="toolbar" aria-label="Edit tools">
+    <button id="eAdd" type="button" aria-pressed="false"><i>✎</i><span>Draw</span></button>
+    <button id="eUndo" type="button" disabled><i>↶</i>Undo</button>
+    <button id="eDelPt" type="button" disabled><i>✕</i>Delete point</button>
+    <span class="sep"></span>
+    <button id="eRev" type="button"><i>⇄</i>Reverse</button>
+    <button id="eSimp" type="button"><i>〰</i>Simplify</button>
+    <button id="eExport" type="button"><i>⤓</i>GPX</button>
+    <button id="eDel" type="button" class="danger"><i>🗑</i>Delete route</button>
    </div>
-   <p id="eHint" class="note"></p>
-   <div class="erow btns end"><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
+   <div class="efoot"><div id="eInfo"><b id="eStats"></b> <span id="eHint"></span></div><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
   </div>
   <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="ppage" type="button">Page</button><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
@@ -1026,7 +1030,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-13';
+const APPV='2026.12.18-14';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1715,11 +1719,12 @@ function editStart(id){
  if(E)editEnd();
  const t=id?T.get(id):null;
  E={id,name:t?t.name:'',folder:t?(t.folder||''):'',pts:t?cloneP(t.pts):[],undo:[],si:-1,add:!t};
- if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}$('profile').classList.remove('on');hover(-1);map.invalidateSize()}
- $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').textContent='Delete route';$('eDel').dataset.sure='';
- $('edit').hidden=false;document.body.classList.add('editing');if(innerWidth<=760)side(false);
+ if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}}
+ $('profile').classList.remove('on');hover(-1);map.invalidateSize();
+ $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').innerHTML='<i>🗑</i>Delete route';$('eDel').dataset.sure='';
+ $('edit').hidden=false;document.body.classList.add('editing');document.body.style.setProperty('--edh',$('edit').offsetHeight+'px');if(innerWidth<=760)side(false);
  map.doubleClickZoom.disable();
- if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[30,30],paddingBottomRight:[30,$('edit').offsetHeight+30]});
+ if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[30,$('edit').offsetHeight+30],paddingBottomRight:[30,30]});
  renderEdit();
 }
 function editEnd(){
@@ -1755,8 +1760,9 @@ function renderEdit(){
   }
  }
  $('eUndo').disabled=!E.undo.length;$('eDelPt').disabled=E.si<0||E.si>=P.length;
- $('eAdd').setAttribute('aria-pressed',E.add);$('eAdd').textContent=E.add?'Adding points: tap the map':'Add points';
- $('eHint').textContent=many?`${P.length} points: zoom in to move points, or tap Simplify.`:(E.add?'Tap the map to add points at the end of the route.':(P.length<2?'Tap Add points, then tap the map to draw the route.':'Drag a point to move it. Drag or tap a small dot to add a point. Tap a point to select it.'))+` ${P.length} points.`;
+ $('eAdd').setAttribute('aria-pressed',E.add);$('eAdd').lastChild.textContent=E.add?'Drawing':'Draw';
+ let dk=0;for(let i=1;i<P.length;i++)dk+=hav(P[i-1],P[i]);$('eStats').textContent=P.length?`${(dk/1000).toFixed(2)} km · ${P.length} pts ·`:'';
+ $('eHint').textContent=many?'Zoom in to move points, or Simplify.':(E.add?'Tap the map to add points.':(P.length<2?'Tap Draw, then tap the map.':'Drag points to move them, drag a small dot to insert one.'));
 }
 map.on('moveend',()=>{if(E)renderEdit()});
 map.on('click',ev=>{if(!E||!E.add)return;pushU();E.pts.push([ev.latlng.lat,ev.latlng.lng,NaN]);E.si=E.pts.length-1;renderEdit()});
@@ -1801,7 +1807,7 @@ $('eSave').addEventListener('click',async()=>{
  toast(how==='estimated'?'Saved. Some heights were estimated (offline); edit and save again online for exact ones.':'Route saved'+(sync.uid()?' and synced':''),5000);
 });
 $('eCancel').addEventListener('click',()=>{editEnd();list()});
-$('eDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Delete route'}},3000);return}
+$('eDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.innerHTML='<i>🗑</i>Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.innerHTML='<i>🗑</i>Delete route'}},3000);return}
  const t=T.get(E.id);editEnd();if(t)delTrack(t);toast('Route deleted')});
 $('eExport').addEventListener('click',()=>{
  if(E.pts.length<2){toast('Nothing to export yet');return}
