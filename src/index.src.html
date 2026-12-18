@@ -155,6 +155,8 @@ input[type=checkbox]{accent-color:var(--acc)}
     <option value="otm">OpenTopoMap (world)</option>
    </select>
    <label class="ctl"><input id="slopeOn" type="checkbox" checked> Slope map (IGN, ≥30°)</label>
+   <label class="ctl"><input id="pistesOn" type="checkbox"> Ski resort pistes (OpenSnowMap, online only)</label>
+   <label class="ctl"><input id="randoOn" type="checkbox"> Ski touring routes (IGN)</label>
    <label class="ctl">Opacity <input id="slopeOp" type="range" min="0.2" max="1" step="0.05" value="0.65"></label>
    <div class="legend" aria-label="Slope map legend">
     <span><i style="background:#f1e70b"></i>30–35°</span>
@@ -171,7 +173,7 @@ input[type=checkbox]{accent-color:var(--acc)}
    </div>
 
    <h2>Offline</h2>
-   <p class="note" style="margin-top:0">Saves IGN map and slope tiles on this device so they show with no signal. Tracks are always kept on this device too.</p>
+   <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
    <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
    <div class="row" style="margin-top:6px">
     <button id="dlTrack" disabled>Save around selected track</button>
@@ -257,6 +259,8 @@ const SRC={
  plan:ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png',19),
  ortho:ign('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg',19),
  slope:ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN','image/png',16),
+ rando:ign('TRACES.RANDO.HIVERNALE','image/png',16),
+ pistes:{url:(z,x,y)=>`https://tiles.opensnowmap.org/pistes/${z}/${x}/${y}.png`,maxN:17,attr:'Pistes © <a href="https://www.opensnowmap.org">OpenSnowMap</a>, data © OpenStreetMap contributors',offline:false},
  otm:{url:(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,maxN:17,attr:'© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), © OpenStreetMap contributors',offline:false}
 };
 const Cached=L.GridLayer.extend({
@@ -286,6 +290,8 @@ if($('slopeOn').checked)slope.addTo(map);
 $('base').addEventListener('change',e=>setBase(e.target.value));
 $('slopeOn').addEventListener('change',e=>{e.target.checked?slope.addTo(map):map.removeLayer(slope);ls.set('slopeOn',e.target.checked)});
 $('slopeOp').addEventListener('input',e=>{slope.setOpacity(+e.target.value);ls.set('op',+e.target.value)});
+const over={pistes:mk('pistes',{zIndex:7}),rando:mk('rando',{zIndex:6})};
+for(const k of ['pistes','rando']){const cb=$(k+'On');cb.checked=ls.get(k,false);if(cb.checked)over[k].addTo(map);cb.addEventListener('change',()=>{cb.checked?over[k].addTo(map):map.removeLayer(over[k]);ls.set(k,cb.checked)})}
 map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
 
 /* ---------- GPX ---------- */
@@ -449,8 +455,8 @@ const pro=new ResizeObserver(()=>prof());pro.observe(pc);
 /* ---------- offline tiles ---------- */
 const tileRange=(b,z)=>{const n=2**z,lx=l=>Math.floor((l+180)/360*n),ly=l=>{const r=l*rad;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};return{x0:lx(b.getWest()),x1:lx(b.getEast()),y0:ly(b.getNorth()),y1:ly(b.getSouth())}};
 function plan(boxes,maxz){
- const want=new Set();const srcs=[ $('base').value==='otm'?'plan':$('base').value,'slope'];
- for(const s of srcs){const top=Math.min(maxz,s==='slope'?16:maxz);for(let z=10;z<=top;z++)for(const b of boxes){const r=tileRange(b,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)want.add(s+'/'+z+'/'+x+'/'+y)}}
+ const want=new Set();const srcs=[ $('base').value==='otm'?'plan':$('base').value,'slope'];if($('randoOn').checked)srcs.push('rando');
+ for(const s of srcs){const top=Math.min(maxz,SRC[s].maxN);for(let z=10;z<=top;z++)for(const b of boxes){const r=tileRange(b,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)want.add(s+'/'+z+'/'+x+'/'+y)}}
  return[...want];
 }
 let busy=false;
