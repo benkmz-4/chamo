@@ -747,6 +747,11 @@ dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;wi
 #beraBody .txt{white-space:pre-line;font-size:14px;line-height:1.4}
 .pgBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pgBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center}
 #pgLink{width:100%;font-size:13px}
+.seg{display:flex;gap:4px;background:var(--line);padding:3px;border-radius:10px;margin:4px 0 8px}.seg button{flex:1;min-height:34px;border:0;background:none;border-radius:8px;font-weight:600}.seg button.on{background:var(--panel);box-shadow:0 1px 3px #0002}
+table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}table.cond th,table.cond td{padding:4px 3px;text-align:left;border-bottom:1px solid var(--line)}table.cond th{color:var(--mute);font-weight:600}table.cond td.n{text-align:right;font-variant-numeric:tabular-nums}
+.wxday{margin:10px 0 2px;font-weight:700}.wxday::first-letter{text-transform:uppercase}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:6px 0 2px}.bars div{flex:1;background:#2f7fd8;border-radius:3px 3px 0 0;min-height:1px;position:relative}.bars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px}
+.barl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.barl span{flex:1;text-align:center}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
@@ -929,7 +934,7 @@ input[type=checkbox]{accent-color:var(--acc)}
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
-  <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Avalanche bulletin for this area" title="Avalanche bulletin (BERA)">BERA</button>
+  <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Mountain conditions: avalanche bulletin, snow, weather" title="Avalanche, snow and weather">BERA</button>
   <div id="drop">Drop GPX files</div>
   <div id="toast" role="status"></div>
   <div id="shade"></div>
@@ -981,10 +986,13 @@ input[type=checkbox]{accent-color:var(--acc)}
  <p id="goLL" class="note"></p>
 </dialog>
 <dialog id="beraDlg" aria-labelledby="beraTitle">
- <div class="dlgHead"><h2 id="beraTitle">Avalanche bulletin</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><h2 id="beraTitle">Mountain conditions</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
+ <div id="condTabs" class="seg" role="tablist"><button type="button" data-t="aval" class="on">Avalanche</button><button type="button" data-t="snow">Snow</button><button type="button" data-t="wx">Weather</button></div>
  <div id="beraMassifs" class="mchips"></div>
- <div id="beraBody"></div>
- <p class="note">Source: Météo-France, Bulletin d'estimation du risque d'avalanche. Always read the full bulletin before you go.</p>
+ <div id="beraBody" data-p="aval"></div>
+ <div id="snowBody" data-p="snow" hidden><div id="snowBra"></div><div id="snowModel"></div></div>
+ <div id="wxBody" data-p="wx" hidden></div>
+ <p id="condSrc" class="note">Source: Météo-France, Bulletin d'estimation du risque d'avalanche. Always read the full bulletin before you go.</p>
 </dialog>
 <dialog id="pageDlg" aria-labelledby="pgTitle">
  <div class="dlgHead"><h2 id="pgTitle">Route page</h2><button id="pgClose" type="button" aria-label="Close">✕</button></div>
@@ -1018,7 +1026,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-12';
+const APPV='2026.12.18-13';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1438,6 +1446,27 @@ function massifsInView(M){
  if(!v.length&&!M.some(m=>m.g)){const near=[...M].sort((a,b)=>dist(a)-dist(b))[0];if(near&&dist(near)<0.25)v=[near]}
  return{list:v.slice(0,6),at};
 }
+function braExtra(x,r){
+ const kid=(e,n)=>e?[...e.children].filter(c=>c.nodeName===n):[];const A=(e,k)=>e?e.getAttribute(k)||'':'';const num=v=>v===''||v==null?null:+v;
+ const E=kid(r,'ENNEIGEMENT')[0];
+ const enn=E?{date:A(E,'DATE'),limS:num(A(E,'LimiteSud')),limN:num(A(E,'LimiteNord')),lv:kid(E,'NIVEAU').map(n=>({alt:+A(n,'ALTI'),N:num(A(n,'N')),S:num(A(n,'S'))}))}:null;
+ const bsh=kid(r,'BSH')[0];const NF=kid(bsh,'NEIGEFRAICHE')[0]||kid(r,'NEIGEFRAICHE')[0];const NF0=kid(r,'NEIGEFRAICHE')[0];
+ const days=new Map();for(const f of [NF,NF0])for(const n of kid(f,'NEIGE24H'))days.set(A(n,'DATE'),{date:A(n,'DATE'),min:num(A(n,'SS24Min')),max:num(A(n,'SS24Max')),rr:num(A(n,'RR24'))});
+ const fresh=NF||NF0?{alt:A(NF0||NF,'ALTITUDESS'),days:[...days.values()].sort((a,b)=>a.date<b.date?-1:1)}:null;
+ const M=kid(r,'METEO')[0];const mc=kid(M,'COMMENTAIRE')[0];
+ const meteo=M?{com:mc?mc.textContent.trim():'',alt1:A(M,'ALTITUDEVENT1'),alt2:A(M,'ALTITUDEVENT2'),ech:kid(M,'ECHEANCE').map(e=>({date:A(e,'DATE'),ff1:A(e,'FF1'),dd1:A(e,'DD1'),ff2:A(e,'FF2'),dd2:A(e,'DD2'),iso0:num(A(e,'ISO0')),pn:num(A(e,'PLUIENEIGE'))}))}:null;
+ const Q=kid(r,'QUALITE')[0];const qt=kid(Q,'TEXTE')[0];
+ return{enn,fresh,meteo,qual:qt?qt.textContent.trim():''};
+}
+function snowHTML(c){
+ const b=c&&c.b;if(!b||b.off||!b.enn&&!b.fresh)return '';
+ let h=`<div class="who">${esc(b.massif)} (Météo-France bulletin)</div>`;
+ if(b.fresh&&b.fresh.days.length){const D=b.fresh.days,mx=Math.max(10,...D.map(d=>d.max||0));
+  h+=`<h3 class="dh">Fresh snow per 24 h at ${esc(b.fresh.alt)} m</h3><div class="bars">${D.map(d=>`<div style="height:${(d.max||0)/mx*100}%"><span>${d.max==null?'–':d.min!==d.max&&d.min!=null?d.min+'-'+d.max:d.max}</span></div>`).join('')}</div><div class="barl">${D.map(d=>`<span>${esc(new Date(d.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))}</span>`).join('')}</div><p class="note">cm of new snow, observed then forecast.</p>`}
+ if(b.enn&&b.enn.lv.length)h+=`<h3 class="dh">Snow depth</h3><table class="cond"><tr><th>Altitude</th><th class="n">North</th><th class="n">South</th></tr>${b.enn.lv.map(l=>`<tr><td>${l.alt} m</td><td class="n">${l.N??'–'} cm</td><td class="n">${l.S??'–'} cm</td></tr>`).join('')}</table><p class="note">Snow starts around ${b.enn.limN??'?'} m on north faces and ${b.enn.limS??'?'} m on south faces.</p>`;
+ if(b.qual)h+=`<details open><summary>Snow quality</summary><p class="txt">${esc(b.qual)}</p></details>`;
+ return h;
+}
 function parseBRA(xml){
  const x=new DOMParser().parseFromString(xml,'application/xml'),r=x.documentElement;
  if(!r||r.nodeName==='message')return{off:(r&&r.textContent||'').trim()};
@@ -1449,7 +1478,8 @@ function parseBRA(xml){
   j2:A(R,'RISQUEMAXIJ2'),j2date:A(R,'DATE_RISQUE_J2'),j2txt:t('CommentaireRisqueJ2'),
   slopes:['N','NE','E','SE','S','SW','W','NW'].filter(k=>A(P,k)==='true'),slopeCom:A(P,'COMMENTAIRE'),
   resume:t('RESUME'),avis:t('AVIS'),vigil:t('VIGILANCE'),title:(()=>{const s=q('STABILITE');const e=s&&s.getElementsByTagName('TITRE')[0];return e?e.textContent.trim():''})(),
-  stab:(()=>{const s=q('STABILITE');const e=s&&s.getElementsByTagName('TEXTESANSTITRE')[0];return e?e.textContent.trim():''})()};
+  stab:(()=>{const s=q('STABILITE');const e=s&&s.getElementsByTagName('TEXTESANSTITRE')[0];return e?e.textContent.trim():''})(),
+  ...braExtra(x,r)};
 }
 async function bulletin(id,force){
  const key='mf.bra.'+id;let c=beraMem.get(id)||await kvGet(key);
@@ -1479,16 +1509,57 @@ function beraHTML(c){
 }
 async function beraShow(m,force){
  beraCur=m;for(const b of $('beraMassifs').children)b.classList.toggle('on',+b.dataset.id===m.id);
- const body=$('beraBody');body.innerHTML='<p class="note">Loading the bulletin…</p>';
- try{const c=await bulletin(m.id,force);if(beraCur!==m)return;body.innerHTML=beraHTML(c);
+ const body=$('beraBody');body.innerHTML='<p class="note">Loading the bulletin…</p>';$('snowBra').innerHTML='';
+ try{const c=await bulletin(m.id,force);if(beraCur!==m)return;body.innerHTML=beraHTML(c);$('snowBra').innerHTML=snowHTML(c)||'<p class="note">No snow data in this bulletin.</p>';if(c.b&&c.b.meteo)wxLoad();
   const fab=$('beraFab');if(c.b&&c.b.max){fab.textContent='BERA '+c.b.max;fab.dataset.r=c.b.max;fab.style.background=RCOL[c.b.max];fab.style.color=c.b.max==5?'#fff':''}
   const pdf=$('beraPdf');if(pdf)pdf.addEventListener('click',async()=>{pdf.disabled=true;pdf.textContent='Downloading…';try{const bl=await mfFetch(`/massif/BRA?id-massif=${m.id}&format=pdf`,'blob');if(!(bl instanceof Blob))throw new Error('not available');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`BERA ${m.name}.pdf`;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('PDF: '+e.message,5000)}pdf.disabled=false;pdf.textContent='Full bulletin (PDF)'});
   const rf=$('beraRefresh');if(rf)rf.addEventListener('click',()=>beraShow(m,true));
- }catch(e){if(beraCur!==m)return;body.innerHTML=e.code==='nokey'?`<p class="txt">Add your free Météo-France API key in Profile to see bulletins here.</p><div class="pgBtns"><button id="beraKey" class="primary" type="button">Open Profile</button><a class="btn" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">meteofrance.com</a></div>`:`<p class="txt">${esc(e.message||'Could not load the bulletin.')}</p>`;
+ }catch(e){if(beraCur!==m)return;$('snowBra').innerHTML=e.code==='nokey'?'<p class="note">Add your Météo-France API key in Profile for observed snow depth and fresh snow per massif.</p>':'';body.innerHTML=e.code==='nokey'?`<p class="txt">Add your free Météo-France API key in Profile to see bulletins here.</p><div class="pgBtns"><button id="beraKey" class="primary" type="button">Open Profile</button><a class="btn" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">meteofrance.com</a></div>`:`<p class="txt">${esc(e.message||'Could not load the bulletin.')}</p>`;
   const k=$('beraKey');if(k)k.addEventListener('click',()=>{$('beraDlg').close();$('acctDlg').showModal();setTimeout(()=>$('pMf').focus(),100)})}
 }
+/* ---------- point weather: Open-Meteo (free, non-commercial, CC BY 4.0), Météo-France models ---------- */
+const WMO=c=>c==null?'':c===0?['☀️','Clear']:c<=2?['🌤️','Partly cloudy']:c===3?['☁️','Overcast']:c<=48?['🌫️','Fog']:c<=57?['🌦️','Drizzle']:c<=67?['🌧️','Rain']:c<=77?['🌨️','Snow']:c<=82?['🌦️','Showers']:c<=86?['🌨️','Snow showers']:['⛈️','Thunderstorm'];
+function wxPoint(){
+ const t=sel&&T.get(sel);
+ if(t&&t.pts.length){let i=0;if(t.a.hasEle){let mx=-1e9;t.a.ele.forEach((e,k)=>{if(isFinite(e)&&e>mx){mx=e;i=k}})}const q=t.pts[i];return{lat:q[0],lon:q[1],ele:isFinite(q[2])?q[2]:null,label:(t.a.hasEle?'Top of ':'Start of ')+t.name}}
+ const c=map.getCenter();return{lat:c.lat,lon:c.lng,ele:null,label:'Map centre'};
+}
+async function wxFetch(P,force){
+ const key=`wx.${P.lat.toFixed(2)},${P.lon.toFixed(2)},${P.ele==null?'':Math.round(P.ele/100)}`;
+ const c=await kvGet(key);if(c&&!force&&Date.now()-c.t<3600e3)return c;
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${P.lat.toFixed(4)}&longitude=${P.lon.toFixed(4)}${P.ele!=null?'&elevation='+Math.round(P.ele):''}&hourly=temperature_2m,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,cloud_cover,weather_code&daily=snowfall_sum,precipitation_sum,temperature_2m_min,temperature_2m_max&models=meteofrance_seamless&past_days=7&forecast_days=4&timezone=Europe%2FParis`;
+ try{const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(j.reason||('Open-Meteo '+r.status));const v={t:Date.now(),j};kvPut(key,v);return v}
+ catch(e){if(c){c.stale=e.message;return c}throw e}
+}
+async function wxLoad(force){
+ const P=wxPoint(),B=$('wxBody');B.innerHTML='<p class="note">Loading the forecast…</p>';$('snowModel').innerHTML='';
+ try{const v=await wxFetch(P,force),j=v.j,H=j.hourly,Dy=j.daily,now=Date.now();
+  const today=new Date().toISOString().slice(0,10);
+  let h=`<div class="who">${esc(P.label)} · ${Math.round(j.elevation)} m</div>${v.stale?`<p class="note" style="color:#e3035b">Offline (${esc(v.stale)}). Forecast saved ${esc(fDT(v.t))}.</p>`:''}`;
+  const days=[...new Set(H.time.map(t=>t.slice(0,10)))].filter(d=>d>=today).slice(0,4);
+  for(const d of days){const di=Dy.time.indexOf(d);
+   h+=`<div class="wxday">${esc(new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}))}${di>=0?` <span class="note">${Math.round(Dy.temperature_2m_min[di])}° / ${Math.round(Dy.temperature_2m_max[di])}°${Dy.snowfall_sum[di]>0?` · ❄️ ${Dy.snowfall_sum[di].toFixed(1)} cm`:''}</span>`:''}</div><table class="cond"><tr><th>Hour</th><th></th><th class="n">Temp</th><th class="n">Precip.</th><th class="n">Wind (gusts)</th></tr>`;
+   H.time.forEach((t,i)=>{if(t.slice(0,10)!==d)return;const hr=+t.slice(11,13);if(hr%3||hr<6||hr>21)return;if(new Date(t).getTime()<now-3*3600e3)return;
+    const w=WMO(H.weather_code[i]),sn=H.snowfall[i],pr=H.precipitation[i];
+    h+=`<tr><td>${hr} h</td><td title="${w[1]||''}">${w[0]||''}</td><td class="n">${H.temperature_2m[i]==null?'–':Math.round(H.temperature_2m[i])+'°'}</td><td class="n">${sn>0?sn.toFixed(1)+' cm ❄️':pr>0?pr.toFixed(1)+' mm':'–'}</td><td class="n">${Math.round(H.wind_speed_10m[i])} (${Math.round(H.wind_gusts_10m[i])}) km/h</td></tr>`});
+   h+='</table>'}
+  const bm=beraCur&&(beraMem.get(beraCur.id)||null);
+  if(bm&&bm.b&&bm.b.meteo){const m=bm.b.meteo;h+=`<h3 class="dh">Météo-France, ${esc(bm.b.massif)}</h3>${m.com?`<p class="txt">${esc(m.com)}</p>`:''}<table class="cond"><tr><th>When</th><th class="n">0 °C at</th><th class="n">Rain/snow</th><th class="n">Wind ${esc(m.alt1)} m</th><th class="n">${esc(m.alt2)} m</th></tr>${m.ech.map(e=>`<tr><td>${esc(new Date(e.date).toLocaleDateString('fr-FR',{weekday:'short'}))} ${new Date(e.date).getHours()} h</td><td class="n">${e.iso0??'–'} m</td><td class="n">${e.pn==null||e.pn<0?'–':e.pn+' m'}</td><td class="n">${esc(e.dd1)} ${esc(e.ff1)}</td><td class="n">${esc(e.dd2)} ${esc(e.ff2)}</td></tr>`).join('')}</table>`}
+  h+=`<div class="pgBtns"><button id="wxRefresh" type="button">Refresh</button><span></span></div>`;
+  B.innerHTML=h;$('wxRefresh').addEventListener('click',()=>wxLoad(true));
+  // model snowfall, last 7 days + next days
+  const D=Dy.time.map((d,i)=>({d,s:Dy.snowfall_sum[i]||0})),mx=Math.max(10,...D.map(x=>x.s));
+  const past=D.filter(x=>x.d<today).reduce((a,x)=>a+x.s,0);
+  $('snowModel').innerHTML=`<h3 class="dh">Model snowfall at ${esc(P.label.toLowerCase())} (${Math.round(j.elevation)} m)</h3><div class="bars">${D.map(x=>`<div style="height:${x.s/mx*100}%;${x.d>=today?'background:#9cc3ef':''}"><span>${x.s>=0.5?Math.round(x.s):''}</span></div>`).join('')}</div><div class="barl">${D.map(x=>`<span>${esc(new Date(x.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric'}))}</span>`).join('')}</div><p class="note">${past.toFixed(0)} cm over the last 7 days (model estimate, not a measurement). Lighter bars are the forecast.</p>`;
+ }catch(e){B.innerHTML=`<p class="txt">Could not load the forecast: ${esc(e.message)}</p>`}
+}
+function condTab(t){for(const b of $('condTabs').children)b.classList.toggle('on',b.dataset.t===t);for(const id of['beraBody','snowBody','wxBody'])$(id).hidden=$(id).dataset.p!==t;
+ $('beraMassifs').hidden=t==='wx';ls.set('condTab',t);
+ $('condSrc').textContent=t==='aval'?"Source: Météo-France, Bulletin d'estimation du risque d'avalanche. Always read the full bulletin before you go.":t==='snow'?'Sources: Météo-France avalanche bulletin (observed and forecast per massif); Open-Meteo model estimate (Météo-France models, CC BY 4.0) for the point.':'Forecast: Open-Meteo (Météo-France AROME/ARPEGE models, CC BY 4.0) and the Météo-France avalanche bulletin.'}
+$('condTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)condTab(b.dataset.t)});
 async function beraOpen(){
  try{$('beraDlg').showModal()}catch(e){$('beraDlg').setAttribute('open','')}
+ condTab(ls.get('condTab','aval'));wxLoad();
  const chips=$('beraMassifs'),body=$('beraBody');chips.innerHTML='';
  if(!PROF.mfKey){beraShow({id:-1,name:''});return}
  body.innerHTML='<p class="note">Finding the massif…</p>';
@@ -1531,7 +1602,10 @@ async function claudeText(t){
   const e=estimate(t);L.push(`Time estimate with my pace (up ${PROF.up} m/h, down ${PROF.down} m/h, flat ${PROF.flat} km/h, ${PROF.breaks} min breaks): ${fmtDur(e.h)}`)}
  L.push(`Start ${P[0][0].toFixed(5)}, ${P[0][1].toFixed(5)} · End ${P[n-1][0].toFixed(5)}, ${P[n-1][1].toFixed(5)}`);
  const bt=await beraForTrack(t);
- if(bt&&bt.c&&bt.c.b&&!bt.c.b.off){const b=bt.c.b;L.push(`Météo-France avalanche bulletin, massif ${b.massif}, issued ${b.date}, valid until ${b.valid}: max risk ${b.max}/5${b.r2&&b.alt?` (below ${b.alt} m: ${b.r1}, above: ${b.r2})`:''}. Dangerous slopes: ${b.slopes.join(' ')||'n/a'}. ${b.resume.replace(/\s+/g,' ')} ${b.com}`.trim())}
+ if(bt&&bt.c&&bt.c.b&&!bt.c.b.off){const b=bt.c.b;L.push(`Météo-France avalanche bulletin, massif ${b.massif}, issued ${b.date}, valid until ${b.valid}: max risk ${b.max}/5${b.r2&&b.alt?` (below ${b.alt} m: ${b.r1}, above: ${b.r2})`:''}. Dangerous slopes: ${b.slopes.join(' ')||'n/a'}. ${b.resume.replace(/\s+/g,' ')} ${b.com}`.trim());
+  if(b.enn&&b.enn.lv)L.push('Snow depth (north/south): '+b.enn.lv.map(l=>`${l.alt} m ${l.N??'?'}/${l.S??'?'} cm`).join(', ')+`; snow from ~${b.enn.limN} m north, ~${b.enn.limS} m south.`);
+  if(b.fresh&&b.fresh.days.length)L.push(`Fresh snow per 24 h at ${b.fresh.alt} m: `+b.fresh.days.map(d=>`${d.date.slice(5,10)} ${d.max??'?'} cm`).join(', '));
+  if(b.meteo&&b.meteo.com)L.push('Météo-France weather: '+b.meteo.com+' Freezing level: '+b.meteo.ech.map(e=>`${e.date.slice(5,13)}h ${e.iso0} m`).join(', '));}
  else if(bt)L.push(`Avalanche bulletin massif: ${bt.m.name} (no bulletin saved on this device).`);
  if(PG&&PG.url)L.push(`Route page (view only): ${PG.url}`);
  L.push('','Points about every 200 m (km, lat, lon, elevation m, slope ° of the track):');

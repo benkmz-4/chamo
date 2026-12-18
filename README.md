@@ -23,7 +23,7 @@ After changing `src/index.src.html`, run `build.py` and bump `V` in `sw.js`.
 Estimate: uphill sections DIN 33466 (larger of climb time and distance time, plus half the smaller); downhill sections drop ÷ downhill pace; plus breaks. Pace and safety contact live in Profile (synced to `users/{uid}`).
 
 ## Avalanche bulletin (BERA)
-The BERA button shows the Météo-France bulletin for the massif in the map area, from the official "Bulletins Avalanche" API (DPBRA, portail-api.meteofrance.fr). Each user pastes their own free API key in Profile (kept in their account). The last bulletin per massif is saved on the device for offline use.
+The BERA button opens "Mountain conditions": Avalanche, Snow (bulletin snow depth, fresh snow, snow quality + Open-Meteo model snowfall) and Weather (Open-Meteo hourly forecast with Météo-France models, CC BY 4.0, free for non-commercial use; plus the bulletin freezing level and wind). Avalanche data: the Météo-France bulletin for the massif in the map area, from the official "Bulletins Avalanche" API (DPBRA, portail-api.meteofrance.fr). Each user pastes their own free API key in Profile (kept in their account). The last bulletin per massif is saved on the device for offline use.
 
 ## Route page and "Copy for Claude"
 "Page" on a route makes a fixed view-only link (view.html#id, same link every time for that route) and copies a text summary of the route to paste into a Claude chat.
