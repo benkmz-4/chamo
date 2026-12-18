@@ -722,6 +722,18 @@ dialog::backdrop{background:#0008}
 .meRow{display:flex;gap:12px;align-items:center;margin:6px 0 14px}
 #signOut{width:100%}
 #authForm{display:grid;gap:8px}
+.dh{font-size:15px;margin:18px 0 8px}
+.pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pace label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.pace span{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+.pace input,label.wa input,label.wa textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 10px;width:100%}
+label.wa{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px}
+label.wa textarea{resize:vertical;line-height:1.4}
+dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;max-height:calc(100dvh - 24px)}
+.est{font-size:15px;margin:10px 0 0;font-weight:600}
+.shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
+#pshare{position:absolute;top:6px;right:56px;min-height:32px;padding:2px 12px;font-weight:600}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
 button.link{background:none;border:0;color:var(--acc);padding:4px 0;min-height:32px;justify-self:start}
 .who{margin:0 0 8px;overflow-wrap:anywhere;font-weight:600}
@@ -882,7 +894,7 @@ input[type=checkbox]{accent-color:var(--acc)}
    <p id="eHint" class="note"></p>
    <div class="erow btns end"><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
   </div>
-  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pclose" aria-label="Close profile">✕</button></div>
+  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><button id="pshare" type="button">Share tour</button><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
@@ -893,7 +905,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 </div>
 <div id="upd" role="status"><span>New version ready</span><button id="updGo" type="button">Reload</button></div>
 <dialog id="acctDlg" aria-labelledby="dlgTitle">
- <div class="dlgHead"><h2 id="dlgTitle">Account</h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><h2 id="dlgTitle">Profile</h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
  <div id="outView">
   <div class="tabs" role="tablist"><button id="tabIn" role="tab" type="button" aria-selected="true">Sign in</button><button id="tabUp" role="tab" type="button" aria-selected="false">Create account</button></div>
   <form id="authForm" autocomplete="on">
@@ -910,6 +922,29 @@ input[type=checkbox]{accent-color:var(--acc)}
   <p class="note">Signing out removes your synced tracks from this device. They stay in your account.</p>
  </div>
  <p id="authMsg" class="note" role="status"></p>
+ <h3 class="dh">Your pace</h3>
+ <div class="pace">
+  <label>Uphill<span><input id="pUp" type="number" inputmode="numeric" min="100" max="2000" step="10"> m/h</span></label>
+  <label>Downhill<span><input id="pDown" type="number" inputmode="numeric" min="100" max="6000" step="50"> m/h</span></label>
+  <label>Flat<span><input id="pFlat" type="number" inputmode="decimal" min="1" max="30" step="0.5"> km/h</span></label>
+  <label>Breaks<span><input id="pBreak" type="number" inputmode="numeric" min="0" max="300" step="5"> min</span></label>
+ </div>
+ <p class="note">Uphill sections: the longer of climb time (D+ ÷ uphill pace) and distance time (km ÷ flat speed), plus half the shorter one (DIN 33466 rule). Downhill sections: drop ÷ downhill pace. Breaks are added once.</p>
+ <h3 class="dh">Safety contact</h3>
+ <div class="pace">
+  <label>Name<span><input id="pWaName" type="text" placeholder="e.g. Marion" autocomplete="off"></span></label>
+  <label>WhatsApp number<span><input id="pWa" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" autocomplete="off"></span></label>
+ </div>
+ <p class="note">"Share tour" sends your plan straight to this person on WhatsApp. Leave empty to choose the contact each time.</p>
+</dialog>
+<dialog id="shareDlg" aria-labelledby="shTitle">
+ <div class="dlgHead"><h2 id="shTitle">Share tour</h2><button id="shClose" type="button" aria-label="Close">✕</button></div>
+ <p id="shName" class="who"></p>
+ <label class="wa">Departure<input id="shStart" type="datetime-local"></label>
+ <p id="shEst" class="est"></p>
+ <label class="wa">Message<textarea id="shMsg" rows="7"></textarea></label>
+ <p id="shStatus" class="note"></p>
+ <div class="shBtns"><a id="shWa" class="btn primary" target="_blank" rel="noopener">Send on WhatsApp</a><button id="shOther" type="button">Other apps</button><button id="shCopy" type="button">Copy</button></div>
 </dialog>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -923,7 +958,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-7';
+const APPV='2026.12.18-8';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('tracks',{keyPath:'id'});d.createObjectStore('tiles')};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1185,6 +1220,84 @@ $('updGo').addEventListener('click',()=>location.reload());
 $('ver').textContent='Version '+APPV;
 map.on('click',()=>{if(innerWidth<=760)side(false)});
 
+/* ---------- profile (pace + safety contact) ---------- */
+const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',updated:0};
+let PROF={...PDEF,...ls.get('profile',{})};
+const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName'};
+const paintProf=()=>{for(const[id,k]of Object.entries(PF))if(document.activeElement!==$(id))$(id).value=PROF[k]};
+paintProf();
+for(const[id,k]of Object.entries(PF))$(id).addEventListener('change',()=>{
+ let v=$(id).value.trim();if(!['wa','waName'].includes(k)){v=+v;if(!isFinite(v)||v<=0&&k!=='breaks'){paintProf();return}}
+ PROF[k]=v;PROF.updated=Date.now();ls.set('profile',PROF);sync.saveProfile(PROF);
+});
+function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;PROF={...PDEF,...p};ls.set('profile',PROF);paintProf()}
+/* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
+function estimate(t){
+ const a=t.a,P=t.pts;if(!a.hasEle)return{h:a.len/1000/PROF.flat+PROF.breaks/60,noEle:true};
+ const secs=[];let i0=0,ref=a.ele[0],dir=0,acc=[0,0,0];
+ const ele=a.ele.map((e,i)=>isFinite(e)?e:(i?a.ele[i-1]:0));
+ let up=0,dn=0,dist=0,refE=ele[0];
+ const flush=()=>{if(dist>0||up>0||dn>0)secs.push({up,dn,dist});up=0;dn=0;dist=0};
+ for(let i=1;i<P.length;i++){
+  dist+=a.d[i]-a.d[i-1];const dz=ele[i]-refE;
+  if(Math.abs(dz)>=10){const nd=dz>0?1:-1;if(dir&&nd!==dir)flush();dir=nd;if(dz>0)up+=dz;else dn-=dz;refE=ele[i]}
+ }
+ flush();
+ let h=0;for(const s of secs){if(s.up>=s.dn){const v=s.up/PROF.up,hz=s.dist/1000/PROF.flat;h+=Math.max(v,hz)+Math.min(v,hz)/2}else{h+=s.dn/PROF.down}}
+ return{h:h+PROF.breaks/60};
+}
+const fmtDur=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+const fmtTime=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const fmtDay=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const localInput=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+
+/* ---------- share tour ---------- */
+let SH=null;
+function shareOpen(){
+ const t=T.get(sel);if(!t)return;
+ if(!sync.uid()){toast('Sign in first (Profile button) so the tour link can be viewed by others',5000);return}
+ const st=new Date();st.setSeconds(0,0);st.setMinutes(Math.ceil((st.getMinutes()+1)/15)*15);
+ SH={t,id:crypto.getRandomValues(new Uint32Array(4)).reduce((s,n)=>s+n.toString(36),''),sent:false,saved:false,edited:false};
+ $('shName').textContent=t.name;$('shStart').value=localInput(st);$('shStatus').textContent='';
+ shareCalc(true);try{$('shareDlg').showModal()}catch(e){$('shareDlg').setAttribute('open','')}
+}
+function shareURL(){return new URL('view.html#'+SH.id,location.href).href}
+function shareCalc(resetMsg){
+ const t=SH.t,e=estimate(t);const st=new Date($('shStart').value);if(isNaN(st))return;
+ const end=new Date(st.getTime()+e.h*3600000);SH.start=st.getTime();SH.end=end.getTime();
+ const sameDay=st.toDateString()===end.toDateString();
+ $('shEst').textContent=`Back around ${fmtTime(end)}${sameDay?'':' ('+fmtDay(end)+')'} · ${fmtDur(e.h)} with ${PROF.breaks} min of breaks`+(e.noEle?' (no heights in this GPX: distance only)':'');
+ if(resetMsg||!SH.edited){
+  const who=PROF.waName?PROF.waName+', ':'';
+  $('shMsg').value=`${who}je pars en sortie : ${t.name}\nDépart : ${fmtDay(st)} à ${fmtTime(st)}\nRetour prévu : vers ${fmtTime(end)}${sameDay?'':' ('+fmtDay(end)+')'} (≈ ${fmtDur(e.h)})\n${(t.a.len/1000).toFixed(1)} km · +${Math.round(t.a.up)} m / −${Math.round(t.a.dn)} m\nItinéraire : ${shareURL()}`;
+ }
+ shareLinks();shareSave();
+}
+function shareLinks(){
+ const num=(PROF.wa||'').replace(/[^0-9+]/g,'').replace(/^\+/,'').replace(/^00/,'');
+ $('shWa').href=`https://wa.me/${num}?text=${encodeURIComponent($('shMsg').value)}`;
+ $('shWa').textContent=PROF.waName?`Send to ${PROF.waName} on WhatsApp`:'Send on WhatsApp';
+}
+let shTimer=null;
+function shareSave(){
+ clearTimeout(shTimer);$('shWa').setAttribute('aria-disabled','true');$('shStatus').textContent='Preparing the tour link…';
+ shTimer=setTimeout(async()=>{
+  const id=SH.id;
+  try{await Promise.race([sync.saveShare(id,SH.t,SH.start,SH.end),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),8000))]);
+   if(SH&&SH.id===id){SH.saved=true;$('shStatus').textContent='Tour link ready (view only).';$('shWa').removeAttribute('aria-disabled')}}
+  catch(e){if(SH&&SH.id===id){$('shWa').removeAttribute('aria-disabled');$('shStatus').textContent=e.message==='offline'?'No connection: the link will work once your phone is back online.':'Could not create the link: '+e.message}}
+ },400);
+}
+$('pshare').addEventListener('click',shareOpen);
+$('shStart').addEventListener('change',()=>shareCalc(false));
+$('shMsg').addEventListener('input',()=>{SH.edited=true;shareLinks()});
+$('shWa').addEventListener('click',()=>{SH.sent=true});
+$('shOther').addEventListener('click',async()=>{SH.sent=true;const text=$('shMsg').value;if(navigator.share){try{await navigator.share({text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);toast('Message copied')}catch(e){toast('Sharing is not available here; use Copy')}}});
+$('shCopy').addEventListener('click',async()=>{SH.sent=true;try{await navigator.clipboard.writeText($('shMsg').value);toast('Message copied')}catch(e){toast('Copy failed: select the text and copy it')}});
+const shClose=()=>{if(SH&&!SH.sent&&SH.saved)sync.delShare(SH.id);SH=null;$('shareDlg').close()};
+$('shClose').addEventListener('click',shClose);
+$('shareDlg').addEventListener('cancel',e=>{e.preventDefault();shClose()});
+
 /* ---------- route editor ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);
 const cloneP=p=>p.map(q=>q.slice());
@@ -1303,7 +1416,7 @@ function upsertLocal(r){
 /* ---------- account + cloud sync (Firebase) ---------- */
 const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
- const off={uid:()=>null,push(){},del(){},start(){}};
+ const off={uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},delShare(){}};
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
@@ -1316,7 +1429,7 @@ const sync=(()=>{
  const paint=()=>{const av=document.querySelectorAll('.av');const init=user?((user.email||'?')[0]||'?').toUpperCase():'';av.forEach(a=>{a.textContent=init;a.classList.toggle('in',!!user);a.classList.toggle('pending',!!user&&!!pending);a.classList.toggle('offline',!!user&&!navigator.onLine)});$('acctBtn').querySelector('.acctLbl').textContent=user?(pending?'Syncing…':(!navigator.onLine?'Offline':'Synced')):'Sign in';$('acctBtn').setAttribute('aria-label',user?'Account, '+(user.email||''):'Sign in')};
  let fs,auth;
  try{fb.initializeApp(cfg);fs=fb.firestore();auth=fb.auth();if(window.FIREBASE_EMULATOR){fs.useEmulator('127.0.0.1',8080);auth.useEmulator('http://127.0.0.1:9099')}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){$('authMsg').textContent='Account service failed to start: '+e.message;return off}
- let user=null,unsub=null,pending=0,cached=true;
+ let user=null,unsub=null,pending=0,cached=true,syncErr='';
  const col=()=>fs.collection('users').doc(user.uid).collection('tracks');
  const canGz=typeof CompressionStream!=='undefined';
  const gz=async s=>new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -1329,10 +1442,10 @@ const sync=(()=>{
   return d;
  }
  async function decode(d){if(d.gz)return gunz(d.gz.toUint8Array());return d.gpx||''}
- const state=()=>{paint();const el=$('syncState');if(!user){el.textContent='';return}el.textContent=pending?'Changes waiting, they will sync when online':(cached&&!navigator.onLine?'Offline, using tracks saved on this device':'All tracks synced')};
+ const state=()=>{paint();const el=$('syncState');if(!user){el.textContent='';return}if(syncErr){el.textContent=syncErr;return}el.textContent=pending?'Changes waiting, they will sync when online':(cached&&!navigator.onLine?'Offline, using tracks saved on this device':'All tracks synced')};
  async function push(t){
   if(!user)return;
-  try{await col().doc(t.id).set(await body(t))}catch(e){toast(e.message==='too big'?`${t.name} is too large to sync, kept on this device only`:`Sync failed for ${t.name}: ${e.message}`,6000)}
+  try{await col().doc(t.id).set(await body(t))}catch(e){if(e.code==='permission-denied'){syncErr='Sync stopped: Firebase refused to save (check the database rules).';state()}toast(e.message==='too big'?`${t.name} is too large to sync, kept on this device only`:`Sync failed for ${t.name}: ${e.message}`,6000)}
  }
  function del(t){if(!user||t.owner!==user.uid)return;col().doc(t.id).set({deleted:true,updated:Date.now()}).catch(()=>{})}
  let firstServer=false;
@@ -1351,10 +1464,10 @@ const sync=(()=>{
     for(const t of T.values())if(t.owner===user.uid&&(!remote.has(t.id)||((remote.get(t.id).updated||0)<(t.updated||0)&&!remote.get(t.id).deleted)))push(t);
    }
    if(changed)list();
-  },e=>{$('authMsg').textContent='Sync stopped: '+e.message});
+  },e=>{syncErr='Sync stopped: '+(e.code==='permission-denied'?'Firebase refused access (check the database rules).':e.message);state()});
  }
  const start=()=>auth.onAuthStateChanged(u=>{
-  const prev=user;if(unsub){unsub();unsub=null}
+  const prev=user;if(unsub){unsub();unsub=null}syncErr='';
   user=u;
   if(u){
    $('outView').hidden=true;$('inView').hidden=false;$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';$('pass').value='';if(dlg.open&&prev===null&&signingIn){dlg.close();toast('Signed in as '+(u.email||''))}signingIn=false;
@@ -1362,6 +1475,7 @@ const sync=(()=>{
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
    listen();
+   fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists)setProfile(d.data());else if(PROF.updated)saveProfile(PROF)}).catch(()=>{});
   }else{
    $('outView').hidden=false;$('inView').hidden=true;
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
@@ -1376,7 +1490,14 @@ const sync=(()=>{
  $('forgot').addEventListener('click',()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='Type your email first, then tap Forgot password.';return}auth.sendPasswordResetEmail(m).then(()=>$('authMsg').textContent='Reset email sent to '+m+'. Check your inbox and spam folder.').catch(er=>$('authMsg').textContent=msg(er))});
  $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign out';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut().then(()=>{dlg.close();toast('Signed out')})});
  addEventListener('online',state);addEventListener('offline',state);
- return{uid:()=>user?user.uid:null,push,del,start};
+ function saveProfile(p){if(user)fs.collection('users').doc(user.uid).set(p).catch(()=>{})}
+ async function saveShare(id,t,start,end){
+  const d=await body(t);delete d.added;delete d.updated;delete d.deleted;
+  Object.assign(d,{owner:user.uid,start,end,created:Date.now(),len:Math.round(t.a.len),up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0)});
+  await fs.collection('shares').doc(id).set(d);
+ }
+ function delShare(id){if(user)fs.collection('shares').doc(id).delete().catch(()=>{})}
+ return{uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,delShare};
 })();
 
 /* ---------- boot ---------- */

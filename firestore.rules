@@ -1,15 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each person can only read and write their own tracks.
-    match /users/{uid}/tracks/{trackId} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'added', 'updated', 'deleted', 'gz', 'gpx'])
-        && request.resource.data.updated is int
+    // Each person can only read and write their own profile and tracks.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && (request.method == 'get' || request.method == 'delete' || request.resource.data.size() < 30);
+      match /tracks/{trackId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'added', 'updated', 'deleted', 'gz', 'gpx'])
+          && request.resource.data.updated is int
+          && (!('gz' in request.resource.data) || request.resource.data.gz.size() < 1000000)
+          && (!('gpx' in request.resource.data) || request.resource.data.gpx.size() < 1000000)
+          && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() < 300));
+      }
+    }
+    // Shared tours: anyone with the (unguessable) link can view one; nobody can list them.
+    // Only the signed-in owner can create, change or delete their shared tours.
+    match /shares/{shareId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['owner', 'name', 'gz', 'gpx', 'start', 'end', 'created', 'len', 'up', 'dn'])
         && (!('gz' in request.resource.data) || request.resource.data.gz.size() < 1000000)
-        && (!('gpx' in request.resource.data) || request.resource.data.gpx.size() < 1000000)
-        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() < 300));
+        && (!('gpx' in request.resource.data) || request.resource.data.gpx.size() < 1000000);
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['owner', 'name', 'gz', 'gpx', 'start', 'end', 'created', 'len', 'up', 'dn']);
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
     }
     // Everything else is closed.
     match /{document=**} {

@@ -16,3 +16,8 @@ Tracks are stored gzip-compressed under `users/{uid}/tracks/{id}`; `firestore.ru
 Set the web config in `config.js` (`window.FIREBASE_CONFIG = {...}`); with `null` the app runs without accounts.
 Firebase JS SDK 13.3.0 compat builds are vendored in `vendor/` so the app shell works offline.
 After changing `src/index.src.html`, run `build.py` and bump `V` in `sw.js`.
+
+## Share a tour
+
+"Share tour" (on the selected route) writes a view-only copy to `shares/{random id}` and opens WhatsApp (`https://wa.me/<number>?text=…`) with departure, estimated return and a link to `view.html#<id>`.
+Estimate: uphill sections DIN 33466 (larger of climb time and distance time, plus half the smaller); downhill sections drop ÷ downhill pace; plus breaks. Pace and safety contact live in Profile (synced to `users/{uid}`).
