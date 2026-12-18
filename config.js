@@ -1,4 +1,11 @@
 // Firebase web config for the account + sync feature.
 // These values are public identifiers, not secrets: access is protected by Firestore security rules (see firestore.rules).
-// Leave as null to run the app without accounts.
-window.FIREBASE_CONFIG = null;
+// Set to null to run the app without accounts.
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCb3-t7zcRlEnHelT_JeZkynvos6L96s7A",
+  authDomain: "slope-tracks.firebaseapp.com",
+  projectId: "slope-tracks",
+  storageBucket: "slope-tracks.firebasestorage.app",
+  messagingSenderId: "261281695018",
+  appId: "1:261281695018:web:c6251d539ca72f509f0a53"
+};
