@@ -839,6 +839,31 @@ input[type=checkbox]{accent-color:var(--acc)}
 #saveBar[hidden],#saveFrame[hidden]{display:none}
 #sbInfo{font-size:14px;line-height:1.35}.sbBtns{display:flex;gap:8px;justify-content:flex-end}.sbBtns button{min-height:38px;padding:4px 16px}
 body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:none!important}
+.mc{position:relative}
+.mcBtn,.lyrBtn{background:var(--panel);border:0;box-shadow:0 1px 5px #0003;border-radius:12px}
+.mcBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:600}
+.mcBtn .car{font-size:12px;color:var(--mute);transition:transform .15s}.mcBtn[aria-expanded=true] .car{transform:rotate(180deg)}
+.mcPanel{margin-top:8px;width:min(360px,calc(100vw - 24px));max-height:var(--mch,70vh);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0004;padding:4px 16px 14px;font-size:15px;cursor:auto}
+.mcPanel[hidden],.lyrPop[hidden]{display:none}
+.mcHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--panel);padding:10px 0 4px;z-index:1}.mcHead b{font-size:18px}.mcHead button{border:0;background:none;font-size:18px;min-height:36px;padding:0 6px}
+.mcPanel h3{font-size:13px;font-weight:650;color:var(--mute);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+label.sw{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;padding:7px 0;cursor:pointer}
+.sw .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px}
+.sw .tx{line-height:1.25}.sw b{font-weight:600;font-size:15px}.sw small{display:block;color:var(--mute);font-size:12.5px}
+.sw input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s;flex:none}
+.sw input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .15s}
+.sw input:checked{background:var(--acc)}.sw input:checked::before{transform:translateX(18px)}
+.sw input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mcMore{margin-top:10px;font-size:14px}.mcMore summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}
+.lyr{position:relative}
+.lyrBtn{width:64px;height:64px;padding:0;overflow:hidden;position:relative;border:2px solid var(--panel)}
+.lyrBtn img,.lyrPop img{width:100%;height:100%;object-fit:cover;display:block;background:#cfd6c8}
+.lyrBtn span{position:absolute;left:0;right:0;bottom:0;font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(#0000,#000a);padding:10px 0 3px;text-align:center}
+.lyrPop{position:absolute;left:0;bottom:72px;display:flex;gap:10px;background:var(--panel);border-radius:14px;box-shadow:0 6px 24px #0004;padding:10px}
+.lyrPop button{display:grid;gap:4px;justify-items:center;border:0;background:none;padding:0;min-height:0;font-size:12.5px;width:76px}
+.lyrPop button img{width:72px;height:72px;border-radius:10px;border:2px solid transparent}
+.lyrPop button.on img{border-color:var(--acc)}.lyrPop button.on span{color:var(--acc);font-weight:700}
+body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
 #menu{top:12px;left:12px;right:auto;display:none}
 #sideClose{display:none;position:absolute;right:12px;top:12px;min-height:36px;padding:2px 12px}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:1300;background:#13202b;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px #0005}
@@ -865,6 +890,8 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
  #shade{position:fixed;inset:0;background:#0005;z-index:1100;display:none}
  #side.open~#main #shade,#shade.on{display:block}
  #menu{display:grid;top:max(12px,env(safe-area-inset-top))}
+ .leaflet-top.leaflet-left{left:54px;top:calc(max(12px,env(safe-area-inset-top)) - 10px)}
+ .mcPanel{width:min(340px,calc(100vw - 76px))}
  #locate{top:max(12px,env(safe-area-inset-top))}
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
  #beraFab{top:calc(max(12px,env(safe-area-inset-top)) + 104px)}
@@ -886,7 +913,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <div class="hrow"><h1>Slope tracks</h1><button id="acctBtn" class="acctBtn" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span><span class="acctLbl">Sign in</span></button></div>
    <p class="sub">Load GPX files, see them over the IGN slope map, keep them offline.</p>
   </header>
-  <div id="sideTabs" class="seg" role="tablist"><button type="button" data-tab="routes" class="on">Routes</button><button type="button" data-tab="map">Map</button><button type="button" data-tab="offline">Offline</button></div>
+  <div id="sideTabs" class="seg" role="tablist"><button type="button" data-tab="routes" class="on">Routes</button><button type="button" data-tab="offline">Offline</button></div>
   <div id="scroll">
    <section data-tab="routes">
    <div class="row" style="margin-top:4px">
@@ -902,50 +929,6 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <ul id="tracks"></ul>
    <datalist id="groups"></datalist>
    </section>
-   <section data-tab="map" hidden>
-
-   <h2>Map</h2>
-   <select id="base" aria-label="Base map">
-    <option value="plan">Plan IGN</option>
-    <option value="ortho">Aerial photos (IGN)</option>
-    <option value="otm">OpenTopoMap (world)</option>
-   </select>
-   <label class="ctl"><input id="slopeOn" type="checkbox" checked> Slope map (IGN, ≥30°)</label>
-   <label class="ctl"><input id="pistesOn" type="checkbox"> Ski resort pistes (OpenSnowMap, online only)</label>
-   <label class="ctl"><input id="randoOn" type="checkbox"> Ski touring routes (IGN)</label>
-   <label class="ctl"><input id="aspOn" type="checkbox"> Flag dangerous slopes on the selected route (BERA)</label>
-   <p id="aspNote" class="note" hidden></p>
-   <label class="ctl">Opacity <input id="slopeOp" type="range" min="0.2" max="1" step="0.05" value="0.65"></label>
-   <div class="legend" aria-label="Slope map legend">
-    <span><i style="background:#f1e70b"></i>30–35°</span>
-    <span><i style="background:#f86f21"></i>35–40°</span>
-    <span><i style="background:#e3035b"></i>40–45°</span>
-    <span><i style="background:#cb87ba"></i>&gt;45°</span>
-   </div>
-   <p class="note">Track colours show the gradient along the track itself, from the GPX elevations. Same colours as the map from 30° up; blue and green below.</p>
-   <div class="legend" aria-label="Track gradient legend">
-    <span><i style="background:#2f7fd8"></i>&lt;15°</span>
-    <span><i style="background:#22a36b"></i>15–25°</span>
-    <span><i style="background:#9ccf2f"></i>25–30°</span>
-    <span><i style="background:#f1e70b"></i>30°+ as map</span>
-   </div>
-
-   <h2>My heatmap</h2>
-   <p class="note" style="margin-top:0">Your own activities from your Strava export, drawn on this device only. Get the archive on strava.com: Settings → My Account → Download your account.</p>
-   <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label></div>
-   <div id="heatProg" class="prog2"><div></div></div>
-   <p id="heatInfo" class="note"></p>
-   <div id="heatCtl" hidden>
-    <label class="ctl"><input id="heatOn" type="checkbox"> Show my heatmap</label>
-    <div id="heatTypes" class="chips"></div>
-    <div class="row" style="margin-top:6px"><button id="heatDel" type="button">Delete heatmap data</button></div>
-   </div>
-   <h2>Webcams</h2>
-   <p class="note" style="margin-top:0">Only the webcams you add. Synced to your account when signed in.</p>
-   <label class="ctl"><input id="camOn" type="checkbox"> Show my webcams on the map</label>
-   <ul id="camList" class="camList"></ul>
-   <div class="row" style="margin-top:6px"><button id="camAdd" type="button">Add a webcam</button></div>
-   </section>
    <section data-tab="offline" hidden>
    <h2>Offline</h2>
    <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
@@ -956,7 +939,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
    <div class="row" style="margin-top:8px">
     <button id="dlView">Choose an area to save…</button>
    </div>
-   <label class="ctl" style="margin-top:8px"><input id="showSaved" type="checkbox"> Show saved areas on the map</label>
+   <p class="note">Turn on “Saved offline areas” in Map content to see what is saved.</p>
    <div id="prog"><div></div></div>
    <p id="dlInfo" class="note"></p>
    <div class="row" style="margin-top:8px">
@@ -989,6 +972,57 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
   <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Mountain conditions: avalanche bulletin, snow, weather" title="Avalanche, snow and weather">BERA</button>
+  <div id="mc" class="mc">
+   <button id="mcBtn" class="mcBtn" type="button" aria-expanded="false" aria-controls="mcPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg><span>Map content</span><span class="car" aria-hidden="true">▾</span></button>
+   <div id="mcPanel" class="mcPanel" hidden role="dialog" aria-label="Map content">
+    <div class="mcHead"><b>Map content</b><button id="mcClose" type="button" aria-label="Close">✕</button></div>
+    <h3>Slopes</h3>
+    <label class="sw"><span class="ic" aria-hidden="true">◢</span><span class="tx"><b>Slope map</b><small>IGN, shades slopes from 30°</small></span><input id="slopeOn" type="checkbox" checked></label>
+    <label class="ctl small">Opacity <input id="slopeOp" type="range" min="0.2" max="1" step="0.05" value="0.65"></label>
+    <div class="legend" aria-label="Slope map legend">
+     <span><i style="background:#f1e70b"></i>30–35°</span>
+     <span><i style="background:#f86f21"></i>35–40°</span>
+     <span><i style="background:#e3035b"></i>40–45°</span>
+     <span><i style="background:#cb87ba"></i>&gt;45°</span>
+    </div>
+    <p class="note">Route lines use the same colours from 30° up, blue and green below.</p>
+    <div class="legend" aria-label="Track gradient legend">
+     <span><i style="background:#2f7fd8"></i>&lt;15°</span>
+     <span><i style="background:#22a36b"></i>15–25°</span>
+     <span><i style="background:#9ccf2f"></i>25–30°</span>
+     <span><i style="background:#f1e70b"></i>30°+</span>
+    </div>
+    <label class="sw"><span class="ic" aria-hidden="true">⚠</span><span class="tx"><b>Dangerous slopes on my route</b><small>Open route only, from today’s BERA aspects</small></span><input id="aspOn" type="checkbox"></label>
+    <p id="aspNote" class="note" hidden></p>
+    <h3>Ski</h3>
+    <label class="sw"><span class="ic" aria-hidden="true">⛷</span><span class="tx"><b>Ski touring routes</b><small>IGN, works offline</small></span><input id="randoOn" type="checkbox"></label>
+    <label class="sw"><span class="ic" aria-hidden="true">🚡</span><span class="tx"><b>Resort pistes</b><small>OpenSnowMap, online only</small></span><input id="pistesOn" type="checkbox"></label>
+    <h3>My stuff</h3>
+    <label class="sw"><span class="ic" aria-hidden="true">⤓</span><span class="tx"><b>Saved offline areas</b><small>Frames around what is stored on this device</small></span><input id="showSaved" type="checkbox"></label>
+    <label class="sw"><span class="ic" aria-hidden="true">📷</span><span class="tx"><b>My webcams</b><small>Only the ones you add</small></span><input id="camOn" type="checkbox"></label>
+    <ul id="camList" class="camList"></ul>
+    <div class="row" style="margin-top:6px"><button id="camAdd" type="button">Add a webcam</button></div>
+    <div id="heatCtl" hidden>
+     <label class="sw"><span class="ic" aria-hidden="true">🔥</span><span class="tx"><b>My heatmap</b><small>From your Strava export, this device only</small></span><input id="heatOn" type="checkbox"></label>
+     <div id="heatTypes" class="chips"></div>
+    </div>
+    <details class="mcMore"><summary>Heatmap data</summary>
+     <p class="note" style="margin-top:0">Get the archive on strava.com: Settings → My Account → Download your account.</p>
+     <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete heatmap data</button></div>
+     <div id="heatProg" class="prog2"><div></div></div>
+     <p id="heatInfo" class="note"></p>
+    </details>
+    <select id="base" aria-label="Base map" hidden><option value="plan">Plan IGN</option><option value="ortho">Aerial photos (IGN)</option><option value="otm">OpenTopoMap (world)</option></select>
+   </div>
+  </div>
+  <div id="lyr" class="lyr">
+   <button id="lyrBtn" class="lyrBtn" type="button" aria-expanded="false" aria-label="Base map"><img id="lyrImg" alt=""><span>Layers</span></button>
+   <div id="lyrPop" class="lyrPop" hidden role="dialog" aria-label="Base map">
+    <button type="button" data-v="plan"><img alt=""><span>IGN map</span></button>
+    <button type="button" data-v="ortho"><img alt=""><span>Aerial</span></button>
+    <button type="button" data-v="otm"><img alt=""><span>OpenTopoMap</span></button>
+   </div>
+  </div>
   <div id="pickBar" hidden><span>Tap the map where the webcam is.</span><button id="pickCancel" type="button">Cancel</button></div>
   <div id="saveFrame" hidden></div>
   <div id="saveBar" hidden><div id="sbInfo"></div><div class="sbBtns"><button id="sbCancel" type="button">Cancel</button><button id="sbGo" type="button" class="primary">Save offline</button></div></div>
@@ -1109,7 +1143,7 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-19';
+const APPV='2026.12.18-20';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1163,6 +1197,23 @@ $('slopeOn').addEventListener('change',e=>{e.target.checked?slope.addTo(map):map
 $('slopeOp').addEventListener('input',e=>{slope.setOpacity(+e.target.value);ls.set('op',+e.target.value)});
 const over={pistes:mk('pistes',{zIndex:7}),rando:mk('rando',{zIndex:6})};
 for(const k of ['pistes','rando']){const cb=$(k+'On');cb.checked=ls.get(k,false);if(cb.checked)over[k].addTo(map);cb.addEventListener('change',()=>{cb.checked?over[k].addTo(map):map.removeLayer(over[k]);ls.set(k,cb.checked)})}
+/* ---------- map content + layers (floating) ---------- */
+const MapCtl=L.Control.extend({onAdd(){const el=this.options.el;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
+new MapCtl({position:'topleft',el:$('mc')}).addTo(map);
+new MapCtl({position:'bottomleft',el:$('lyr')}).addTo(map);
+function mcOpen(on){$('mcPanel').hidden=!on;$('mcBtn').setAttribute('aria-expanded',on);if(on){lyrOpen(false);$('mcPanel').style.setProperty('--mch',Math.max(200,map.getSize().y-150)+'px')}}
+$('mcBtn').addEventListener('click',()=>mcOpen($('mcPanel').hidden));
+$('mcClose').addEventListener('click',()=>mcOpen(false));
+function thumb(img,v){const z=Math.min(13,SRC[v].maxN||13),c=map.getCenter(),n=2**z,x=Math.floor((c.lng+180)/360*n),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);
+ const net=()=>{img.src=SRC[v].url(z,x,y)};if(!SRC[v].offline)return net();tilesGet(v+'/'+z+'/'+x+'/'+y).then(b=>b?img.src=URL.createObjectURL(b):net()).catch(net)}
+function lyrSync(){const v=$('base').value;thumb($('lyrImg'),v);for(const b of $('lyrPop').children)b.classList.toggle('on',b.dataset.v===v)}
+function lyrOpen(on){$('lyrPop').hidden=!on;$('lyrBtn').setAttribute('aria-expanded',on);if(on){mcOpen(false);for(const b of $('lyrPop').children)thumb(b.querySelector('img'),b.dataset.v);lyrSync()}}
+$('lyrBtn').addEventListener('click',()=>lyrOpen($('lyrPop').hidden));
+$('lyrPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('base').value=b.dataset.v;$('base').dispatchEvent(new Event('change'));lyrSync();lyrOpen(false)});
+map.on('click',()=>{mcOpen(false);lyrOpen(false)});
+map.on('moveend',()=>{if($('lyrPop').hidden)thumb($('lyrImg'),$('base').value)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){mcOpen(false);lyrOpen(false)}});
+lyrSync();
 map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
 
 /* ---------- GPX ---------- */
@@ -1265,7 +1316,7 @@ $('sortChip').addEventListener('click',()=>{sortBy=sortBy==='az'?'recent':'az';l
 /* side panel tabs */
 function sideTab(t){for(const b of $('sideTabs').children)b.classList.toggle('on',b.dataset.tab===t);for(const sec of document.querySelectorAll('#scroll>section'))sec.hidden=sec.dataset.tab!==t;ls.set('sideTab',t);$('scroll').scrollTop=0}
 $('sideTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sideTab(b.dataset.tab)});
-sideTab(ls.get('sideTab','routes'));
+sideTab(ls.get('sideTab','routes')==='offline'?'offline':'routes');
 map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
  const gh=e.target.closest('li.gh');if(!gh)return;const k=gh.dataset.g;
@@ -1893,7 +1944,7 @@ async function heatLoad(){
  const counts={};for(const r of HEAT)counts[r.type]=(counts[r.type]||0)+1;
  const types=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
  if(!ls.get('heatTypesSet',false)){heatTypes=new Set(types)}
- $('heatCtl').hidden=!HEAT.length;
+ $('heatCtl').hidden=!HEAT.length;$('heatDel').hidden=!HEAT.length;
  if(HEAT.length&&!$('heatInfo').textContent)$('heatInfo').textContent=`${HEAT.length} activities on this device.`;
  $('heatTypes').innerHTML=types.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${heatTypes.has(t)?'checked':''}>${esc(t)} <span>${counts[t]}</span></label>`).join('');
 }
@@ -1909,7 +1960,7 @@ $('heatFile').addEventListener('change',e=>{const f=[...e.target.files];e.target
 $('heatOn').addEventListener('change',e=>{ls.set('heatOn',e.target.checked);e.target.checked?heatLayer.addTo(map):map.removeLayer(heatLayer)});
 $('heatTypes').addEventListener('change',e=>{const v=e.target.value;e.target.checked?heatTypes.add(v):heatTypes.delete(v);ls.set('heatTypes',[...heatTypes]);ls.set('heatTypesSet',true);heatLayer.redraw()});
 $('heatDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete heatmap data'},3000);return}
- tx('heat','readwrite',st=>st.clear()).then(()=>{HEAT.length=0;map.removeLayer(heatLayer);$('heatInfo').textContent='Heatmap data deleted from this device.';$('heatCtl').hidden=true;b.dataset.sure='';b.textContent='Delete heatmap data'})});
+ tx('heat','readwrite',st=>st.clear()).then(()=>{HEAT.length=0;map.removeLayer(heatLayer);$('heatInfo').textContent='Heatmap data deleted from this device.';$('heatCtl').hidden=true;b.hidden=true;b.dataset.sure='';b.textContent='Delete heatmap data'})});
 heatLoad().then(()=>{if(HEAT.length&&ls.get('heatOn',false)){$('heatOn').checked=true;heatLayer.addTo(map)}});
 
 /* ---------- my webcams (pinned by the user, stored in the profile) ---------- */
@@ -1942,7 +1993,7 @@ function pickStart(cb){picking=cb;if(innerWidth<=760)side(false);$('camDlg').clo
 function pickEnd(){picking=null;pickBack=null;document.body.classList.remove('picking');$('pickBar').hidden=true;map.getContainer().style.cursor=''}
 map.on('click',ev=>{if(!picking)return;const cb=picking;pickEnd();cb(ev.latlng)});
 $('pickCancel').addEventListener('click',()=>{const c=pickBack;pickEnd();if(c)camForm(c)});
-$('camAdd').addEventListener('click',()=>{CAM=null;if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true);camRender()}pickStart(ll=>camForm({lat:ll.lat,lon:ll.lng}))});
+$('camAdd').addEventListener('click',()=>{CAM=null;mcOpen(false);if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true);camRender()}pickStart(ll=>camForm({lat:ll.lat,lon:ll.lng}))});
 $('camMove').addEventListener('click',()=>{const c={...CAM,name:$('camName').value,url:$('camUrl').value,img:$('camImgUrl').value};pickBack=c;pickStart(ll=>{c.lat=ll.lat;c.lon=ll.lng;camForm(c)})});
 $('camEditBtn').addEventListener('click',()=>camForm(CAM));
 $('camSave').addEventListener('click',()=>{
@@ -1958,7 +2009,7 @@ $('camDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.su
  b.dataset.sure='';b.textContent='Delete';PROF.cams=(PROF.cams||[]).filter(x=>x.id!==CAM.id);camSaveAll();$('camDlg').close();toast('Webcam deleted')});
 $('camClose').addEventListener('click',()=>$('camDlg').close());
 $('camDlg').addEventListener('click',e=>{if(e.target===$('camDlg'))$('camDlg').close()});
-$('camList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=(PROF.cams||[]).find(x=>x.id===b.dataset.id);if(!c)return;if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true)}camRender();if(innerWidth<=760)side(false);map.setView([c.lat,c.lon],Math.max(map.getZoom(),13));camShow(c.id)});
+$('camList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=(PROF.cams||[]).find(x=>x.id===b.dataset.id);if(!c)return;if(!$('camOn').checked){$('camOn').checked=true;ls.set('camOn',true)}camRender();if(innerWidth<=760)mcOpen(false);map.setView([c.lat,c.lon],Math.max(map.getZoom(),13));camShow(c.id)});
 $('camOn').checked=ls.get('camOn',false);
 $('camOn').addEventListener('change',e=>{ls.set('camOn',e.target.checked);camRender()});
 camRender();
