@@ -30,3 +30,6 @@ The BERA button opens "Mountain conditions": Avalanche, Snow (bulletin snow dept
 
 ## My heatmap
 Import your Strava bulk export (.zip, or the GPX/TCX/FIT files). Stays on the device.
+
+## Offline areas and compass
+"Choose an area to save…" shows a frame on the map with the tile count and size before saving; "Show saved areas on the map" draws what is stored (from zoom-13 slope tiles). The GPS dot shows a direction cone from the phone compass (iPhone asks for permission on the first tap).
