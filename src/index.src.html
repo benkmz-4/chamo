@@ -204,6 +204,8 @@ label.sw{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap
 .lyrPop button img{width:72px;height:72px;border-radius:10px;border:2px solid transparent}
 .lyrPop button.on img{border-color:var(--acc)}.lyrPop button.on span{color:var(--acc);font-weight:700}
 body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
+#north{top:116px}#north svg{transition:transform .1s linear}#north.follow{color:#0a6cff;box-shadow:0 0 0 2px #0a6cff inset,0 1px 4px #0003}
+@media(min-width:761px){#north{top:116px!important}}
 #menu{top:12px;left:12px;right:auto;display:none}
 #sideClose{display:none;position:absolute;right:12px;top:12px;min-height:36px;padding:2px 12px}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:1300;background:#13202b;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px #0005}
@@ -238,6 +240,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  #locate{top:max(12px,env(safe-area-inset-top))}
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
  #beraFab{top:calc(max(12px,env(safe-area-inset-top)) + 104px)}
+ #north{top:calc(max(12px,env(safe-area-inset-top)) + 156px)}
  #pbtns{right:44px;gap:4px}#pbtns button{padding:2px 9px}
  #ptip{top:46px;right:12px;font-size:12px}
  #profile{height:205px!important}
@@ -368,6 +371,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
     <button type="button" data-v="otm"><img alt=""><span>OpenTopoMap</span></button>
    </div>
   </div>
+  <button id="north" class="fab" type="button" aria-label="Map orientation: tap for north up, tap again to follow where you face" title="North up / follow my direction"><svg id="needle" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#e3035b"/><path d="M12 22l-4-10h8z" fill="currentColor" opacity=".55"/></svg></button>
   <div id="pickBar" hidden><span>Tap the map where the webcam is.</span><button id="pickCancel" type="button">Cancel</button></div>
   <div id="saveFrame" hidden></div>
   <div id="saveBar" hidden><div id="sbInfo"></div><div class="sbBtns"><button id="sbCancel" type="button">Cancel</button><button id="sbGo" type="button" class="primary">Save offline</button></div></div>
@@ -476,6 +480,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  <div class="shBtns"><a id="shWa" class="btn primary" target="_blank" rel="noopener">Send on WhatsApp</a><button id="shOther" type="button">Other apps</button><button id="shCopy" type="button">Copy</button></div>
 </dialog>
 <script>/*LEAFLET_JS*/</script>
+<script>/*ROTATE_JS*/</script>
 <script src="vendor/fflate.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
@@ -483,7 +488,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.18-23';
+const APPV='2026.12.21-24';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -524,7 +529,7 @@ const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,m
 
 /* ---------- map ---------- */
 const view=ls.get('view',{c:[46.155,6.56],z:13});
-const map=L.map('map',{zoomControl:true,attributionControl:true}).setView(view.c,view.z);
+const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0}).setView(view.c,view.z);
 map.zoomControl.setPosition('bottomright');
 let base=null;
 const setBase=v=>{if(base)map.removeLayer(base);base=mk(v).addTo(map);base.bringToBack();ls.set('base',v)};
@@ -766,7 +771,7 @@ function svUpdate(){if(!SV)return;const boxes=SV.track?SV.boxes:[frameBounds()];
  const mb=n*TILE_KB/1024;$('sbInfo').innerHTML=`<b>${esc(SV.label)}</b><br>${n.toLocaleString('fr-FR')} tiles, about ${mb<1?mb.toFixed(1):Math.round(mb)} MB, zoom 10 to ${$('maxz').value}.${SV.track?'':' Move and zoom the map to fit the frame.'}${n>15000?' <b style="color:#e3035b">Too big: zoom in.</b>':''}`;$('sbGo').disabled=n>15000||busy}
 function svOpen(track){
  if(busy){toast('A download is already running');return}
- if(innerWidth<=760)side(false);document.body.classList.add('saving');$('saveBar').hidden=false;
+ if(innerWidth<=760)side(false);if(FOLLOW)followOff();if(map.getBearing())map.setBearing(0);document.body.classList.add('saving');$('saveBar').hidden=false;
  if(track){const t=T.get(sel);if(!t)return svClose();const boxes=corridor(t);SV={track:true,boxes,label:'Around '+t.name};svLayer.clearLayers();for(const b of boxes)L.rectangle(b,{color:'#0a6cff',weight:1,fillOpacity:.15,interactive:false}).addTo(svLayer);svLayer.addTo(map);map.fitBounds(L.latLngBounds(boxes.flatMap(b=>[b.getSouthWest(),b.getNorthEast()])),{padding:[30,30],paddingBottomRight:[30,130]})}
  else{SV={track:false,label:'Area in the frame'};$('saveFrame').hidden=false}
  map.invalidateSize();setTimeout(svUpdate,50);
@@ -800,7 +805,7 @@ async function storeInfo(){let n=await tx('tiles','readonly',s=>s.count()).catch
 /* ---------- locate ---------- */
 let me=null,wid=null,acc=null,hdg=null,hdgSrc='';
 const meIcon=L.divIcon({className:'',html:'<div class="mew"><div class="cone"></div><div class="me"></div></div>',iconSize:[22,22],iconAnchor:[11,11]});
-function setHeading(h,src){if(h==null||!isFinite(h))return;if(src==='gps'&&hdgSrc==='compass')return;hdg=h;hdgSrc=src;const el=me&&me.getElement();if(!el)return;const w=el.querySelector('.mew');w.classList.add('hd');w.querySelector('.cone').style.transform=`rotate(${h}deg)`}
+function setHeading(h,src){if(h==null||!isFinite(h))return;if(src==='gps'&&hdgSrc==='compass')return;hdg=h;hdgSrc=src;const el=me&&me.getElement();if(!el)return;const w=el.querySelector('.mew');w.classList.add('hd');w.querySelector('.cone').style.transform=`rotate(${h+map.getBearing()}deg)`;if(FOLLOW&&src==='compass')followTo(h)}
 function onOrient(e){let h=null;
  if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading; /* iOS: degrees from north */
  else if(e.absolute&&e.alpha!=null){h=360-e.alpha;const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=(h+so)%360} /* Android, absolute */
@@ -814,7 +819,7 @@ async function startCompass(){
 function stopCompass(){orientOn=false;removeEventListener('deviceorientationabsolute',onOrient);removeEventListener('deviceorientation',onOrient)}
 $('locate').addEventListener('click',()=>{
  if(!navigator.geolocation){toast('Location is not available here');return}
- if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null;stopCompass();if(me){map.removeLayer(me);me=null}if(acc){map.removeLayer(acc);acc=null}hdg=null;hdgSrc='';$('locate').classList.remove('on');toast('Location off');return}
+ if(wid!=null){navigator.geolocation.clearWatch(wid);wid=null;stopCompass();if(me){map.removeLayer(me);me=null}if(acc){map.removeLayer(acc);acc=null}hdg=null;hdgSrc='';$('locate').classList.remove('on');if(FOLLOW){followOff();map.setBearing(0)}toast('Location off');return}
  startCompass(); /* must run inside the tap for iPhone to ask permission */
  $('locate').classList.add('on');
  wid=navigator.geolocation.watchPosition(p=>{const c=p.coords,ll=[c.latitude,c.longitude];
@@ -823,6 +828,21 @@ $('locate').addEventListener('click',()=>{
   if(c.heading!=null&&isFinite(c.heading)&&(c.speed||0)>0.8)setHeading(c.heading,'gps');
  },err=>{toast('Location refused or unavailable: '+err.message,5000);wid=null;$('locate').classList.remove('on')},{enableHighAccuracy:true});
 });
+/* ---------- map orientation: two-finger rotate, north-up button, follow my direction ---------- */
+let FOLLOW=false,setB=null,fRaf=0,fWant=0;
+function northUI(){const b=map.getBearing();$('needle').style.transform=`rotate(${b}deg)`;$('north').classList.toggle('follow',FOLLOW);if(hdg!=null&&me&&me.getElement()){const c=me.getElement().querySelector('.cone');if(c)c.style.transform=`rotate(${hdg+b}deg)`}}
+function followTo(h){fWant=(360-h)%360;if(fRaf)return;fRaf=requestAnimationFrame(()=>{fRaf=0;const cur=map.getBearing();let d=((fWant-cur+540)%360)-180;if(Math.abs(d)<1.5)return;setB=fWant;map.setBearing(fWant)})}
+function followOff(){FOLLOW=false;northUI()}
+let rT=0;map.on('rotate',()=>{clearTimeout(rT);rT=setTimeout(()=>map.eachLayer(l=>{if(l instanceof L.GridLayer&&l._map)l._update()}),120)});/* fill the corners after a rotation */
+map.on('rotate',()=>{const b=map.getBearing();if(FOLLOW&&setB!=null&&Math.abs(((b-setB+540)%360)-180)>3)FOLLOW=false;northUI()});
+map.on('moveend',()=>{const b=map.getBearing();if(!FOLLOW&&b!==0&&(b<5||b>355))map.setBearing(0)});
+$('north').addEventListener('click',()=>{
+ if(FOLLOW){followOff();map.setBearing(0);toast('North up');return}
+ if(map.getBearing()!==0){map.setBearing(0);return}
+ if(wid==null)$('locate').click();else startCompass(); /* inside the tap so iPhone can ask for the compass */
+ FOLLOW=true;setB=null;northUI();toast('Map follows the direction you face. Tap again for north up.',3500);if(hdg!=null&&hdgSrc==='compass')followTo(hdg);
+});
+northUI();
 const side=(o)=>{$('side').classList.toggle('open',o);$('shade').classList.toggle('on',o)};
 $('menu').addEventListener('click',()=>side(!$('side').classList.contains('open')));
 $('sideClose').addEventListener('click',()=>side(false));

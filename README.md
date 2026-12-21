@@ -39,3 +39,9 @@ Only the webcams you pin: "Add a webcam", tap the map, give a name, the webcam p
 
 ## Dangerous slopes on the route (BERA)
 Optional ("Flag dangerous slopes on the selected route"). For the selected route, terrain aspect and steepness come from IGN heights 15 m around a point every ~40 m. Sections on terrain of 30° or more whose aspect is one of the bulletin's dangerous slopes, in the altitude band with the higher risk, are shown in red on the map and the chart. Needs the Météo-France key; an aid, not a substitute for reading the bulletin.
+
+## Map orientation and weak signal (v24)
+
+- Two-finger twist rotates the map (Shift + mouse wheel on a laptop). The compass button under BERA shows where north is: tap it to go back to north up; tap it when north is up to make the map follow the direction you face (turns location and compass on). Small rotations under 5° snap back to north.
+- Rotation uses [leaflet-rotate](https://github.com/Raruto/leaflet-rotate) 0.6.2, GPL-3.0, vendored with its licence in `vendor/leaflet-rotate/` and inlined by `build.py`.
+- The app now opens from its saved copy straight away, even on weak 3G, and refreshes in the background. A new release still shows the "Reload" banner.

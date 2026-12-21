@@ -6,4 +6,7 @@ d = pathlib.Path(sys.argv[1])
 css, js = (d/'leaflet.css').read_text(), (d/'leaflet.js').read_text()
 for name in ('index', 'view'):
     s = pathlib.Path(f'src/{name}.src.html').read_text()
-    pathlib.Path(f'{name}.html').write_text(s.replace('/*LEAFLET_CSS*/', css, 1).replace('/*LEAFLET_JS*/', js, 1))
+    s = s.replace('/*LEAFLET_CSS*/', css, 1).replace('/*LEAFLET_JS*/', js, 1)
+    # leaflet-rotate 0.6.2 (GPL-3.0, source + licence in vendor/leaflet-rotate/): map rotation
+    s = s.replace('/*ROTATE_JS*/', pathlib.Path('vendor/leaflet-rotate/leaflet-rotate.js').read_text(), 1)
+    pathlib.Path(f'{name}.html').write_text(s)

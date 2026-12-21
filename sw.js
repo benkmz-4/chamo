@@ -1,4 +1,4 @@
-const V='slope-tracks-v23';
+const V='slope-tracks-v24';
 const SHELL=['./','index.html','view.html','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','vendor/fflate.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
 // Always fetch fresh copies when installing (skip the browser's HTTP cache).
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
@@ -12,12 +12,12 @@ self.addEventListener('fetch',e=>{
   e.respondWith(caches.open(V).then(async c=>{
     const key=page||e.request;
     if(fresh){
-      // pages and config: network first (so updates show right away), cache when offline or slow
-      try{
-        const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,ko)=>setTimeout(()=>ko(new Error('slow')),4000))]);
-        if(r.ok){c.put(key,r.clone());return r}
-      }catch(err){}
-      return (await c.match(key,{ignoreSearch:true}))||fetch(e.request);
+      // pages and config: cache first so the app opens at once even on weak 3G (no more dark screen),
+      // refreshed in the background; a new release comes with a new sw.js and shows the "Reload" banner.
+      const hit=await c.match(key,{ignoreSearch:true});
+      const net=fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok)c.put(key,r.clone());return r});
+      if(hit){e.waitUntil(net.catch(()=>{}));return hit}
+      return net.catch(()=>c.match('index.html'));
     }
     // everything else (libraries, icons): cache first
     return (await c.match(key,{ignoreSearch:true}))||fetch(e.request).then(r=>{if(r.ok)c.put(key,r.clone());return r});
