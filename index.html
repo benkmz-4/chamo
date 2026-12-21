@@ -3965,7 +3965,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.21-24';
+const APPV='2026.12.21-25';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4006,7 +4006,7 @@ const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,m
 
 /* ---------- map ---------- */
 const view=ls.get('view',{c:[46.155,6.56],z:13});
-const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0}).setView(view.c,view.z);
+const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0}).setView(view.c,view.z);
 map.zoomControl.setPosition('bottomright');
 let base=null;
 const setBase=v=>{if(base)map.removeLayer(base);base=mk(v).addTo(map);base.bringToBack();ls.set('base',v)};
@@ -4310,9 +4310,23 @@ let FOLLOW=false,setB=null,fRaf=0,fWant=0;
 function northUI(){const b=map.getBearing();$('needle').style.transform=`rotate(${b}deg)`;$('north').classList.toggle('follow',FOLLOW);if(hdg!=null&&me&&me.getElement()){const c=me.getElement().querySelector('.cone');if(c)c.style.transform=`rotate(${hdg+b}deg)`}}
 function followTo(h){fWant=(360-h)%360;if(fRaf)return;fRaf=requestAnimationFrame(()=>{fRaf=0;const cur=map.getBearing();let d=((fWant-cur+540)%360)-180;if(Math.abs(d)<1.5)return;setB=fWant;map.setBearing(fWant)})}
 function followOff(){FOLLOW=false;northUI()}
+/* smoother two-finger gestures on iPhone: one update per frame, and rotation only starts after a clear twist (12°) so pinching to zoom doesn't wobble the map */
+{const tg=map.touchGestures;if(tg){const was=tg.enabled();tg.disable();const oS=tg._onTouchStart,oM=tg._onTouchMove,oE=tg._onTouchEnd,TW=12;
+ const vec=t=>({x:t[0].clientX-t[1].clientX,y:t[0].clientY-t[1].clientY});
+ tg._onTouchStart=function(e){oS.call(this,e);if(this._gesture&&e.touches&&e.touches.length===2){this._v0=vec(e.touches);this._rotLock=true}};
+ tg._onTouchMove=function(e){if(!e.touches||e.touches.length!==2||!this._gesture)return;L.DomEvent.preventDefault(e);
+  this._pend=[...e.touches].map(t=>({clientX:t.clientX,clientY:t.clientY}));if(this._raf)return;
+  this._raf=requestAnimationFrame(()=>{this._raf=0;const tt=this._pend;if(!this._gesture||!tt)return;const fake={touches:tt,preventDefault(){},stopPropagation(){}};
+   const rot=this._rotating;
+   if(rot&&this._rotLock){const v=vec(tt),a=Math.atan2(v.y,v.x)-Math.atan2(this._v0.y,this._v0.x),d=Math.abs(((a*180/Math.PI)+540)%360-180);
+    if(d<TW){this._rotating=false;oM.call(this,fake);this._rotating=true;return}
+    this._rotLock=false;this._startTheta=Math.atan(v.x/v.y);this._startBearing=map.getBearing()+(v.y<0?180:0)}
+   oM.call(this,fake)})};
+ tg._onTouchEnd=function(e){if(this._raf){cancelAnimationFrame(this._raf);this._raf=0}this._rotLock=false;oE.call(this,e)};
+ if(was)tg.enable();
+}}
 let rT=0;map.on('rotate',()=>{clearTimeout(rT);rT=setTimeout(()=>map.eachLayer(l=>{if(l instanceof L.GridLayer&&l._map)l._update()}),120)});/* fill the corners after a rotation */
 map.on('rotate',()=>{const b=map.getBearing();if(FOLLOW&&setB!=null&&Math.abs(((b-setB+540)%360)-180)>3)FOLLOW=false;northUI()});
-map.on('moveend',()=>{const b=map.getBearing();if(!FOLLOW&&b!==0&&(b<5||b>355))map.setBearing(0)});
 $('north').addEventListener('click',()=>{
  if(FOLLOW){followOff();map.setBearing(0);toast('North up');return}
  if(map.getBearing()!==0){map.setBearing(0);return}
