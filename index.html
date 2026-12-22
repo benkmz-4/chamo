@@ -897,6 +897,11 @@ body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none
 .mtbCard header{display:flex;gap:10px;align-items:flex-start}.mtbCard header b{flex:1;font-size:18px;line-height:1.25;padding-top:5px;overflow-wrap:anywhere}.mtbCard header button{border:0;background:none;min-width:40px;padding:0;font-size:17px;margin-right:-8px}
 .mtbCard .pill{display:inline-block;color:#fff;font-weight:650;font-size:13px;border-radius:999px;padding:3px 11px;margin:4px 0 10px;border:1px solid #fff3}
 .mtbCard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0;font-size:14.5px}.mtbCard dt{color:var(--mute)}.mtbCard dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+dialog#mtbDlg{border:0;border-radius:16px;padding:0 18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+#mtbDlg .dlgHead{position:sticky;top:0;background:var(--panel);z-index:1}#mtbDlg h3{font-size:13px;font-weight:650;color:var(--mute);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+label.sw.mtbR{grid-template-columns:1fr auto;padding:9px 0;border-bottom:1px solid var(--line)}
+.mtbFoot{position:sticky;bottom:0;background:var(--panel);display:flex;align-items:center;gap:12px;padding:12px 0 14px;font-size:13.5px}.mtbFoot span{flex:1}.mtbFoot button{min-width:96px}
+#mtbPick,#mtbAdd{width:100%;margin-top:8px}#mtbAdd[hidden]{display:none}
 .mtbCard a{color:inherit}.legend i.xp{box-shadow:0 0 0 1px var(--mute)}
 #north{top:116px}#north svg{transition:transform .1s linear}#north.follow{color:#0a6cff;box-shadow:0 0 0 2px #0a6cff inset,0 1px 4px #0003}
 @media(min-width:761px){#north{top:116px!important}}
@@ -1058,7 +1063,9 @@ body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none
      </div>
      <p class="note">Bike park and signed trails use their own colour. Other trails use their OpenStreetMap grade: 0, 1, 2, then 3 and up. Trails without either are not shown.</p>
      <p id="mtbNote" class="note" role="status"></p>
+     <button id="mtbAdd" class="primary" type="button" hidden></button>
     </div>
+    <button id="mtbPick" type="button">Choose areas</button>
     <h3>My stuff</h3>
     <label class="sw"><span class="ic" aria-hidden="true">⤓</span><span class="tx"><b>Saved offline areas</b><small>Frames around what is stored on this device</small></span><input id="showSaved" type="checkbox"></label>
     <label class="sw"><span class="ic" aria-hidden="true">📷</span><span class="tx"><b>My webcams</b><small>Only the ones you add</small></span><input id="camOn" type="checkbox"></label>
@@ -1189,6 +1196,12 @@ body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none
   <button id="mGarmin" type="button"><i>⤓</i>Export GPX / Send to Garmin</button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
  </div>
+</dialog>
+<dialog id="mtbDlg" aria-labelledby="mtbTitle">
+ <div class="dlgHead"><h2 id="mtbTitle">MTB areas</h2><button id="mtbClose" type="button" aria-label="Close">✕</button></div>
+ <p class="note" style="margin-top:0">Switch on the areas you want. They are saved on this device and work offline.</p>
+ <div id="mtbAreas"></div>
+ <div class="mtbFoot"><span id="mtbSum" role="status"></span><button id="mtbDone" class="primary" type="button">Done</button></div>
 </dialog>
 <dialog id="camDlg" aria-labelledby="camTitle">
  <div class="dlgHead"><h2 id="camTitle">Webcam</h2><button id="camClose" type="button" aria-label="Close">✕</button></div>
@@ -5354,7 +5367,7 @@ const sync=(()=>{
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
 /* ---------- MTB trails (OpenStreetMap extract, one file per area in mtb/, see tools/mtb_extract.py) ---------- */
-/* Files live in their own Cache Storage entry (kept across releases by sw.js) and are fetched for the areas you look at, so what you saw online also works offline. */
+/* Files live in their own Cache Storage entry, kept across releases by sw.js. */
 const MTB=(()=>{
  const LV=[['#1f9d55','Easy'],['#1769e0','Medium'],['#d92323','Hard'],['#15181c','Expert']];
  const GR=['No particular difficulty','Small roots and stones','Rocks, steps, easy hairpins','Boulders, tight hairpins, loose ground','Very steep, very tight hairpins','Extreme, boulder fields','Not rideable'];
@@ -5394,20 +5407,55 @@ const MTB=(()=>{
   return out}
  const hits=(a,b)=>b.intersects([[a.bbox[0],a.bbox[1]],[a.bbox[2],a.bbox[3]]]);
  function note(m){$('mtbNote').textContent=m}
+ /* Areas: you pick them in the menu (per device). Picked = downloaded and kept offline; drawn when in view. */
+ const picks=new Set(ls.get('mtbAreas',['annecy-aravis'])),state=new Map(); // state: saved | busy | failed
+ const MINZ=10;
+ function unload(id){const h=loaded.get(id);if(!h)return;for(const o of h.rows){under.removeLayer(o.bg);lines.removeLayer(o.ln)}loaded.delete(id)}
+ function setState(id,v){if(state.get(id)===v)return;state.set(id,v);menuRow(id)}
+ async function work(a){
+  const have=loaded.get(a.id),draw=()=>on()&&picks.has(a.id)&&map.getZoom()>=MINZ&&hits(a,map.getBounds());
+  if(state.get(a.id)==='saved'&&state.get(a.id+':rev')===a.rev&&(!draw()||have&&have.rev===a.rev))return;
+  if(state.get(a.id)!=='saved')setState(a.id,'busy');
+  let r,rev;try{[r,rev]=await areaText(a)}catch(e){if(picks.has(a.id))setState(a.id,'failed');return}
+  if(!picks.has(a.id)){drop(a.id);return} // unticked while downloading
+  state.set(a.id+':rev',rev);setState(a.id,'saved');
+  if(!draw()||have&&(have.rev===rev||rev==='old'))return;
+  const d=await r.json();if(!draw())return;
+  unload(a.id);const rows=decode(a,d);for(const o of rows)o.bg.addTo(under);for(const o of rows)o.ln.addTo(lines);
+  loaded.set(a.id,{rev,rows})}
  async function ensure(){
   let list;try{list=await getAreas()}catch(e){if(on())note('Go online once to download the trails.');return}
-  const b=map.getBounds(),here=list.filter(a=>hits(a,b));
-  if(on())note(here.length?'':`No trails here yet. Covered so far: ${list.map(a=>a.name).join(', ')}.`);
-  for(const a of here){
-   const have=loaded.get(a.id);if(have&&(have.rev===a.rev||!on())||busy.has(a.id))continue;
-   const job=(async()=>{const[r,rev]=await areaText(a);if(!on())return;
-    if(have&&rev==='old')return;const d=await r.json();
-    if(have)for(const o of have.rows){under.removeLayer(o.bg);lines.removeLayer(o.ln)}
-    const rows=decode(a,d);for(const o of rows)o.bg.addTo(under);for(const o of rows)o.ln.addTo(lines);
-    loaded.set(a.id,{rev,rows})})();
-   busy.set(a.id,job);
-   job.then(()=>{busy.delete(a.id);if(on()&&!loaded.has(a.id))ensure()}, // switched on while a background download was running
-    ()=>{busy.delete(a.id);if(on())note('Trails could not be downloaded. Go online once in this area.')})}}
+  const b=map.getBounds(),far=b.pad(1),z=map.getZoom();
+  for(const a of list)if(loaded.has(a.id)&&(z<MINZ||!hits(a,far)))unload(a.id); // keeps the map light with many areas
+  for(const a of list){if(!picks.has(a.id)||busy.has(a.id))continue;
+   busy.set(a.id,work(a).catch(()=>{}).finally(()=>{busy.delete(a.id);status(list)}))}
+  status(list)}
+ function status(list){
+  $('mtbPick').textContent=`Choose areas (${list.filter(a=>picks.has(a.id)).length})`;if(!on())return;
+  const c=map.getCenter(),at=list.filter(a=>a.bbox[0]<=c.lat&&c.lat<=a.bbox[2]&&a.bbox[1]<=c.lng&&c.lng<=a.bbox[3]),miss=at.length&&!at.some(a=>picks.has(a.id))?at[0]:null;
+  $('mtbAdd').hidden=!miss;if(miss){$('mtbAdd').textContent='Add '+miss.name;$('mtbAdd').dataset.id=miss.id}
+  note(map.getZoom()<MINZ?'Zoom in to see the trails.':at.some(a=>state.get(a.id)==='failed')?'The trails here could not be downloaded. Try again when you are online.':miss?'You have not added the trails here.':!at.length?'No trail data here. Areas cover the French Alps.':'')}
+ async function drop(id){unload(id);state.delete(id);state.delete(id+':rev');menuRow(id);
+  const c=await store();if(c)for(const q of await c.keys())if(new URL(q.url).pathname.endsWith(`/mtb/${id}.json`))await c.delete(q)}
+ function pick(id,v){v?picks.add(id):picks.delete(id);ls.set('mtbAreas',[...picks]);hide();
+  if(v){if(!on()){$('mtbOn').checked=true;toggle()}else ensure()}else{drop(id).catch(()=>{});ensure()}}
+ /* area menu */
+ let menuList=[];
+ const size=a=>`${a.km} km of trails · ${a.kb} KB`;
+ function rowText(a){const v=picks.has(a.id)?state.get(a.id):null;return size(a)+(v==='saved'?' · saved offline':v==='busy'?' · downloading…':v==='failed'?' · not downloaded, retries when online':'')}
+ function menuRow(id){const a=menuList.find(x=>x.id===id),el=a&&document.querySelector(`#mtbAreas [data-id="${id}"]`);if(!el)return;el.querySelector('small').textContent=rowText(a);el.querySelector('input').checked=picks.has(id);menuSum()}
+ function menuSum(){const m=menuList.filter(a=>picks.has(a.id));$('mtbSum').textContent=m.length?`${m.length} of ${menuList.length} areas, ${m.reduce((n,a)=>n+a.kb,0)} KB on this device.`:'No areas chosen yet.'}
+ async function menuOpen(){
+  mcOpen(false);dlgOpen($('mtbDlg'));$('mtbSum').textContent='Loading the list…';
+  try{menuList=await getAreas()}catch(e){$('mtbAreas').innerHTML='';$('mtbSum').textContent='Go online once to load the list of areas.';return}
+  const b=map.getBounds(),row=a=>`<label class="sw mtbR" data-id="${esc(a.id)}"><span class="tx"><b>${esc(a.name)}</b><small>${esc(rowText(a))}</small></span><input type="checkbox" value="${esc(a.id)}" ${picks.has(a.id)?'checked':''}></label>`;
+  const near=map.getZoom()>=MINZ?menuList.filter(a=>hits(a,b)):[],groups=[...new Set(menuList.map(a=>a.group))];
+  $('mtbAreas').innerHTML=(near.length?'<h3>On the map now</h3>'+near.map(row).join(''):'')+groups.map(g=>[g,menuList.filter(a=>a.group===g&&!near.includes(a))]).filter(x=>x[1].length).map(([g,l])=>`<h3>${esc(g)}</h3>`+l.map(row).join('')).join('');
+  menuSum()}
+ $('mtbAreas').addEventListener('change',e=>{pick(e.target.value,e.target.checked);menuRow(e.target.value)});
+ $('mtbPick').addEventListener('click',menuOpen);$('mtbAdd').addEventListener('click',e=>pick(e.currentTarget.dataset.id,true));
+ $('mtbClose').addEventListener('click',()=>$('mtbDlg').close());$('mtbDone').addEventListener('click',()=>$('mtbDlg').close());
+ $('mtbDlg').addEventListener('click',e=>{if(e.target===$('mtbDlg'))$('mtbDlg').close()});
  function hide(){card.hidden=true;hi.clearLayers()}
  const UP=['Easy','Mostly rideable','Steep in places','Very steep','Push or carry','Push or carry'];
  function show(o){
@@ -5435,7 +5483,7 @@ const MTB=(()=>{
  function toggle(){$('mtbInfo').hidden=!on();ls.set('mtb',on());if(on()){layer.addTo(map);ensure()}else{hide();map.removeLayer(layer)}}
  $('mtbOn').checked=ls.get('mtb',false);$('mtbOn').addEventListener('change',toggle);
  if(on())toggle();else setTimeout(ensure,4000); // also fetched when off, so it is ready offline
- return{loaded,show,hide,ensure};
+ return{loaded,picks,state,show,hide,ensure};
 })();
 
 window.__st={T,MTB,analyse,parseGPX,addFiles,HEAT,map,claudeText,get sel(){return sel}};

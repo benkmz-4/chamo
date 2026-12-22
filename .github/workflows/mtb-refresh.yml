@@ -1,0 +1,39 @@
+name: Refresh MTB trails
+
+# Re-extracts the trails from OpenStreetMap for every area in mtb/areas.json and publishes what changed.
+on:
+  workflow_dispatch:
+  # Monthly run, switched off for now. Remove the two # below to switch it on.
+  # schedule:
+  #   - cron: '23 4 3 * *'   # 3rd of each month, 04:23 UTC
+
+permissions:
+  contents: write   # commit the new trail files
+  pages: write      # publish them
+
+concurrency: mtb-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Extract trails
+        id: extract
+        run: python3 tools/mtb_extract.py
+      # Runs even when an area failed: the areas that worked are published and the run still shows as failed.
+      - name: Commit and publish what changed
+        if: always() && steps.extract.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add mtb
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh MTB trails from OpenStreetMap"
+          git pull --rebase
+          git push
+          # A push made with this token does not start a Pages build by itself.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
