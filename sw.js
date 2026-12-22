@@ -1,5 +1,5 @@
-const V='slope-tracks-v45';
-const SHELL=['./','index.html','view.html','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','vendor/fflate.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
+const V='slope-tracks-v46';
+const SHELL=['./','index.html','view.html','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','logo-96.png','fonts/archivo.woff2','fonts/inter.woff2','vendor/fflate.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
 // Always fetch fresh copies when installing (skip the browser's HTTP cache).
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='slope-mtb').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
