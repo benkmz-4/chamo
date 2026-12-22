@@ -758,7 +758,7 @@ dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,
 .shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
 #pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns [hidden]{display:none}#pdet{background:var(--acc);color:#fff;border-color:var(--acc)}#pbtns button i{font-style:normal;margin-right:4px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
 #beraFab{top:116px;font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:44px}
-#beraFab{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13.5px;font-weight:600;color:var(--ink)}#beraFab .ico{color:var(--acc);flex:none}#beraFab .lbL{display:none}@media(min-width:761px){#beraFab .lbS{display:none}#beraFab .lbL{display:inline}}#beraFab .rk{min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 5px;margin-right:-3px}#beraFab .rk[hidden]{display:none}
+#beraFab{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13.5px;font-weight:600;color:var(--ink)}#beraFab .ico{color:var(--acc);flex:none}#beraFab .lbL{display:none}@media(min-width:761px){#beraFab .lbS{display:none}#beraFab .lbL{display:inline}}#beraFab .rk{min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 5px;margin-right:-3px}#beraFab .rk[hidden]{display:none}#beraFab .lbS,#beraFab .lbL{display:none!important}#beraFab{padding:0;width:44px;min-width:44px;justify-content:center}#beraFab .rk{position:absolute;top:-7px;right:-7px;width:18px;min-width:0;height:18px;font-size:11px;margin:0;border:2px solid var(--panel);box-sizing:content-box;padding:0;border-radius:50%}#beraFab .ico{width:20px;height:20px}
 dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mchips button{min-height:30px;padding:2px 10px;font-size:13px}.mchips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .rbig{display:flex;align-items:center;gap:12px;margin:6px 0}.rbig b{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;font-size:24px;color:#111;border:1px solid #0003}
@@ -1252,13 +1252,6 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
     <div id="heatCtl" hidden>
      <label class="sw"><span class="ic" aria-hidden="true">🔥</span><span class="tx"><b>My heatmap</b><small id="heatSub">From your Strava export, this device only</small></span><input id="heatOn" type="checkbox"></label>
     </div>
-    <details class="mcMore" id="heatMore"><summary id="heatSum">Heatmap options</summary>
-     <div id="heatTypes" class="chips"></div>
-     <p class="note" style="margin-top:6px">Rides come from your Strava link when it is connected. You can also import your Strava export for full detail. Get the archive on strava.com: Settings → My Account → Download your account.</p>
-     <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete heatmap data</button></div>
-     <div id="heatProg" class="prog2"><div></div></div>
-     <p id="heatInfo" class="note"></p>
-    </details>
     <select id="base" aria-label="Base map" hidden><option value="plan">Plan IGN</option><option value="ortho">Aerial photos (IGN)</option><option value="otm">OpenTopoMap (world)</option></select>
    </div>
   </div>
@@ -1332,6 +1325,10 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
  </div>
  <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown.</p></div>
+ <div id="pHeat"><h3 class="dh">My heatmap</h3><p class="note" style="margin-top:0">The heatmap in Map content draws your Strava rides when Strava is connected, and follows the sport picked in the route list. For full GPS detail and your whole history, import your Strava export (strava.com: Settings → My Account → Download your account). It stays on this device.</p>
+  <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete imported export</button></div>
+  <div id="heatProg" class="prog2"><div></div></div>
+  <p id="heatInfo" class="note"></p></div>
  <div id="pApi" hidden><h3 class="dh">Bulletins and route planner</h3><p class="note">This site provides the Météo-France and openrouteservice access for approved users. No key needed.</p><div class="orsT"><button id="apiTest" type="button" class="ghost">Test</button><span id="apiRes" class="note"></span></div></div>
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
@@ -4250,7 +4247,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-56';
+const APPV='2026.12.22-57';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4452,7 +4449,7 @@ function list(){
 }
 $('q').addEventListener('input',list);
 function chipsPaint(){$('sportChips').innerHTML=`<button type="button" class="chip" data-s="" aria-pressed="${!sportF}">All</button>`+Object.entries(SPORT).map(([k,v])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${sportF===k}">${v.i} ${v.s}</button>`).join('')}
-chipsPaint();$('sportChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sportF=b.dataset.s;ls.set('sportF',sportF);if(sportF)ls.set('lastSport',sportF);chipsPaint();list()});
+chipsPaint();$('sportChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sportF=b.dataset.s;ls.set('sportF',sportF);if(sportF)ls.set('lastSport',sportF);chipsPaint();list();if(typeof heatUI==='function'&&heatReady)heatUI();if(typeof heatLayer!=='undefined'&&map.hasLayer(heatLayer))heatLayer.redraw()});
 $('inArea').addEventListener('change',e=>{ls.set('inArea',e.target.checked);list()});
 $('inArea').checked=ls.get('inArea',false);
 const chipPaint=()=>{$('inViewChip').setAttribute('aria-pressed',$('inArea').checked);$('sortChip').textContent=sortBy==='az'?'A–Z':'Recent'};chipPaint();
@@ -5444,7 +5441,9 @@ $('pgClaude').addEventListener('click',()=>{const s=pgText();if(!s){toast('Still
 $('pgClaudeShare').addEventListener('click',()=>{const s=pgText();if(!s){toast('Still preparing, tap again');return}if(navigator.share)navigator.share({text:s}).catch(()=>{});else navigator.clipboard.writeText(s).then(()=>toast('Summary copied'),()=>{})});
 
 /* ---------- personal heatmap from a Strava export ---------- */
-const HEAT=[];let heatTypes=new Set(ls.get('heatTypes',[]));
+const HEAT=[];
+/* Strava activity type -> route sport filter (types with no match show only under All) */
+const heatSport=t=>{t=String(t||'').toLowerCase().replace(/[^a-z]/g,'');return /backcountryski/.test(t)?'ski':/^emountainbike/.test(t)||/^ebike/.test(t)?'emtb':/^mountainbike/.test(t)?'mtb':/^trailrun/.test(t)?'trail':/^(hike|walk|snowshoe)$/.test(t)?'hike':''};
 /* rides from the Strava link (summary lines, only while the 48 h copy is valid; never stored here) */
 var HSTV=[],hstvKey='',heatReady=false;
 const stvType=t=>{t=String(t||'Other');const m={EBikeRide:'E-Bike Ride',EMountainBikeRide:'E-Mountain Bike Ride',VirtualRide:'Virtual Ride',VirtualRun:'Virtual Run'};return m[t]||t.replace(/([a-z])([A-Z])/g,'$1 $2')};
@@ -5510,32 +5509,26 @@ async function heatImport(files){
  bar.style.display='none';
  if(!recs.length){info.textContent=nFiles?'No GPS tracks found in these files.':'No activity files found. Pick the Strava export .zip, or the files from its activities folder.';return}
  info.textContent=`Imported ${recs.length} activities with GPS${nBad?`, ${nBad} files could not be read`:''}.`;
- if(!heatTypes.size){/* first import: show all sports */}
  await heatLoad();$('heatOn').checked=true;ls.set('heatOn',true);heatLayer.addTo(map);heatLayer.redraw();
 }
 async function heatLoad(){
  const rows=await tx('heat','readonly',st=>st.getAll()).catch(()=>null)||[];HEAT.length=0;HEAT.push(...rows);hstvKey='';heatStv()}
 function heatUI(){
  const all=heatAll();const counts={};for(const r of all)counts[r.type]=(counts[r.type]||0)+1;
- $('heatSum').textContent=all.length?`Heatmap options (${Object.keys(counts).length} sport${Object.keys(counts).length>1?'s':''})`:'Set up my heatmap';$('heatSub').textContent=HSTV.length&&HEAT.length?'Strava link + your export, only you see it':HSTV.length?'From your Strava link, only you see it':'From your Strava export, this device only';
- const types=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
- if(!ls.get('heatTypesSet',false)){heatTypes=new Set(types)}else for(const t of types)if(!ls.get('heatSeen',[]).includes(t)){heatTypes.add(t)}
- ls.set('heatSeen',[...new Set([...ls.get('heatSeen',[]),...types])]);
+ $('heatSub').textContent=(sportF?SPORT[sportF].s+' only · ':'')+(HSTV.length&&HEAT.length?'Strava link + your export, only you see it':HSTV.length?'From your Strava link, only you see it':'From your Strava export, this device only');
  $('heatCtl').hidden=!all.length;$('heatDel').hidden=!HEAT.length;
  if(HEAT.length&&(!$('heatInfo').textContent||/on this device\.$/.test($('heatInfo').textContent)))$('heatInfo').textContent=`${HEAT.length} activities from your export on this device.`;
- $('heatTypes').innerHTML=types.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${heatTypes.has(t)?'checked':''}>${esc(t)} <span>${counts[t]}</span></label>`).join('');
 }
 const HeatLayer=L.GridLayer.extend({createTile(c){
  const cv=document.createElement('canvas'),ts=this.getTileSize();cv.width=ts.x;cv.height=ts.y;const ctx=cv.getContext('2d');
  const nw=map.unproject(c.scaleBy(ts),c.z),se=map.unproject(c.add([1,1]).scaleBy(ts),c.z);const pad=.002;
  const origin=c.scaleBy(ts);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=c.z>=15?3:c.z>=13?2:1.5;ctx.strokeStyle='rgba(252,76,2,0.45)';ctx.globalCompositeOperation='source-over';
- for(const r of heatAll()){if(!heatTypes.has(r.type))continue;const b=r.bb;if(b[0]>nw.lat+pad||b[2]<se.lat-pad||b[1]>se.lng+pad||b[3]<nw.lng-pad)continue;
+ const sf=sportF;for(const r of heatAll()){if(sf&&heatSport(r.type)!==sf)continue;const b=r.bb;if(b[0]>nw.lat+pad||b[2]<se.lat-pad||b[1]>se.lng+pad||b[3]<nw.lng-pad)continue;
   ctx.beginPath();const P=r.pts;for(let i=0;i<P.length;i+=2){const pt=map.project([P[i],P[i+1]],c.z);const x=pt.x-origin.x,y=pt.y-origin.y;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
  return cv}});
 const heatLayer=new HeatLayer({zIndex:8,maxZoom:19});
 $('heatFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)heatImport(f).catch(er=>{$('heatProg').style.display='none';$('heatInfo').textContent='Import failed: '+er.message})});
 $('heatOn').addEventListener('change',e=>{ls.set('heatOn',e.target.checked);e.target.checked?heatLayer.addTo(map):map.removeLayer(heatLayer)});
-$('heatTypes').addEventListener('change',e=>{const v=e.target.value;e.target.checked?heatTypes.add(v):heatTypes.delete(v);ls.set('heatTypes',[...heatTypes]);ls.set('heatTypesSet',true);heatLayer.redraw()});
 $('heatDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete heatmap data'},3000);return}
  tx('heat','readwrite',st=>st.clear()).then(()=>{HEAT.length=0;hstvKey='';heatStv();if(!HSTV.length)map.removeLayer(heatLayer);$('heatInfo').textContent='Imported export deleted from this device.';b.hidden=true;b.dataset.sure='';b.textContent='Delete heatmap data'})});
 heatReady=true;heatLoad();
@@ -6073,7 +6066,7 @@ const D3=(()=>{
  let heatSig='',heatN=0;
  function layers(){if(!ready)return;
   for(const[id,s,op]of tiles()){const src=m.getSource(id),want=op?'chamo://'+s+'/{z}/{x}/{y}':'';
-   const sig=id==='heat'?[...heatTypes].join()+heatAll().length+heatN:'';
+   const sig=id==='heat'?sportF+heatAll().length+heatN:'';
    if(src&&(!want||src.tiles[0]!==want||id==='heat'&&sig!==heatSig)){m.removeLayer(id);m.removeSource(id)}
    if(!want)continue;if(id==='heat')heatSig=sig;
    if(!m.getSource(id)){m.addSource(id,raster(s,id==='heat'?17:SRC[s].maxN));const order=['base','rando','slope','pistes','heat','areas'];m.addLayer({id,type:'raster',source:id,paint:{'raster-fade-duration':150}},order.slice(order.indexOf(id)+1).find(k=>m.getLayer(k)))}
