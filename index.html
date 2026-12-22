@@ -914,7 +914,7 @@ label.sw.mtbR{grid-template-columns:1fr auto;padding:9px 0;border-bottom:1px sol
 #drop{position:absolute;inset:0;z-index:900;background:#0a6cffcc;color:#fff;display:none;place-items:center;font-size:22px;font-weight:600}
 #drop.on{display:grid}
 #toast{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:950;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
-.leaflet-container{font:inherit}
+.leaflet-container{font:inherit;background:#e8e6df}.backdrop img{image-rendering:auto}
 .me{width:16px;height:16px;border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff66;position:absolute;left:0;top:0;box-sizing:content-box}
 .mew{position:relative;width:22px;height:22px}
 .cone{position:absolute;left:-29px;top:-29px;width:80px;height:80px;border-radius:50%;background:conic-gradient(from -30deg,#0a6cff99 0deg 60deg,#0a6cff00 60deg 360deg);-webkit-mask:radial-gradient(circle,#000 0 55%,transparent 72%);mask:radial-gradient(circle,#000 0 55%,transparent 72%);display:none;transform-origin:50% 50%}
@@ -4127,7 +4127,7 @@ body.rdOn #pbtns{display:none}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-42';
+const APPV='2026.12.22-43';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4155,10 +4155,10 @@ const SRC={
 const Cached=L.GridLayer.extend({
  createTile(c,done){
   const img=document.createElement('img');img.alt='';img.setAttribute('role','presentation');
-  const src=SRC[this.options.src],k=this.options.src+'/'+c.z+'/'+c.x+'/'+c.y;
+  const src=SRC[this.options.src],cz=c.z+(this.options.zoomOffset||0),k=this.options.src+'/'+cz+'/'+c.x+'/'+c.y;
   img.onload=()=>{if(img._u)URL.revokeObjectURL(img._u);done(null,img)};
   img.onerror=()=>{img.style.visibility='hidden';done(null,img)};
-  const net=()=>{img.src=src.url(c.z,c.x,c.y)};
+  const net=()=>{img.src=src.url(cz,c.x,c.y)};
   if(!src.offline){net();return img}
   tilesGet(k).then(b=>{if(b){img._u=URL.createObjectURL(b);img.src=img._u}else net()}).catch(net);
   return img;
@@ -4170,8 +4170,11 @@ const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,m
 const view=ls.get('view',{c:[46.155,6.56],z:13});
 const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0,scrollWheelZoom:false}).setView(view.c,view.z);
 map.zoomControl.setPosition('bottomright');
-let base=null;
-const setBase=v=>{if(base)map.removeLayer(base);base=mk(v).addTo(map);base.bringToBack();ls.set('base',v)};
+let base=null,back=null;
+/* backdrop: the same base map 3 levels coarser (2048 px tiles), kept wide and not reloaded mid-gesture, so a fast zoom out shows a soft map instead of grey while sharp tiles load */
+const setBase=v=>{if(base)map.removeLayer(base);if(back)map.removeLayer(back);
+ back=mk(v,{tileSize:2048,zoomOffset:-3,minNativeZoom:3,maxNativeZoom:SRC[v].maxN+3,keepBuffer:3,updateWhenZooming:false,updateWhenIdle:true,attribution:'',className:'backdrop'}).addTo(map);
+ base=mk(v).addTo(map);base.bringToBack();back.bringToBack();ls.set('base',v)};
 $('base').value=ls.get('base','plan');setBase($('base').value);
 const slope=mk('slope',{opacity:ls.get('op',0.65),zIndex:5});
 $('slopeOp').value=ls.get('op',0.65);$('slopeOn').checked=ls.get('slopeOn',true);
@@ -4720,8 +4723,8 @@ function stvPaint(){
 }
 function stvConnect(){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('stvState',st);
  location.href=`https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(window.STRAVA_ID)}&redirect_uri=${encodeURIComponent(location.origin+location.pathname)}&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state=${st}`}
-/* back from Strava with ?code=…&state=… */
-(async()=>{const q=new URLSearchParams(location.search);if(!q.has('state')||(!q.has('code')&&!q.has('error')))return;
+/* back from Strava with ?code=…&state=… (runs once the whole script, including sync, has loaded) */
+setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!q.has('state')||(!q.has('code')&&!q.has('error')))return;
  history.replaceState(null,'',location.pathname+location.hash);
  if(q.get('state')!==ls.get('stvState',''))return toast('Strava sign-in did not match, please try again.',5000);
  if(q.get('error'))return toast('Strava connection cancelled.',4000);
@@ -4731,7 +4734,7 @@ function stvConnect(){const st=Math.random().toString(36).slice(2)+Date.now().to
  try{const r=await apiFetch('/strava/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),scope})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Strava '+r.status);
   await sync.stravaSet({rt:j.refresh_token,at:j.access_token,exp:j.expires_at,ath:j.athlete&&j.athlete.id||null,name:j.athlete&&j.athlete.firstname||'',scope,since:Date.now()});
   toast('Strava connected. Loading your activities…',4000);stvPaint();stvRefresh(true)}
- catch(e){toast('Strava: '+e.message,6000)}})();
+ catch(e){toast('Strava: '+e.message,6000)}},0);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&STV.acts!==undefined)stvLoad().then(()=>{if(sync.stravaCached())stvRefresh()})});
 
 /* ---------- route details (side panel on laptop, bottom sheet on iPhone) ---------- */
