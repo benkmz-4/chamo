@@ -505,7 +505,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-28';
+const APPV='2026.12.22-29';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -546,7 +546,7 @@ const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,m
 
 /* ---------- map ---------- */
 const view=ls.get('view',{c:[46.155,6.56],z:13});
-const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0}).setView(view.c,view.z);
+const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0,scrollWheelZoom:false}).setView(view.c,view.z);
 map.zoomControl.setPosition('bottomright');
 let base=null;
 const setBase=v=>{if(base)map.removeLayer(base);base=mk(v).addTo(map);base.bringToBack();ls.set('base',v)};
@@ -850,6 +850,17 @@ let FOLLOW=false,setB=null,fRaf=0,fWant=0;
 function northUI(){const b=map.getBearing();$('needle').style.transform=`rotate(${b}deg)`;$('north').classList.toggle('follow',FOLLOW);if(hdg!=null&&me&&me.getElement()){const c=me.getElement().querySelector('.cone');if(c)c.style.transform=`rotate(${hdg+b}deg)`}}
 function followTo(h){fWant=(360-h)%360;if(fRaf)return;fRaf=requestAnimationFrame(()=>{fRaf=0;const cur=map.getBearing();let d=((fWant-cur+540)%360)-180;if(Math.abs(d)<1.5)return;setB=fWant;map.setBearing(fWant)})}
 function followOff(){FOLLOW=false;northUI()}
+/* smooth wheel / Magic Mouse / trackpad zoom: follow every scroll event (like a pinch) instead of Leaflet's stepped zoom */
+{const el=map.getContainer();let z=null,ll=null,pt=null,raf=0,endT=0,on=false;
+ const apply=()=>{raf=0;if(z==null)return;const b=(map.getBearing()||0)*Math.PI/180,c=map.getSize().divideBy(2),off=pt.subtract(c),r=L.point(off.x*Math.cos(-b)-off.y*Math.sin(-b),off.x*Math.sin(-b)+off.y*Math.cos(-b));
+  const ctr=map.unproject(map.project(ll,z).subtract(r),z);if(!on){map._stop();map._moveStart(true,false);on=true}map._move(ctr,z,{pinch:true,round:false});map._wz={ctr,z}};
+ const end=()=>{if(!on)return;on=false;const w=map._wz;z=null;if(w)map._animateZoom(w.ctr,map._limitZoom(w.z),true,map.options.zoomSnap)};
+ el.addEventListener('wheel',e=>{if(e.shiftKey)return;e.preventDefault();
+  let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);dy=Math.max(-120,Math.min(120,dy));
+  const k=e.ctrlKey?100:260; /* ctrlKey = trackpad pinch */
+  if(z==null){z=map.getZoom();pt=map.mouseEventToContainerPoint(e);ll=map.containerPointToLatLng(pt)}else{const p2=map.mouseEventToContainerPoint(e);if(p2.distanceTo(pt)>6){pt=p2;ll=map.containerPointToLatLng(pt)}}
+  z=map._limitZoom(z-dy/k);if(!raf)raf=requestAnimationFrame(apply);clearTimeout(endT);endT=setTimeout(end,180)},{passive:false});
+}
 /* smoother two-finger gestures on iPhone: one update per frame, and rotation only starts after a clear twist (12°) so pinching to zoom doesn't wobble the map */
 {const tg=map.touchGestures;if(tg){const was=tg.enabled();tg.disable();const oS=tg._onTouchStart,oM=tg._onTouchMove,oE=tg._onTouchEnd,TW=12;
  const vec=t=>({x:t[0].clientX-t[1].clientX,y:t[0].clientY-t[1].clientY});
