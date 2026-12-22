@@ -38,12 +38,18 @@ async function authorize(request, env) {
   return new Response(null, { status: 302, headers: ok.headers });
 }
 
+// The map app was once published at this address by mistake. Browsers that opened it keep a copy that would hide the sign-in page:
+// this replacement for its sw.js removes that copy.
+const NO_APP = `self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>self.registration.unregister()).then(()=>self.clients.matchAll({type:'window'})).then(w=>Promise.all(w.map(c=>c.navigate(c.url))))));`;
+
 const pages = {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === '/authorize') return await authorize(request, env);
       if (pathname === '/' && request.method === 'GET') return message('Chamo connector', `To use your Chamo routes in Claude, add a custom connector in Claude with this address: ${PUBLIC_URL}/mcp`, 200);
+      if (pathname === '/sw.js') return new Response(NO_APP, { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' } });
       return new Response('Not found', { status: 404 });
     } catch (e) {
       if (e instanceof AuthorizationError && e.redirectTo && REDIRECTS.includes(e.redirectUri)) return Response.redirect(e.redirectTo, 302);
