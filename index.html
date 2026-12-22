@@ -984,6 +984,9 @@ body.rdOn #sideTabs,body.rdOn #scroll,body.rdOn #side header{display:none}
 .rinfo{display:grid;grid-template-columns:1fr;gap:0 14px;font-size:13px}.rinfo div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.rinfo span{color:var(--mute)}.rinfo b{font-weight:500;text-align:right}
 .rdEle{display:none}#rdChart{width:100%;height:110px;display:block;touch-action:none}
 body.rdOn #pbtns{display:none}
+.rdone{margin-top:10px;font-size:13px;color:var(--mute);background:var(--bg);border-radius:10px;padding:8px 10px}.rdone.on{color:#1d6b33;background:#e3f4e7;font-weight:600}.rdone a{color:#fc5200;font-weight:600}
+#tracks .nm .dn{color:#1d7a3e;font-weight:600;display:inline}
+.stvBtn{background:#fc5200!important;color:#fff!important;border-color:#fc5200!important;font-weight:700}
 @container (max-width:370px){.rstats{grid-template-columns:repeat(2,1fr)}.rstats b{font-size:17px}}
 @media(max-width:760px){
  body.rdOn #side{max-height:none;height:46dvh;transition:transform .25s,height .25s}
@@ -1049,6 +1052,7 @@ body.rdOn #pbtns{display:none}
     <h2 id="rdName"></h2>
     <div class="sub rdSub"><select id="rdDiff" aria-label="Difficulty"><option value="">Difficulty…</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option></select><span id="rdShape"></span></div>
     <div id="rdStats" class="rstats"></div>
+    <div id="rdDone"></div>
     <div class="racts"><button id="rdGo" type="button" class="primary">➤ Directions</button><button id="rdEdit" type="button">✎ Edit</button><button id="rdShare" type="button">↗ Share</button><button id="rdOff" type="button">⤓ Offline</button><button id="rdMore" type="button" aria-label="More actions">⋯</button></div>
     <div id="rdCond"></div>
     <h3 class="rh">Weather at the start</h3><div id="rdWx" class="rwx"></div><p id="rdWxNote" class="note"></p>
@@ -1206,6 +1210,7 @@ body.rdOn #pbtns{display:none}
  <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div><div class="orsT"><button id="pOrsTest" type="button" class="ghost">Test key</button><span id="pOrsRes" class="note"></span></div>
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
  </div>
+ <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown.</p></div>
  <div id="pApi" hidden><h3 class="dh">Bulletins and route planner</h3><p class="note">This site provides the Météo-France and openrouteservice access for approved users. No key needed.</p><div class="orsT"><button id="apiTest" type="button" class="ghost">Test</button><span id="apiRes" class="note"></span></div></div>
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
@@ -4122,7 +4127,7 @@ body.rdOn #pbtns{display:none}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-41';
+const APPV='2026.12.22-42';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4293,7 +4298,7 @@ function list(){
  const by=new Map();for(const t of arr){const k=t.folder||'';if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
  const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
  const grouped=keys.length>1||keys[0]!=='';
- const item=t=>`<li data-id="${esc(t.id)}" class="r${t.id===sel?' sel':''}"><button class="eye${t.visible?'':' off'}" type="button" aria-pressed="${t.visible}" aria-label="${t.visible?'Hide on map':'Show on map'}" title="${t.visible?'Hide on map':'Show on map'}">${EYE}</button><span class="spi" style="background:${SPORT[spOf(t)].bg}" title="${SPORT[spOf(t)].l}">${SPORT[spOf(t)].i}</span><span class="nm"><b>${esc(t.name)}</b><span>${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''} · ${fmtDur(estimate(t).h)}${t.a.hasEle&&spOf(t)==='ski'?` · ${Math.round(t.a.steep)}°`:''}${t.diff?' · '+DIFF[t.diff]:''}</span></span><span class="chev" aria-hidden="true">›</span></li>`;
+ const item=t=>`<li data-id="${esc(t.id)}" class="r${t.id===sel?' sel':''}"><button class="eye${t.visible?'':' off'}" type="button" aria-pressed="${t.visible}" aria-label="${t.visible?'Hide on map':'Show on map'}" title="${t.visible?'Hide on map':'Show on map'}">${EYE}</button><span class="spi" style="background:${SPORT[spOf(t)].bg}" title="${SPORT[spOf(t)].l}">${SPORT[spOf(t)].i}</span><span class="nm"><b>${esc(t.name)}</b><span>${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''} · ${fmtDur(estimate(t).h)}${t.a.hasEle&&spOf(t)==='ski'?` · ${Math.round(t.a.steep)}°`:''}${t.diff?' · '+DIFF[t.diff]:''}${(()=>{try{const r=STV.acts&&stvDone(t);return r&&r.n?' · <b class="dn">✓ done</b>':''}catch(e){return''}})()}</span></span><span class="chev" aria-hidden="true">›</span></li>`;
  ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
   return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis eye${anyOn?'':' off'}" type="button" aria-label="${anyOn?'Hide group on map':'Show group on map'}" title="${anyOn?'Hide group on map':'Show group on map'}">${EYE}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
@@ -4409,24 +4414,43 @@ function prof(){
  const t=curT();if(!t)return;const a=t.a,ctx=pc.getContext('2d'),dpr=devicePixelRatio||1;
  const W=pc.clientWidth,Hh=pc.clientHeight;pc.width=W*dpr;pc.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
  const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),dark=matchMedia('(prefers-color-scheme: dark)').matches,line=dark?'#3d4a57':cs.getPropertyValue('--line');
- const L0=50,R0=14,T0=innerWidth<=760?66:40,B0=22,w=W-L0-R0,h=Hh-T0-B0;
+ const L0=58,R0=14,T0=innerWidth<=760?66:40,B0=20,w=W-L0-R0,h=Hh-T0-B0;
  if(!a.hasEle||t.pts.length<2){ctx.fillStyle=mute;ctx.font='14px system-ui';ctx.fillText(E?(t.pts.length<2?'Add points to see the elevation profile.':(navigator.onLine?'Loading heights…':'Heights need a connection; they will be estimated on save.')):'This GPX has no elevation data, so there is no profile.',L0,Hh/2);$('ptip').textContent=t.name;return}
- let lo=a.min,hi=a.max;const pad=Math.max(20,(hi-lo)*.1);lo-=pad;hi+=pad;
- const X=dd=>L0+dd/a.len*w,Y=e=>T0+h-(e-lo)/(hi-lo)*h;
- ctx.strokeStyle=line;ctx.fillStyle=mute;ctx.font='13px system-ui';ctx.lineWidth=1;
+ /* Komoot-like: soft tinted area, slope-coloured line, slope strip under the area, light dashed grid */
+ let lo=a.min,hi=a.max;const pad=Math.max(25,(hi-lo)*.12);lo=Math.max(0,lo-pad);hi+=pad;
+ const SB=7,hA=h-SB-4,X=dd=>L0+dd/a.len*w,Y=e=>T0+hA-(e-lo)/(hi-lo)*hA,base=T0+hA;
+ const lc=E?null:LINEC[spOf(t)],acc=lc||(dark?'#5aa0ff':'#0a6cff');
+ ctx.font='11.5px system-ui';ctx.fillStyle=mute;ctx.lineWidth=1;ctx.strokeStyle=dark?'#2f3b47':'#e3e8ec';ctx.setLineDash([3,4]);
  const step=[10,20,50,100,200,250,500,1000].find(s=>(hi-lo)/s<=4)||1000;
- for(let e=Math.ceil(lo/step)*step;e<=hi;e+=step){ctx.beginPath();ctx.moveTo(L0,Y(e));ctx.lineTo(W-R0,Y(e));ctx.stroke();ctx.fillText(e+' m',4,Y(e)+4)}
- const ks=[.5,1,2,5,10,20,50].find(s=>a.len/1000/s<=6)||50;
- for(let k=ks;k*1000<a.len;k+=ks){ctx.fillText(k+' km',X(k*1000)-12,Hh-6)}
- /* one filled block per colour run (no hairlines), soft fill + strong outline */
- {let i0=1;const E=a.ele;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){
-   ctx.beginPath();ctx.moveTo(X(a.d[i0-1]),T0+h);for(let k=i0-1;k<i;k++){if(isFinite(E[k]))ctx.lineTo(X(a.d[k]),Y(E[k]))}ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();
-   ctx.globalAlpha=dark?1:.8;ctx.fillStyle=a.col[i0];ctx.fill();ctx.globalAlpha=1;i0=i}}}
- if(!E&&t.flags&&t.flags.length){ctx.fillStyle='#d0021b';ctx.globalAlpha=.18;for(const[d0,d1]of t.flags)ctx.fillRect(X(d0),T0,Math.max(2,X(d1)-X(d0)),h);ctx.globalAlpha=1;for(const[d0,d1]of t.flags)ctx.fillRect(X(d0),T0+h-5,Math.max(2,X(d1)-X(d0)),5)}
- ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y(e)):ctx.moveTo(X(a.d[i]),Y(e));st=true});ctx.stroke();
- if(hoverI>=0){const x=X(a.d[hoverI]);ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T0);ctx.lineTo(x,T0+h);ctx.stroke();
-  $('ptip').textContent=`${km(a.d[hoverI])} · ${isFinite(a.ele[hoverI])?Math.round(a.ele[hoverI])+' m':'–'} · ${isFinite(a.slope[hoverI])?Math.round(a.slope[hoverI])+'°':'–'}`}
- else $('ptip').textContent=`${t.name} · ${km(a.len)} · +${Math.round(a.up)} m · steepest ${Math.round(a.steep)}°`;
+ for(let e=Math.ceil(lo/step)*step;e<=hi;e+=step){const y=Math.round(Y(e))+.5;ctx.beginPath();ctx.moveTo(L0,y);ctx.lineTo(W-R0,y);ctx.stroke();ctx.textAlign='right';ctx.fillText(nfmt(e)+' m',L0-6,y+4)}
+ ctx.setLineDash([]);ctx.textAlign='center';
+ const ks=[.5,1,2,5,10,20,50].find(s=>a.len/1000/s<=7)||50;
+ for(let k=ks;k*1000<a.len*.98;k+=ks)ctx.fillText(k+' km',X(k*1000),Hh-5);ctx.textAlign='left';
+ const path=()=>{ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;const x=X(a.d[i]),y=Y(e);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true})};
+ /* area */
+ path();ctx.lineTo(X(a.len),base);ctx.lineTo(X(0),base);ctx.closePath();
+ const g=ctx.createLinearGradient(0,T0,0,base);g.addColorStop(0,acc+(dark?'55':'40'));g.addColorStop(1,acc+'08');ctx.fillStyle=g;ctx.fill();
+ /* BERA danger zones: soft red veil inside the area */
+ if(!E&&t.flags&&t.flags.length){ctx.save();path();ctx.lineTo(X(a.len),base);ctx.lineTo(X(0),base);ctx.closePath();ctx.clip();ctx.fillStyle='rgba(208,2,27,.16)';for(const[d0,d1]of t.flags)ctx.fillRect(X(d0),T0,Math.max(2,X(d1)-X(d0)),hA);ctx.restore()}
+ /* slope strip */
+ const sy=base+3;ctx.fillStyle=dark?'#26313b':'#eef1f3';ctx.beginPath();ctx.roundRect?ctx.roundRect(L0,sy,w,SB,3.5):ctx.rect(L0,sy,w,SB);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(L0,sy,w,SB,3.5):ctx.rect(L0,sy,w,SB);ctx.clip();
+ {let i0=0;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){ctx.fillStyle=a.col[i0];ctx.fillRect(X(a.d[i0]),sy,Math.max(1,X(a.d[Math.min(i,a.d.length-1)])-X(a.d[i0])+.5),SB);i0=i}}}
+ if(!E&&t.flags)for(const[d0,d1]of t.flags){ctx.fillStyle='#d0021b';ctx.fillRect(X(d0),sy,Math.max(2,X(d1)-X(d0)),SB)}
+ ctx.restore();
+ /* line: slope colours for ski (and the planner), the sport colour otherwise */
+ ctx.lineJoin='round';ctx.lineCap='round';
+ path();ctx.strokeStyle=dark?'#0b1117':'#ffffff';ctx.lineWidth=5;ctx.stroke();
+ if(lc){path();ctx.strokeStyle=lc;ctx.lineWidth=2.5;ctx.stroke()}
+ else{let i0=0;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){ctx.beginPath();let st=false;for(let k=Math.max(0,i0-1);k<Math.min(i+1,a.d.length);k++){if(!isFinite(a.ele[k]))continue;const x=X(a.d[k]),y=Y(a.ele[k]);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true}ctx.strokeStyle=a.col[i0]==='#7d8790'?acc:a.col[i0];ctx.lineWidth=2.5;ctx.stroke();i0=i}}}
+ /* hover: guide, dot and a pill with distance, height and slope */
+ if(hoverI>=0&&isFinite(a.ele[hoverI])){const x=X(a.d[hoverI]),y=Y(a.ele[hoverI]);
+  ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+.5,T0);ctx.lineTo(x+.5,base);ctx.stroke();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke();
+  const txt=`${km(a.d[hoverI])} · ${nfmt(a.ele[hoverI])} m${isFinite(a.slope[hoverI])?' · '+Math.round(a.slope[hoverI])+'°':''}`;ctx.font='600 12px system-ui';const tw=ctx.measureText(txt).width+16;
+  let bx=x-tw/2;bx=Math.max(L0,Math.min(W-R0-tw,bx));const by=Math.max(T0-2,y-32);ctx.fillStyle=dark?'#e8edf1':'#13202b';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,tw,22,11):ctx.rect(bx,by,tw,22);ctx.fill();ctx.fillStyle=dark?'#13202b':'#fff';ctx.fillText(txt,bx+8,by+15);
+  $('ptip').textContent=t.name}
+ else $('ptip').textContent=`${t.name} · ${km(a.len)} · +${nfmt(a.up)} m · steepest ${Math.round(a.steep)}°`;
  pc._X=X;pc._L0=L0;pc._w=w;
 }
 function hover(i){
@@ -4610,7 +4634,7 @@ $('pSave').addEventListener('click',()=>{
 });
 $('pCancel').addEventListener('click',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent='';$('acctDlg').close()});
 $('acctDlg').addEventListener('close',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent=''});
-function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;PROF={...PDEF,...p};ls.set('profile',PROF);paintProf();if(window.camRender)camRender()}
+function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();if(window.camRender)camRender()}
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
 function estimate(t,sport){
  const sp_=sport||spOf(t),sk=sp_==='ski',[pUp,pDn,pFl]=paceOf(sp_);
@@ -4631,6 +4655,84 @@ const fmtDur=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)} h ${String
 const fmtTime=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const fmtDay=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const localInput=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+
+/* ---------- Strava link: marks the routes you have done. Strava data stays on this device, is replaced at least daily,
+   is never shown for more than 48 h without a fresh copy (Strava API policy: no caching over 7 days, deletions within 48 h),
+   and is only ever shown to the athlete it belongs to. ---------- */
+const STV={acts:null,t:0,done:new Map(),busy:false};
+const stvOn=()=>!!(API()&&window.STRAVA_ID);
+function polyDecode(s){const out=[];let i=0,lat=0,lng=0;while(i<s.length){for(const k of [0,1]){let b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<=s.length);const d=r&1?~(r>>1):r>>1;if(k)lng+=d;else lat+=d}out.push([lat/1e5,lng/1e5])}return out}
+async function stvLoad(){const c=await kvGet('strava.acts');const u=sync.uid();if(c&&c.uid===u&&Date.now()-c.t<48*3600e3){STV.acts=c.list;STV.t=c.t}else{STV.acts=null;STV.t=0;if(c&&(c.uid!==u||Date.now()-c.t>=7*864e5))kvPut('strava.acts',null)}STV.done.clear()}
+async function stvToken(){
+ const s=await sync.stravaGet();if(!s)return null;
+ if(s.exp*1000>Date.now()+15*60e3)return s.at;
+ const r=await apiFetch('/strava/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});const j=await r.json().catch(()=>({}));
+ if(r.status===400||r.status===401){await stvForget();throw new Error('Strava access was removed. Connect Strava again in Profile.')}
+ if(!r.ok)throw new Error(j.error||'Strava '+r.status);
+ await sync.stravaSet({...s,rt:j.refresh_token||s.rt,at:j.access_token,exp:j.expires_at});return j.access_token}
+async function stvRefresh(force){
+ if(STV.busy||!stvOn()||!sync.uid()||!navigator.onLine)return;
+ if(!force&&STV.acts&&Date.now()-STV.t<20*3600e3)return;
+ STV.busy=true;stvPaint();
+ try{const at=await stvToken();if(!at)return;const list=[];
+  for(let p=1;p<=60;p++){const r=await apiFetch('/strava/activities?per_page=200&page='+p,{headers:{'X-Strava-Token':at}});
+   if(r.status===401){await stvForget();throw new Error('Strava access was removed. Connect Strava again in Profile.')}
+   if(r.status===429)throw new Error('Strava is busy (rate limit). Try again in 15 minutes.');
+   if(!r.ok)throw new Error('Strava answered '+r.status);
+   const arr=await r.json();if(!Array.isArray(arr)||!arr.length)break;
+   for(const a of arr){const sp=a.map&&a.map.summary_polyline;if(!sp)continue;const pts=polyDecode(sp);if(pts.length<2)continue;let s=90,w=180,n=-90,e=-180;for(const[y,x]of pts){s=Math.min(s,y);n=Math.max(n,y);w=Math.min(w,x);e=Math.max(e,x)}
+    list.push({id:a.id,d:a.start_date_local||a.start_date,s:a.sport_type||a.type||'',pts,bb:[s,w,n,e]})}
+   if(arr.length<200&&p>1)break}
+  STV.acts=list;STV.t=Date.now();STV.done.clear();await kvPut('strava.acts',{t:STV.t,uid:sync.uid(),list});list_();window.rdRefresh&&rdRefresh()}
+ catch(e){toast(e.message,5000)}
+ finally{STV.busy=false;stvPaint()}
+}
+const list_=()=>{try{list()}catch(e){}};
+async function stvForget(){STV.acts=null;STV.t=0;STV.done.clear();await kvPut('strava.acts',null);try{await sync.stravaSet(null)}catch(e){}list_();window.rdRefresh&&rdRefresh();stvPaint()}
+/* a route counts as done when at least 80% of points sampled every 100 m lie within 120 m of one activity's track */
+function stvDone(t){
+ if(!STV.acts||!t||t.pts.length<2)return null;const k=t.id+':'+(t.updated||0)+':'+STV.t;const c=STV.done.get(k);if(c!==undefined)return c;
+ const a=t.a,P=t.pts,smp=[];let nx=0;for(let i=0;i<P.length;i++)if(a.d[i]>=nx){smp.push(P[i]);nx=a.d[i]+Math.max(100,a.len/300)}smp.push(P[P.length-1]);
+ const b=tBounds(t),pad=.002,lat0=P[0][0]*rad,kx=Math.cos(lat0)*111320,ky=110540;
+ const hits=[];
+ for(const ac of STV.acts){const[s,w,n,e]=ac.bb;if(n<b.getSouth()-pad||s>b.getNorth()+pad||e<b.getWest()-pad||w>b.getEast()+pad)continue;
+  const Q=ac.pts.map(q=>[q[1]*kx,q[0]*ky]);let ok=0,miss=0;const need=Math.ceil(smp.length*.8),allow=smp.length-need;
+  for(const p of smp){const x=p[1]*kx,y=p[0]*ky;let best=1e12;for(let i=1;i<Q.length;i++){const[x1,y1]=Q[i-1],[x2,y2]=Q[i];const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy;let u=L2?((x-x1)*dx+(y-y1)*dy)/L2:0;u=u<0?0:u>1?1:u;const ex=x1+u*dx-x,ey=y1+u*dy-y,d2=ex*ex+ey*ey;if(d2<best){best=d2;if(best<14400)break}}
+   if(best<14400)ok++;else if(++miss>allow)break}
+  if(ok>=need)hits.push(ac)}
+ hits.sort((x,y)=>String(y.d).localeCompare(String(x.d)));const r=hits.length?{n:hits.length,last:hits[0]}:{n:0};STV.done.set(k,r);return r}
+function stvDoneHTML(t){
+ if(!stvOn()||!sync.uid())return'';const s=sync.stravaCached();if(!s)return'';
+ if(!STV.acts)return `<div class="rdone">${STV.busy?'Checking your Strava activities…':navigator.onLine?'Strava activities not loaded yet.':'Strava check needs a connection (copies older than 48 h are not shown).'}</div>`;
+ const r=stvDone(t);if(!r)return'';
+ const day=d=>new Date(String(d).slice(0,10)+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ return r.n?`<div class="rdone on">✓ Done ${r.n===1?'once':r.n+' times'}, last on ${esc(day(r.last.d))} · <a href="https://www.strava.com/activities/${encodeURIComponent(r.last.id)}" target="_blank" rel="noopener">View on Strava</a></div>`:`<div class="rdone">Not done yet, checked against ${STV.acts.length} Strava activities.</div>`}
+function stvPaint(){
+ const box=$('stvBox');if(!box)return;$('pStrava').hidden=!stvOn();if(!stvOn())return;
+ if(!sync.uid()){box.innerHTML='<p class="note">Sign in first, then connect Strava.</p>';return}
+ const s=sync.stravaCached();
+ if(!s){box.innerHTML='<button id="stvGo" type="button" class="stvBtn">Connect with Strava</button>';$('stvGo').addEventListener('click',stvConnect);return}
+ box.innerHTML=`<p class="note" style="margin-top:0">Connected${s.name?' as '+esc(s.name):''}. ${STV.busy?'Loading activities…':STV.acts?`${STV.acts.length} activities with a GPS track, updated ${esc(fDT(STV.t))}.`:'Activities not loaded yet.'}</p><div class="row"><button id="stvRe" type="button">Refresh now</button><button id="stvOff" type="button">Disconnect</button></div>`;
+ $('stvRe').addEventListener('click',()=>stvRefresh(true));
+ $('stvOff').addEventListener('click',async e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to disconnect';return}
+  try{const s2=await sync.stravaGet();if(s2&&s2.rt)await apiFetch('/strava/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s2.rt})}).catch(()=>{})}catch(err){}
+  await stvForget();toast('Strava disconnected and its data removed from this app')});
+}
+function stvConnect(){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('stvState',st);
+ location.href=`https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(window.STRAVA_ID)}&redirect_uri=${encodeURIComponent(location.origin+location.pathname)}&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state=${st}`}
+/* back from Strava with ?code=…&state=… */
+(async()=>{const q=new URLSearchParams(location.search);if(!q.has('state')||(!q.has('code')&&!q.has('error')))return;
+ history.replaceState(null,'',location.pathname+location.hash);
+ if(q.get('state')!==ls.get('stvState',''))return toast('Strava sign-in did not match, please try again.',5000);
+ if(q.get('error'))return toast('Strava connection cancelled.',4000);
+ const scope=q.get('scope')||'';if(!/activity:read/.test(scope))return toast('Strava: please allow access to your activities (tick the box) to mark done routes.',7000);
+ for(let i=0;i<50&&!sync.uid();i++)await new Promise(r=>setTimeout(r,300));
+ if(!sync.uid())return toast('Sign in first, then connect Strava again.',5000);
+ try{const r=await apiFetch('/strava/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),scope})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Strava '+r.status);
+  await sync.stravaSet({rt:j.refresh_token,at:j.access_token,exp:j.expires_at,ath:j.athlete&&j.athlete.id||null,name:j.athlete&&j.athlete.firstname||'',scope,since:Date.now()});
+  toast('Strava connected. Loading your activities…',4000);stvPaint();stvRefresh(true)}
+ catch(e){toast('Strava: '+e.message,6000)}})();
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&STV.acts!==undefined)stvLoad().then(()=>{if(sync.stravaCached())stvRefresh()})});
 
 /* ---------- route details (side panel on laptop, bottom sheet on iPhone) ---------- */
 let RD=null;
@@ -4666,7 +4768,7 @@ function rdRender(t){
  $('rdDiff').value=t.diff||'';$('rdDiff').classList.toggle('set',!!t.diff);
  const loop=P.length>1&&hav(P[0],P[P.length-1])<300;
  $('rdShape').textContent=(loop?'loop':'one way')+' · added '+new Date(t.added).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
- $('rdStats').innerHTML=rdStats(t);
+ $('rdStats').innerHTML=rdStats(t);$('rdDone').innerHTML=stvDoneHTML(t);
  const d=$('rdDesc');d.textContent=t.desc||'No description yet. Tap Edit to add the approach, key passages, parking or water.';d.classList.toggle('empty',!t.desc);
  $('rdDescBox').hidden=true;d.hidden=false;$('rdDescEdit').hidden=false;
  /* details */
@@ -4723,8 +4825,12 @@ function rdChart(){
  if(!a.hasEle){ctx.fillStyle=mute;ctx.font='13px system-ui';ctx.fillText('No heights in this route.',8,Hh/2);return}
  const L0=40,T0=6,B0=16,w=W-L0-4,h=Hh-T0-B0,lo=a.min-20,hi=a.max+20,X=d=>L0+d/a.len*w,Y=e=>T0+h-(e-lo)/(hi-lo)*h;
  ctx.fillStyle=mute;ctx.font='11px system-ui';ctx.fillText(nfmt(a.max)+' m',0,Y(a.max)+4);ctx.fillText(nfmt(a.min)+' m',0,Y(a.min));ctx.fillText(km(a.len),W-46,Hh-2);
- const lc=LINEC[spOf(t)];let i0=1;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||(!lc&&a.col[i]!==a.col[i0])){ctx.beginPath();ctx.moveTo(X(a.d[i0-1]),T0+h);for(let k=i0-1;k<i;k++)if(isFinite(a.ele[k]))ctx.lineTo(X(a.d[k]),Y(a.ele[k]));ctx.lineTo(X(a.d[i-1]),T0+h);ctx.closePath();ctx.globalAlpha=.75;ctx.fillStyle=lc||a.col[i0];ctx.fill();ctx.globalAlpha=1;i0=i}}
- if(hoverI>=0){const x=X(a.d[hoverI]);ctx.strokeStyle=getComputedStyle(document.body).color;ctx.beginPath();ctx.moveTo(x,T0);ctx.lineTo(x,T0+h);ctx.stroke()}
+ const lc=LINEC[spOf(t)],dark=matchMedia('(prefers-color-scheme: dark)').matches,acc=lc||(dark?'#5aa0ff':'#0a6cff'),base=T0+h-9;const Y2=e=>T0+(h-9)-(e-lo)/(hi-lo)*(h-9);
+ const path=()=>{ctx.beginPath();let st=false;a.ele.forEach((e,i)=>{if(!isFinite(e))return;st?ctx.lineTo(X(a.d[i]),Y2(e)):ctx.moveTo(X(a.d[i]),Y2(e));st=true})};
+ path();ctx.lineTo(X(a.len),base);ctx.lineTo(X(0),base);ctx.closePath();const g=ctx.createLinearGradient(0,T0,0,base);g.addColorStop(0,acc+'45');g.addColorStop(1,acc+'08');ctx.fillStyle=g;ctx.fill();
+ {let i0=0;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){ctx.fillStyle=a.col[i0];ctx.fillRect(X(a.d[i0]),base+3,Math.max(1,X(a.d[Math.min(i,a.d.length-1)])-X(a.d[i0])+.5),5);i0=i}}}
+ ctx.lineJoin='round';ctx.lineCap='round';path();ctx.strokeStyle=lc||acc;ctx.lineWidth=2.5;ctx.stroke();
+ if(hoverI>=0&&isFinite(a.ele[hoverI])){const x=X(a.d[hoverI]),y=Y2(a.ele[hoverI]);ctx.beginPath();ctx.arc(x,y,4.5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=getComputedStyle(document.body).color;ctx.stroke();ctx.font='600 11.5px system-ui';ctx.fillStyle=getComputedStyle(document.body).color;const tx=`${km(a.d[hoverI])} · ${nfmt(a.ele[hoverI])} m`;ctx.fillText(tx,Math.max(L0,Math.min(W-ctx.measureText(tx).width-4,x-30)),Math.max(11,y-10))}
  cv._X={L0,w};
 }
 {const cv=$('rdChart');const mv=e=>{const t=RD&&T.get(RD);if(!t||!cv._X)return;const r=cv.getBoundingClientRect();const dd=Math.max(0,Math.min(1,(e.clientX-r.left-cv._X.L0)/cv._X.w))*t.a.len;const D=t.a.d;let lo=0,hi=D.length-1;while(lo<hi){const m=(lo+hi)>>1;D[m]<dd?lo=m+1:hi=m}hover(lo);rdChart()};
@@ -5477,7 +5583,7 @@ function upsertLocal(r){
 /* ---------- account + cloud sync (Firebase) ---------- */
 const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
- const off={token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},delShare(){}};
+ const off={stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},delShare(){}};
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
@@ -5536,9 +5642,9 @@ const sync=(()=>{
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
    listen();memPaint();memberP=member(u);
-   fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists)setProfile(d.data());else if(PROF.updated)saveProfile(PROF)}).catch(()=>{});
+   fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists){STVC=d.data().strava||null;setProfile(d.data())}else if(PROF.updated)saveProfile(PROF);stvLoad().then(()=>{stvPaint();list_();window.rdRefresh&&rdRefresh();if(STVC)stvRefresh()})}).catch(()=>{});
   }else{
-   $('outView').hidden=false;$('inView').hidden=true;MEM=null;OWN=false;memPaint();
+   $('outView').hidden=false;$('inView').hidden=true;MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
   }
@@ -5575,14 +5681,17 @@ const sync=(()=>{
   try{await fs.collection('members').doc(b.dataset.ma||b.dataset.mb).update({status:b.dataset.ma?'approved':'blocked'});memRender(await fs.collection('members').get())}catch(err){toast('Could not change it: '+err.message);b.disabled=false}});
  $('copyRules').addEventListener('click',async()=>{if(!user)return;try{const t=(await (await fetch('firestore.rules',{cache:'no-store'})).text()).replace('OWNER_UID',user.uid);await navigator.clipboard.writeText(t);toast('Rules copied, with your user ID. Paste them in the Firestore rules page and Publish.',6000)}catch(e){toast('Could not copy the rules: '+e.message)}});
  const token=()=>user?user.getIdToken():Promise.reject(new Error('signin'));
- function saveProfile(p){if(user)fs.collection('users').doc(user.uid).set(p).catch(()=>{})}
+ function saveProfile(p){if(user){const{strava,...q}=p;fs.collection('users').doc(user.uid).set(q,{merge:true}).catch(()=>{})}}
+ let STVC=null;
+ async function stravaGet(){if(!user)return null;try{const d=await fs.collection('users').doc(user.uid).get({source:'server'});STVC=d.exists&&d.data().strava||null}catch(e){}return STVC}
+ async function stravaSet(v){if(!user)return;STVC=v;await fs.collection('users').doc(user.uid).set({strava:v?v:fb.firestore.FieldValue.delete()},{merge:true})}
  async function saveShare(id,t,start,end){
   const d=await body(t);delete d.added;delete d.updated;delete d.deleted;
   if(start!=null)Object.assign(d,{start,end});Object.assign(d,{owner:user.uid,created:Date.now(),len:Math.round(t.a.len),up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0)});
   await fs.collection('shares').doc(id).set(d);
  }
  function delShare(id){if(user)fs.collection('shares').doc(id).delete().catch(()=>{})}
- return{token,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,delShare};
+ return{token,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,delShare};
 })();
 
 /* ---------- boot ---------- */

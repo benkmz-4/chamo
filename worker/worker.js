@@ -1,6 +1,7 @@
 // Slope tracks backend (Cloudflare Worker).
 // It keeps the openrouteservice and Météo-France keys secret and only serves approved users.
-// Secrets to add in Cloudflare (Settings > Variables and Secrets, type "Secret"): ORS_KEY, MF_KEY.
+// Secrets to add in Cloudflare (Settings > Variables and Secrets, type "Secret"): ORS_KEY, MF_KEY,
+// and for the Strava link: STRAVA_ID (the app's Client ID) and STRAVA_SECRET (its Client Secret).
 // A user is approved when Firestore document members/{uid} has status "approved" (set by the owner in the app).
 
 const PROJECT = 'slope-tracks';
@@ -13,7 +14,7 @@ function cors(req) {
   const o = req.headers.get('Origin');
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
-    'Access-Control-Allow-Headers': 'authorization, content-type',
+    'Access-Control-Allow-Headers': 'authorization, content-type, x-strava-token',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
@@ -59,7 +60,36 @@ export default {
     const who = await check(tok);
     if (!who.ok) return json(req, who.why === 'signin' ? 401 : 403, { st: who.why, error: who.why === 'signin' ? 'Sign in again.' : who.why === 'blocked' ? 'This account is blocked.' : 'Waiting for approval by the owner.' });
 
-    if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY });
+    if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY, strava: !!(env.STRAVA_ID && env.STRAVA_SECRET) });
+
+    // Strava: swap an authorization code or a refresh token for tokens (needs the app secret), revoke, and relay API reads.
+    if (url.pathname.startsWith('/strava/')) {
+      if (!env.STRAVA_ID || !env.STRAVA_SECRET) return json(req, 503, { error: 'The owner has not set up the Strava link yet.' });
+      if (url.pathname === '/strava/token' && req.method === 'POST') {
+        let b = {}; try { b = await req.json(); } catch (e) {}
+        const f = new URLSearchParams({ client_id: env.STRAVA_ID, client_secret: env.STRAVA_SECRET });
+        if (b.code) { f.set('code', String(b.code)); f.set('grant_type', 'authorization_code'); }
+        else if (b.refresh_token) { f.set('refresh_token', String(b.refresh_token)); f.set('grant_type', 'refresh_token'); }
+        else return json(req, 400, { error: 'code or refresh_token needed' });
+        const r = await fetch('https://www.strava.com/oauth/token', { method: 'POST', body: f });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return json(req, r.status, { error: j.message || 'Strava refused (' + r.status + ')' });
+        return json(req, 200, { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at, scope: j.scope || b.scope || '', athlete: j.athlete ? { id: j.athlete.id, firstname: j.athlete.firstname } : undefined });
+      }
+      if (url.pathname === '/strava/revoke' && req.method === 'POST') {
+        let b = {}; try { b = await req.json(); } catch (e) {}
+        if (!b.token) return json(req, 400, { error: 'token needed' });
+        const r = await fetch('https://www.strava.com/oauth/revoke', { method: 'POST', headers: { Authorization: 'Basic ' + btoa(env.STRAVA_ID + ':' + env.STRAVA_SECRET) }, body: new URLSearchParams({ token: String(b.token) }) });
+        return json(req, r.ok ? 200 : r.status, { ok: r.ok });
+      }
+      if (url.pathname === '/strava/activities' && req.method === 'GET') {
+        const tk = req.headers.get('X-Strava-Token') || '';
+        const q = new URLSearchParams({ per_page: String(Math.min(200, +url.searchParams.get('per_page') || 200)), page: String(Math.max(1, +url.searchParams.get('page') || 1)) });
+        const r = await fetch('https://www.strava.com/api/v3/athlete/activities?' + q, { headers: { Authorization: 'Bearer ' + tk } });
+        return new Response(r.body, { status: r.status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
+      }
+      return json(req, 404, { error: 'Not found' });
+    }
 
     // openrouteservice directions: POST /ors/v2/directions/{profile}/geojson
     const m = url.pathname.match(/^\/ors(\/v2\/directions\/[a-z-]+\/geojson)$/);
