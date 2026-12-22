@@ -101,3 +101,14 @@ The "3D" button under the compass shows the same map on real terrain; tap "2D" t
 
 ## My heatmap and the sport filter
 Strava types map to the route list filters: Backcountry Ski = Ski; Mountain Bike Ride = MTB; E-Mountain Bike Ride and E-Bike Ride = e-MTB; Trail Run = Trail; Hike, Walk, Snowshoe = Hike. Other types (Ride, Run, Alpine Ski, ...) show only under All.
+
+## Route companion (v61)
+
+"Ask about this route" in Route details answers questions to prepare a route ("What should I watch for tomorrow?").
+
+- Who answers: with no key, the free built-in assistant; with a Claude API key saved in Profile, the user's own Claude (Opus 5.6 by default, Sonnet 5.6 or Haiku 5.5). The window and every answer name the assistant. If the personal key fails, the app says why and offers the free one; it never switches by itself.
+- What is sent: route, description, slope of the track, terrain of 30° or more under the route (IGN heights), pace, Météo-France bulletin, Open-Meteo forecast, sunrise and sunset. Loaded again for each question; anything missing or old is written under the answer. Never sent: safety contact and Strava data ([Strava's API policy](https://www.strava.com/legal/api_policy) forbids using it with AI).
+- Built-in assistant: `POST /ai/chat` on the Worker, for approved users, through a Workers AI binding named `AI`. Models are in `AI_MODELS` (gpt-oss-120b, then Mistral Small 3.1). The [free allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/) is 10,000 neurons a day for the whole site, roughly 50 questions; on the Workers Free plan it then stops until 00:00 UTC. `AI_PER_DAY` limits each user to about 15 questions (counted in memory, so approximate).
+- Personal key: kept in this browser only (`localStorage`, `st.aiKey`), not in the synced profile, and removed on sign-out. Requests go straight from the browser to api.anthropic.com. ChatGPT keys are not offered: OpenAI says not to use its keys in browsers.
+- The instructions given to the assistant are `AI_SYS` in `src/index.src.html`, so they can change without touching the Worker.
+- Conversations are kept per route on the device, readable offline.
