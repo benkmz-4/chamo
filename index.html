@@ -1101,6 +1101,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
   <button id="mPage" type="button"><i>🔗</i>Route page and Copy for Claude</button>
   <button id="mOffline" type="button"><i>⤓</i>Save the map around this route</button>
   <button id="mAsp" type="button"><i>⚠</i><span>Flag BERA dangerous slopes</span></button>
+  <button id="mGarmin" type="button"><i>⌚</i>Send to Garmin</button>
   <button id="mGpx" type="button"><i>📄</i>Export GPX</button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
  </div>
@@ -3965,7 +3966,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.21-25';
+const APPV='2026.12.22-26';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4403,6 +4404,14 @@ $('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))$('moreDlg'
 $('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
 $('mOffline').addEventListener('click',()=>{$('moreDlg').close();svOpen(true)});
 $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=!$('aspOn').checked;ls.set('aspOn',$('aspOn').checked);aspUpdate();if(!$('aspOn').checked)toast('Dangerous-slope flags off')});
+/* Send to Garmin: share a clean GPX (no times, no app extension) so it can be opened in Garmin Connect and saved as a course */
+$('mGarmin').addEventListener('click',async()=>{const t=T.get(sel);if(!t)return;
+ const fn=t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx',txt=toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]));
+ let f=null;if(navigator.canShare)for(const type of ['application/gpx+xml','application/octet-stream']){const c=new File([txt],fn,{type});try{if(navigator.canShare({files:[c]})){f=c;break}}catch(e){}}
+ $('moreDlg').close();
+ if(f){try{await navigator.share({files:[f]});toast('In Garmin Connect: save the course, then Send to Device.',5000)}catch(e){if(e.name!=='AbortError')toast('Could not share: '+e.message,5000)}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/gpx+xml'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ toast('Sharing files is not available here, so the GPX was downloaded. Open it and share it to Garmin Connect.',7000)});
 $('mGpx').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;const blob=new Blob([toGPX(t.name,t.folder||'',t.pts)],{type:'application/gpx+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('moreDlg').close()});
 $('mDel').addEventListener('click',e=>{const b=e.currentTarget,t=T.get(sel);if(!t)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Tap again to delete '+t.name;return}$('moreDlg').close();delTrack(t);toast('Route deleted')});
 $('goClose').addEventListener('click',()=>$('goDlg').close());
