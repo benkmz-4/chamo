@@ -1050,6 +1050,34 @@ li.gh{padding:14px 0 4px!important;border-bottom:1px solid var(--line)!important
  .spchips{margin:0 -16px 6px;padding:0 16px}
  .brandH img{width:34px;height:34px}.brandH h1{font-size:20px}
 }
+
+/* ---------- planner design pass ---------- */
+#plan [hidden]{display:none!important}
+#plan{left:10px;top:10px;bottom:10px;width:360px;gap:8px}
+@media(min-width:761px){body.editing .leaflet-left{left:380px}body.editing.noProf #plan{max-height:calc(100% - 20px)}}
+body.editing.noProf #profile{display:none}
+#plan>*{border-radius:16px}
+.ptop{padding:8px 10px 8px 8px;gap:4px;min-height:52px}
+.ptop #pnTitle{font:700 17px/1.2 var(--hfont);padding-left:2px}
+.ptop>button{width:36px;height:36px;min-height:36px;border-radius:10px;padding:0;display:grid;place-items:center;color:var(--ink)}
+.ptop>button:hover:not(:disabled){background:var(--bg)}
+.pbody{padding:14px 16px 0;gap:10px}
+.pbody>*{margin:0!important}
+.pmeta{display:grid;gap:8px}
+.pmore .erow{gap:8px}
+.pmore .erow input,.pmore .erow select{flex:1 1 0;min-width:0;min-height:40px;border-radius:12px;font-size:15px;background:var(--bg);border:1px solid var(--line);padding:4px 12px}
+.pmore .erow select{width:100%;font-weight:600}
+.pstats{gap:8px}.pstats div{border-radius:12px;padding:8px 10px}
+label.sw.pfol{padding:2px 0;gap:12px}
+label.sw.pfol small{font-size:12.5px;line-height:1.35}
+#pnSportBox .seg{background:var(--bg)}
+#pnMsg{background:color-mix(in srgb,var(--acc) 9%,transparent);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px}
+.pmore h4{margin:6px 0 6px;font:700 12px/1.2 var(--hfont);letter-spacing:.06em;color:var(--mute)}
+#pnRest .padd{margin-top:10px}
+.padd button{min-height:40px;border-radius:12px;background:var(--panel)}
+.pbtns{position:sticky;bottom:0;background:var(--panel);margin:6px -16px 0!important;padding:10px 16px 14px;border-top:1px solid var(--line);gap:8px;z-index:2}
+.pbtns button{min-height:42px;border-radius:12px;font-weight:600}
+@media(max-width:760px){.pbody{padding:12px 14px 0}.pbtns{margin:6px -14px 0!important;padding:10px 14px max(12px,env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -1125,17 +1153,21 @@ li.gh{padding:14px 0 4px!important;border-bottom:1px solid var(--line)!important
    <div class="ptop"><button id="pnClose" type="button" aria-label="Close without saving">✕</button><b id="pnTitle">Plan a route</b>
     <button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button></div>
    <div class="pbody">
-    <div id="pnStats" class="pstats"></div>
+    <div class="pmore pmeta">
+     <div class="erow"><select id="eSport" aria-label="Sport"></select></div>
+     <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group" aria-label="Group"></div>
+    </div>
+    <div id="pnStats" class="pstats" hidden></div>
     <label class="sw pfol"><span class="tx"><b>Follow trails</b><small id="pnFolSub">New sections are straight lines.</small></span><input id="pnFollow" type="checkbox"></label>
     <div id="pnSportBox"><div class="psl">Which trails to follow</div><div id="pnSport" class="seg" role="tablist"><button type="button" data-s="hike">Hiking paths</button><button type="button" data-s="mtb">MTB</button><button type="button" data-s="road">Road bike</button></div></div>
     <p id="pnMsg" class="note" hidden></p>
     <div class="pmore">
-     <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group" aria-label="Group"></div>
-     <div class="erow"><select id="eSport" aria-label="Sport"></select></div>
-     <h4>Stops</h4><ul id="pnStops"></ul>
-     <div class="padd"><button id="pnRound" type="button">↺ Back to start</button><button id="pnRev" type="button">⇄ Reverse</button></div>
-     <h4>Way types</h4><div id="pnWays"></div>
-     <div class="padd"><button id="eExport" type="button">⤓ GPX</button><button id="eDel" type="button" class="danger">Delete route</button></div>
+     <h4 id="pnStopsH">Stops</h4><ul id="pnStops"></ul>
+     <div id="pnRest">
+      <div class="padd"><button id="pnRound" type="button">↺ Back to start</button><button id="pnRev" type="button">⇄ Reverse</button></div>
+      <h4>Way types</h4><div id="pnWays"></div>
+      <div class="padd"><button id="eExport" type="button">⤓ GPX</button><button id="eDel" type="button" class="danger">Delete route</button></div>
+     </div>
     </div>
     <div class="pbtns"><button id="pnToggle" type="button">Stops</button><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
    </div>
@@ -4180,7 +4212,7 @@ li.gh{padding:14px 0 4px!important;border-bottom:1px solid var(--line)!important
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-49';
+const APPV='2026.12.22-50';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -5513,7 +5545,9 @@ function renderPlan(){
  /* list + stats */
  const P=joinPts();E.pts=P;
  let cum=0;const at=[0];E.legs.forEach(l=>{if(l){for(let k=1;k<l.pts.length;k++)cum+=hav(l.pts[k-1],l.pts[k])}at.push(cum)});
- $('pnStops').innerHTML=E.stops.map((s,i)=>`<li data-i="${i}"><span class="hd" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</span><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${i?km(at[i]||0):''}</span>${legBtn(i)}<button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('')||'<li class="nt">Tap the map to set the start.</li>';
+ $('pnStops').innerHTML=E.stops.map((s,i)=>`<li data-i="${i}"><span class="hd" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</span><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${i?km(at[i]||0):''}</span>${legBtn(i)}<button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('');
+ $('pnStopsH').hidden=!n;$('pnRest').hidden=n<2&&!E.id;
+ {const np=n<2;if(document.body.classList.contains('noProf')!==np){document.body.classList.toggle('noProf',np);setTimeout(()=>map.invalidateSize(),0)}}
  $('pnToggle').textContent=`Stops (${n})`;
  for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;$('pnSportBox').hidden=!E.follow;$('pnFolSub').textContent=(E.follow?'New sections snap to trails.':'New sections are straight lines.')+' Change one section with its button in the stop list.';
  $('pnUndo').disabled=!E.undo.length;$('pnRedo').disabled=!E.redo.length;$('pnRound').disabled=n<2;$('pnRev').disabled=n<2;
@@ -5527,7 +5561,7 @@ function ways(){const tot={};let all=0;
   if(lg.mode==='route'&&lg.ways)for(const[a,b,c]of lg.ways)seg(a,b,WAY[c]||'other');else seg(0,p.length-1,lg.mode==='fixed'?'rec':lg.mode==='route'?'other':'off')}
  const ks=Object.keys(tot).filter(k=>tot[k]>0).sort((a,b)=>tot[b]-tot[a]);
  $('pnWays').innerHTML=all?`<div class="wbar">${ks.map(k=>`<i style="flex:${tot[k]};background:${WAYC[k][1]}"></i>`).join('')}</div><div class="wlg">${ks.map(k=>`<span><i style="background:${WAYC[k][1]}"></i>${WAYC[k][0]} ${Math.round(tot[k]/all*100)}%</span>`).join('')}</div>`:'<span class="nt">Shows once the route has two stops.</span>'}
-function planStats(){if(!E||!E.ta)return;const a=E.ta.a;const has=E.pts&&E.pts.length>1;const e=has?estimate(E.ta):null;
+function planStats(){if(!E||!E.ta)return;const a=E.ta.a;const has=E.pts&&E.pts.length>1;const e=has?estimate(E.ta):null;$('pnStats').hidden=!has;
  $('pnStats').innerHTML=`<div><b>${has?km(a.len):'–'}</b><span>distance</span></div><div><b>${e?fmtDur(e.h):'–'}</b><span>your pace</span></div><div><b>${has&&a.hasEle?'+'+Math.round(a.up)+' m':'–'}</b><span>${has&&a.hasEle?'−'+Math.round(a.dn)+' m':'climb'}</span></div><div><b>${has&&a.hasEle?Math.round(a.steep)+'°':'–'}</b><span>steepest</span></div>`}
 /* map gestures */
 map.on('click',ev=>{if(!E||Date.now()-noClick<400||ins)return;if(map._popup&&map._popup.isOpen()){map.closePopup();return}addStop(ev.latlng)});
