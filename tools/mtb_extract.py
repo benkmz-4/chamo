@@ -1,12 +1,14 @@
 """Extract MTB trails from OpenStreetMap into mtb/<area>.json + mtb/index.json (read by the app).
 
 Usage: python3 tools/mtb_extract.py [area-id ...]      (no id = every area in mtb/areas.json)
-To add an area: add {id, name, bbox: [south, west, north, east]} to mtb/areas.json and run this.
+To add an area: add {id, name, group, bbox: [south, west, north, east]} to mtb/areas.json and run this.
+An area whose trails did not change keeps its file, so phones do not download it again.
+If one area fails, its old file stays, the others are still done, and the exit code is 1.
 
 A trail is a path/track that has an mtb:scale grade, or belongs to an MTB route with a difficulty colour.
 Left out: roads, and ways closed to bikes or private. Data (c) OpenStreetMap contributors, ODbL 1.0.
 """
-import datetime, hashlib, json, math, pathlib, re, sys, urllib.parse, urllib.request
+import gzip, hashlib, json, math, pathlib, re, sys, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'mtb'
 SERVERS = ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter']
@@ -28,7 +30,7 @@ def overpass(query):
         except Exception as e:
             err = e
             print(f'{url}: {e}', file=sys.stderr)
-    raise SystemExit(f'No Overpass server answered: {err}')
+    raise RuntimeError(f'no Overpass server answered: {err}')
 
 
 def km(g):
@@ -118,17 +120,33 @@ def main():
     want = sys.argv[1:] or [a['id'] for a in areas]
     idx = ROOT / 'index.json'
     old = {a['id']: a for a in json.loads(idx.read_text())['areas']} if idx.exists() else {}
+    failed = []
     for a in areas:
         if a['id'] not in want:
             continue
-        d = extract(a)
-        if len(d['ways']) < 0.7 * old.get(a['id'], {}).get('trails', 0):
-            raise SystemExit(f'{a["id"]}: only {len(d["ways"])} trails, far fewer than before. Nothing written for it.')
-        s = json.dumps(d, ensure_ascii=False, separators=(',', ':'))
-        (ROOT / f'{a["id"]}.json').write_text(s)
-        old[a['id']] = {**a, 'osm': d['osm'], 'trails': len(d['ways']), 'rev': hashlib.sha256(s.encode()).hexdigest()[:10]}
-        print(a['id'], len(d['ways']), 'ways', round(sum(w['k'] for w in d['ways'])), 'km', len(d['routes']), 'routes', len(s) // 1024, 'KB')
+        was = old.get(a['id'], {})
+        try:
+            d = extract(a)
+            if len(d['ways']) < 0.7 * was.get('trails', 0):
+                raise RuntimeError(f'only {len(d["ways"])} trails, {was["trails"]} before; old file kept')
+        except Exception as e:
+            failed.append(a['id'])
+            print(f'{a["id"]}: FAILED: {e}', file=sys.stderr)
+            continue
+        dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
+        rev = hashlib.sha256(dump([d['routes'], d['ways']]).encode()).hexdigest()[:10]
+        path = ROOT / f'{a["id"]}.json'
+        same = path.exists() and was.get('rev') == rev
+        if not same:
+            path.write_text(dump(d))
+        size = len(gzip.compress(path.read_bytes(), mtime=0))
+        old[a['id']] = {**a, 'osm': was['osm'] if same else d['osm'], 'trails': len(d['ways']),
+                        'km': round(sum(w['k'] for w in d['ways'])), 'kb': round(size / 1024), 'rev': rev}
+        print(a['id'], 'unchanged' if same else 'written', len(d['ways']), 'ways', old[a['id']]['km'], 'km', old[a['id']]['kb'], 'KB')
+        time.sleep(2)  # be gentle with a shared public server
     idx.write_text(json.dumps({'areas': [old[a['id']] for a in areas if a['id'] in old]}, ensure_ascii=False, indent=1) + '\n')
+    if failed:
+        raise SystemExit('Failed: ' + ', '.join(failed))
 
 
 if __name__ == '__main__':

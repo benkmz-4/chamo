@@ -1,8 +1,41 @@
 {
  "areas": [
   {
+   "id": "saleve-genevois",
+   "name": "Salève and Genevois",
+   "group": "Haute-Savoie",
+   "bbox": [
+    46.05,
+    5.8,
+    46.25,
+    6.35
+   ],
+   "osm": "2026-12-22",
+   "trails": 1175,
+   "km": 310,
+   "kb": 38,
+   "rev": "1c762c271a"
+  },
+  {
+   "id": "chablais",
+   "name": "Chablais: Morzine, Les Gets, Châtel",
+   "group": "Haute-Savoie",
+   "bbox": [
+    46.05,
+    6.35,
+    46.42,
+    6.9
+   ],
+   "osm": "2026-12-22",
+   "trails": 1313,
+   "km": 494,
+   "kb": 56,
+   "rev": "586528418f"
+  },
+  {
    "id": "annecy-aravis",
    "name": "Annecy and the Aravis",
+   "group": "Haute-Savoie",
    "bbox": [
     45.74,
     6.05,
@@ -11,7 +44,393 @@
    ],
    "osm": "2026-12-22",
    "trails": 1151,
-   "rev": "101186a73e"
+   "km": 425,
+   "kb": 51,
+   "rev": "add8ac27ed"
+  },
+  {
+   "id": "mont-blanc",
+   "name": "Mont Blanc: Chamonix, Megève",
+   "group": "Haute-Savoie",
+   "bbox": [
+    45.74,
+    6.56,
+    46.05,
+    7.05
+   ],
+   "osm": "2026-12-22",
+   "trails": 1238,
+   "km": 495,
+   "kb": 58,
+   "rev": "faad963d08"
+  },
+  {
+   "id": "albanais",
+   "name": "Rumilly and the Albanais",
+   "group": "Haute-Savoie",
+   "bbox": [
+    45.74,
+    5.75,
+    46.05,
+    6.05
+   ],
+   "osm": "2026-12-22",
+   "trails": 863,
+   "km": 382,
+   "kb": 36,
+   "rev": "d349a2efce"
+  },
+  {
+   "id": "bauges-chambery",
+   "name": "Bauges, Chambéry, Aix-les-Bains",
+   "group": "Savoie",
+   "bbox": [
+    45.5,
+    5.75,
+    45.74,
+    6.2
+   ],
+   "osm": "2026-12-22",
+   "trails": 632,
+   "km": 242,
+   "kb": 26,
+   "rev": "a7ecc5efec"
+  },
+  {
+   "id": "beaufortain",
+   "name": "Beaufortain, Albertville, Valmorel",
+   "group": "Savoie",
+   "bbox": [
+    45.42,
+    6.2,
+    45.74,
+    6.62
+   ],
+   "osm": "2026-12-22",
+   "trails": 1439,
+   "km": 637,
+   "kb": 70,
+   "rev": "85a4ea54fe"
+  },
+  {
+   "id": "haute-tarentaise",
+   "name": "La Plagne, Les Arcs, Tignes, Val d'Isère",
+   "group": "Savoie",
+   "bbox": [
+    45.42,
+    6.62,
+    45.74,
+    7.2
+   ],
+   "osm": "2026-12-22",
+   "trails": 1900,
+   "km": 798,
+   "kb": 94,
+   "rev": "187d551bad"
+  },
+  {
+   "id": "trois-vallees",
+   "name": "Courchevel, Méribel, Val Thorens",
+   "group": "Savoie",
+   "bbox": [
+    45.28,
+    6.2,
+    45.42,
+    6.7
+   ],
+   "osm": "2026-12-22",
+   "trails": 957,
+   "km": 385,
+   "kb": 46,
+   "rev": "4142d3382a"
+  },
+  {
+   "id": "valloire-sybelles",
+   "name": "Valloire and Les Sybelles",
+   "group": "Savoie",
+   "bbox": [
+    45.1,
+    6.2,
+    45.28,
+    6.6
+   ],
+   "osm": "2026-12-22",
+   "trails": 876,
+   "km": 283,
+   "kb": 37,
+   "rev": "0b5e7e16cc"
+  },
+  {
+   "id": "haute-maurienne",
+   "name": "Haute Maurienne and Val Cenis",
+   "group": "Savoie",
+   "bbox": [
+    45.1,
+    6.6,
+    45.42,
+    7.2
+   ],
+   "osm": "2026-12-22",
+   "trails": 1809,
+   "km": 647,
+   "kb": 78,
+   "rev": "1ff4098ae7"
+  },
+  {
+   "id": "chartreuse-grenoble",
+   "name": "Chartreuse and Grenoble",
+   "group": "Isère and Drôme",
+   "bbox": [
+    45.14,
+    5.55,
+    45.5,
+    5.82
+   ],
+   "osm": "2026-12-22",
+   "trails": 1992,
+   "km": 571,
+   "kb": 71,
+   "rev": "a9a93ea506"
+  },
+  {
+   "id": "belledonne",
+   "name": "Belledonne: Les 7 Laux, Chamrousse",
+   "group": "Isère and Drôme",
+   "bbox": [
+    45.1,
+    5.82,
+    45.5,
+    6.2
+   ],
+   "osm": "2026-12-22",
+   "trails": 1344,
+   "km": 597,
+   "kb": 64,
+   "rev": "6233c87935"
+  },
+  {
+   "id": "oisans",
+   "name": "Oisans: Alpe d'Huez, Les 2 Alpes",
+   "group": "Isère and Drôme",
+   "bbox": [
+    44.88,
+    5.95,
+    45.17,
+    6.36
+   ],
+   "osm": "2026-12-22",
+   "trails": 872,
+   "km": 408,
+   "kb": 47,
+   "rev": "c55db9be96"
+  },
+  {
+   "id": "vercors",
+   "name": "Vercors",
+   "group": "Isère and Drôme",
+   "bbox": [
+    44.75,
+    5.2,
+    45.22,
+    5.62
+   ],
+   "osm": "2026-12-22",
+   "trails": 679,
+   "km": 357,
+   "kb": 33,
+   "rev": "0d13f96eaf"
+  },
+  {
+   "id": "trieves-devoluy",
+   "name": "Trièves, La Mure, Dévoluy",
+   "group": "Isère and Drôme",
+   "bbox": [
+    44.6,
+    5.62,
+    45.14,
+    5.95
+   ],
+   "osm": "2026-12-22",
+   "trails": 1455,
+   "km": 579,
+   "kb": 60,
+   "rev": "c75b5f8c52"
+  },
+  {
+   "id": "diois-baronnies",
+   "name": "Diois and Baronnies",
+   "group": "Isère and Drôme",
+   "bbox": [
+    44.1,
+    5.2,
+    44.75,
+    5.85
+   ],
+   "osm": "2026-12-22",
+   "trails": 477,
+   "km": 329,
+   "kb": 28,
+   "rev": "06707f24f5"
+  },
+  {
+   "id": "briancon",
+   "name": "Briançon and Serre Chevalier",
+   "group": "Southern Alps",
+   "bbox": [
+    44.83,
+    6.36,
+    45.1,
+    6.85
+   ],
+   "osm": "2026-12-22",
+   "trails": 2661,
+   "km": 1110,
+   "kb": 121,
+   "rev": "a4f13e9181"
+  },
+  {
+   "id": "queyras-vars",
+   "name": "Queyras, Risoul, Vars",
+   "group": "Southern Alps",
+   "bbox": [
+    44.55,
+    6.36,
+    44.83,
+    7.08
+   ],
+   "osm": "2026-12-22",
+   "trails": 1335,
+   "km": 754,
+   "kb": 79,
+   "rev": "332b3640e9"
+  },
+  {
+   "id": "champsaur-gap",
+   "name": "Champsaur and Gap",
+   "group": "Southern Alps",
+   "bbox": [
+    44.5,
+    5.95,
+    44.88,
+    6.36
+   ],
+   "osm": "2026-12-22",
+   "trails": 631,
+   "km": 312,
+   "kb": 34,
+   "rev": "cb48bad49e"
+  },
+  {
+   "id": "ubaye-embrun",
+   "name": "Ubaye, Embrun, Les Orres",
+   "group": "Southern Alps",
+   "bbox": [
+    44.25,
+    6.36,
+    44.58,
+    6.95
+   ],
+   "osm": "2026-12-22",
+   "trails": 1000,
+   "km": 606,
+   "kb": 62,
+   "rev": "9d939d005c"
+  },
+  {
+   "id": "digne-sisteron",
+   "name": "Digne, Sisteron, Seyne",
+   "group": "Southern Alps",
+   "bbox": [
+    43.95,
+    5.85,
+    44.5,
+    6.36
+   ],
+   "osm": "2026-12-22",
+   "trails": 844,
+   "km": 545,
+   "kb": 51,
+   "rev": "c02651159b"
+  },
+  {
+   "id": "val-allos",
+   "name": "Val d'Allos and Haut Verdon",
+   "group": "Southern Alps",
+   "bbox": [
+    43.95,
+    6.36,
+    44.25,
+    6.75
+   ],
+   "osm": "2026-12-22",
+   "trails": 348,
+   "km": 294,
+   "kb": 24,
+   "rev": "11225ecd77"
+  },
+  {
+   "id": "auron-valberg",
+   "name": "Auron, Isola 2000, Valberg",
+   "group": "Southern Alps",
+   "bbox": [
+    43.95,
+    6.75,
+    44.35,
+    7.18
+   ],
+   "osm": "2026-12-22",
+   "trails": 924,
+   "km": 660,
+   "kb": 63,
+   "rev": "ac1f045794"
+  },
+  {
+   "id": "roya-vesubie",
+   "name": "Roya, Vésubie, Sospel",
+   "group": "Southern Alps",
+   "bbox": [
+    43.72,
+    7.18,
+    44.25,
+    7.75
+   ],
+   "osm": "2026-12-22",
+   "trails": 2997,
+   "km": 1658,
+   "kb": 169,
+   "rev": "10048f5d4f"
+  },
+  {
+   "id": "verdon",
+   "name": "Verdon and Castellane",
+   "group": "Southern Alps",
+   "bbox": [
+    43.65,
+    6.2,
+    43.95,
+    6.75
+   ],
+   "osm": "2026-12-22",
+   "trails": 261,
+   "km": 189,
+   "kb": 16,
+   "rev": "9a1088a5a3"
+  },
+  {
+   "id": "grasse-nice",
+   "name": "Grasse and Nice hills",
+   "group": "Southern Alps",
+   "bbox": [
+    43.6,
+    6.75,
+    43.95,
+    7.18
+   ],
+   "osm": "2026-12-22",
+   "trails": 2459,
+   "km": 959,
+   "kb": 106,
+   "rev": "ae5c0fcd56"
   }
  ]
 }
