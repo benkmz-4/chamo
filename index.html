@@ -972,7 +972,7 @@ label.sw.mtbR{grid-template-columns:1fr auto;padding:9px 0;border-bottom:1px sol
 /* route details */
 body.rdOn #sideTabs,body.rdOn #scroll,body.rdOn #side header{display:none}
 #rd{display:flex;flex-direction:column;min-height:0;flex:1;container-type:inline-size}#rd[hidden]{display:none}
-.rdTop{display:flex;align-items:center;gap:8px;padding:10px 16px 4px}.rdTop .fl{flex:1}.rdTop .grab{display:none}
+.rdTop{display:flex;align-items:center;gap:8px;padding:10px 16px 4px}.rdIc{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ink);border:1px solid var(--line);background:var(--panel)}.rdIc:hover{background:var(--bg)}.rdTop .fl{flex:1}.rdTop .grab{display:none}
 .rdLink{background:none!important;border:0!important;color:var(--acc)!important;min-height:0!important;padding:4px 0!important;font-size:14px}
 #rdX{min-height:32px;padding:2px 10px}
 .rdScroll{overflow-y:auto;padding:0 16px 20px;flex:1;min-height:0}
@@ -1153,7 +1153,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
    </section>
   </div>
   <section id="rd" hidden aria-label="Route details">
-   <div class="rdTop" id="rdTop"><div class="grab" aria-hidden="true"></div><button id="rdBack" type="button" class="rdLink">‹ Routes</button><span class="fl"></span><button id="rdX" type="button" aria-label="Close route">✕</button></div>
+   <div class="rdTop" id="rdTop"><div class="grab" aria-hidden="true"></div><button id="rdBack" type="button" class="rdLink">‹ Routes</button><span class="fl"></span><a id="rdWeb" class="rdIc" href="#" target="_blank" rel="noopener" aria-label="Open the public web page" title="Open the public web page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><button id="rdX" type="button" aria-label="Close route">✕</button></div>
    <div class="rdScroll">
     <div class="rdHead"><label class="spsel"><span id="rdSpI"></span><select id="rdSport" aria-label="Sport"></select></label><span id="rdGroup" class="sub"></span></div>
     <h2 id="rdName"></h2>
@@ -1375,7 +1375,8 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="mEdit" type="button" data-bar="1"><i>✎</i>Edit route</button>
   <button id="mShare" type="button" data-bar="1"><i>↗</i>Share tour (times and safety contact)</button>
   <button id="mOffline" type="button" data-bar="1"><i>⤓</i>Save the map around this route</button>
-  <button id="mPage" type="button"><i>🌐</i>Public web page and Copy for Claude</button>
+  <button id="mPage" type="button" data-bar="1"><i>🌐</i>Public web page</button>
+  <button id="mAI" type="button"><i>✦</i>Copy for AI (route summary)</button>
   <button id="mAsp" type="button"><i>⚠</i><span>Flag dangerous slopes (BERA)</span></button>
   <button id="mGarmin" type="button"><i>⤓</i>Export GPX / Send to Garmin</button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
@@ -1409,9 +1410,6 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <input id="pgLink" readonly aria-label="Public web page link">
  <p id="pgStatus" class="note"></p>
  <div class="pgBtns"><a id="pgOpen" class="btn primary" target="_blank" rel="noopener">Open web page</a><button id="pgCopy" type="button">Copy link</button></div>
- <h3 class="dh">Ask Claude about this route</h3>
- <p class="note">Copies a text summary (distance, heights, slope breakdown, points every ~200 m, time estimate, and the last avalanche bulletin you opened for its massif). Paste it in a Claude chat.</p>
- <div class="pgBtns"><button id="pgClaude" type="button" class="primary">Copy for Claude</button><button id="pgClaudeShare" type="button">Share to app…</button></div>
 </dialog>
 <dialog id="shareDlg" aria-labelledby="shTitle">
  <div class="dlgHead"><h2 id="shTitle">Share tour</h2><button id="shClose" type="button" aria-label="Close">✕</button></div>
@@ -4247,7 +4245,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-59';
+const APPV='2026.12.22-60';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4967,7 +4965,7 @@ function rdStats(t){
   sp==='ski'?(a.hasEle?[Math.round(a.steep)+'°','steepest']:['–','steepest']):(a.hasEle?[nfmt(a.max)+' m','highest']:['–','highest'])];
  return st.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 }
-function rdRender(t){
+function rdRender(t){try{aiPrep(t);rdWebSet(t)}catch(e){}
  const sp=spOf(t),S=SPORT[sp],a=t.a,P=t.pts;
  $('rdSport').innerHTML=Object.entries(SPORT).map(([k,v])=>`<option value="${k}"${k===sp?' selected':''}>${v.i} ${v.l}</option>`).join('');
  $('rdSpI').textContent=S.i+' '+S.l;const lb=$('rdSport').parentNode;lb.style.background=S.bg;lb.style.color=S.c;
@@ -5396,19 +5394,24 @@ async function aspUpdate(){
 $('aspOn').checked=ls.get('aspOn',false);
 $('aspOn').addEventListener('change',e=>{ls.set('aspOn',e.target.checked);aspUpdate()});
 
-/* ---------- route page + summary for Claude ---------- */
+/* ---------- public web page + summary for AI ---------- */
+/* ↗ in Route details: first time = dialog that publishes and explains; afterwards opens the page directly (and updates it in the background) */
+async function rdWebSet(t){const a=$('rdWeb');a.hidden=false;if(!sync.uid()){a.removeAttribute('href');return}const id=await pageId(t);if(RD===t.id){a.href=new URL('view.html#'+id,location.href).href;a.dataset.id=id}}
+$('rdWeb').addEventListener('click',e=>{const t=T.get(RD);if(!t){e.preventDefault();return}
+ if(!sync.uid()){e.preventDefault();toast('Sign in (Profile) to get a public web page for this route',4000);return}
+ if(!ls.get('webOk',false)||!$('rdWeb').dataset.id){e.preventDefault();pageOpen();return}
+ sync.saveShare($('rdWeb').dataset.id,t,null,null).catch(()=>{})});
 let PG=null;
 async function pageId(t){const u=sync.uid();const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':route:'+t.id)));return 'r'+[...h.slice(0,16)].map(b=>b.toString(36).padStart(2,'0')).join('')}
 async function pageOpen(){
  const t=T.get(sel);if(!t)return;PG={t};
- const prep=()=>claudeText(t).then(x=>{if(PG&&PG.t===t)PG.text=x});prep();
- $('pgName').textContent=t.name;
+  $('pgName').textContent=t.name;
  try{$('pageDlg').showModal()}catch(e){$('pageDlg').setAttribute('open','')}
  const has=!!sync.uid();for(const id of['pgLink','pgOpen','pgCopy'])$(id).hidden=!has;
  if(!has){$('pgStatus').textContent='Sign in (Profile) to get a page for this route that opens on any device.';return}
- const id=await pageId(t);const url=new URL('view.html#'+id,location.href).href;PG.url=url;prep();
+ const id=await pageId(t);const url=new URL('view.html#'+id,location.href).href;PG.url=url;
  $('pgLink').value=url;$('pgOpen').href=url;$('pgStatus').textContent='Updating the page…';
- try{await Promise.race([sync.saveShare(id,t,null,null),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),8000))]);if(PG&&PG.t===t)$('pgStatus').textContent='View only. Anyone with this link can see the route. The link stays the same, and the page updates when you open this again after editing.'}
+ try{await Promise.race([sync.saveShare(id,t,null,null),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),8000))]);if(PG&&PG.t===t){$('pgStatus').textContent='View only. Anyone with this link can see the route. The link stays the same and the page updates by itself. Next time, the ↗ button at the top of the route opens it straight away.';ls.set('webOk',true);rdWebSet(t)}}
  catch(e){if(PG&&PG.t===t)$('pgStatus').textContent=e.message==='offline'?'No connection: the page will be updated once you are back online.':'Could not update the page: '+e.message}
 }
 async function claudeText(t){
@@ -5429,16 +5432,19 @@ async function claudeText(t){
  L.push('','Points about every 200 m (km, lat, lon, elevation m, slope ° of the track):');
  let last=-1e9;for(let i=0;i<n;i++){if(a.d[i]-last>=200||i===n-1){last=a.d[i];L.push(`${(a.d[i]/1000).toFixed(2)}, ${P[i][0].toFixed(5)}, ${P[i][1].toFixed(5)}, ${isFinite(a.ele[i])?r(a.ele[i]):'-'}, ${isFinite(a.slope[i])?r(a.slope[i]):'-'}`)}}
  let s=L.join('\n');if(s.length>12000)s=s.slice(0,12000)+'\n…(cut)';
- return 'Here is a route from my slope map app. '+s;
+ return 'Here is a route from my mountain map app (Chamo). '+s;
 }
 $('pgClose').addEventListener('click',()=>{PG=null;$('pageDlg').close()});
 $('pageDlg').addEventListener('click',e=>{if(e.target===$('pageDlg'))$('pageDlg').close()});
 $('pgCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('pgLink').value);toast('Link copied')}catch(e){$('pgLink').select();toast('Select and copy the link')}});
 /* text is prepared when the dialog opens, so copy/share run straight from the tap (iOS needs that) */
 const pgText=()=>PG&&PG.text;
-$('pgClaude').addEventListener('click',()=>{const s=pgText();if(!s){toast('Still preparing, tap again');return}
- navigator.clipboard.writeText(s).then(()=>toast('Summary copied: paste it in Claude',4000),()=>{const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Summary copied: paste it in Claude':'Copy failed: use Share to app',4000)})});
-$('pgClaudeShare').addEventListener('click',()=>{const s=pgText();if(!s){toast('Still preparing, tap again');return}if(navigator.share)navigator.share({text:s}).catch(()=>{});else navigator.clipboard.writeText(s).then(()=>toast('Summary copied'),()=>{})});
+/* Copy for AI: the summary is prepared when the route opens, so the copy runs straight from the tap (iOS needs that) */
+let AIT=null;const aiPrep=t=>{const id=t.id;AIT={id,p:claudeText(t).then(x=>{if(AIT&&AIT.id===id)AIT.text=x;return x})}};
+function aiCopy(){const t=T.get(sel);if(!t)return;if(!AIT||AIT.id!==t.id)aiPrep(t);const done=()=>toast('Route summary copied: paste it into your AI chat',4000);
+ if(AIT.text){navigator.clipboard.writeText(AIT.text).then(done,()=>{const ta=document.createElement('textarea');ta.value=AIT.text;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();ok?done():toast('Copy failed, try again',4000)});return}
+ try{navigator.clipboard.write([new ClipboardItem({'text/plain':AIT.p.then(x=>new Blob([x],{type:'text/plain'}))})]).then(done,()=>toast('Still preparing, tap again'))}catch(e){toast('Still preparing, tap again')}}
+$('mAI').addEventListener('click',()=>{$('moreDlg').close();aiCopy()});
 
 /* ---------- personal heatmap from a Strava export ---------- */
 const HEAT=[];
