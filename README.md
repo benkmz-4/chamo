@@ -1,4 +1,4 @@
-# Slope tracks
+# Chamo (formerly Slope tracks)
 
 Offline GPX viewer with the IGN slope map. Installable on iPhone (Safari → Share → Add to Home Screen).
 
