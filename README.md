@@ -48,4 +48,4 @@ Optional ("Flag dangerous slopes on the selected route"). For the selected route
 
 ## Send to Garmin (v26)
 
-Route ⋯ → Send to Garmin opens the share sheet with a clean GPX (no timestamps, no app extension). Pick Garmin Connect, save the course, then Send to Device. Where file sharing isn't available, the GPX is downloaded instead.
+Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmin Connect (Garmin Connect does not appear in the share sheet of a Home Screen web app, tested by Ben on iPhone). Save the course, then Send to Device. The GPX has no timestamps and no app extension.
