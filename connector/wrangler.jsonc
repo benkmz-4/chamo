@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The address is https://<name>.<account subdomain>.workers.dev. If either changes, change PUBLIC_URL in src/config.js too.
+  "name": "chamo-connector",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Needed to accept Claude's published identity (Client ID Metadata Document) safely.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Sign-in grants. No id: Cloudflare creates the namespace on the first deploy.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  // One object per user. Route calculations run here because the Free plan gives a plain Worker request only 10 ms of CPU.
+  "durable_objects": { "bindings": [{ "name": "USER", "class_name": "UserRoutes" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserRoutes"] }],
+  // The existing site backend (worker/worker.js), used for the avalanche bulletins. It holds the Météo-France key.
+  "services": [{ "binding": "SITE", "service": "misty-king-2118" }]
+}
