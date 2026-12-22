@@ -4127,7 +4127,7 @@ body.rdOn #pbtns{display:none}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-44';
+const APPV='2026.12.22-45';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -5826,7 +5826,7 @@ const MTB=(()=>{
  return{loaded,picks,state,show,hide,ensure};
 })();
 
-window.__st={T,MTB,analyse,parseGPX,addFiles,HEAT,map,claudeText,get sel(){return sel}};
+window.__st={T,MTB,analyse,parseGPX,addFiles,HEAT,map,claudeText,sync,kvGet,kvPut,list:list_,stvLoad,get sel(){return sel}};
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
