@@ -324,7 +324,7 @@ body.rdOn #sideTabs,body.rdOn #scroll,body.rdOn #side header{display:none}
 #rdDiff{min-height:0;padding:1px 6px;font-size:13px;border-radius:8px;background:var(--bg);color:var(--mute)}#rdDiff.set{color:var(--ink);font-weight:600}
 .rstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.rstats div{background:var(--bg);border-radius:10px;padding:8px}.rstats b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rstats div{min-width:0}.rstats span{font-size:11.5px;color:var(--mute)}
 .racts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.racts button{flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;white-space:nowrap}#rdGo{flex:1 0 100%}#rdMore{flex:0 0 44px}
-.aiAsk{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}.aiAsk i{font-style:normal;font-size:18px;color:var(--link)}.aiAsk b{display:block;font-size:14px}.aiAsk small{display:block;color:var(--mute);font-size:12.5px;font-weight:400}
+.noai #rdAsk,.noai #mAsk,.noai #pAi.nokey{display:none!important}.aiAsk{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}.aiAsk i{font-style:normal;font-size:18px;color:var(--link)}.aiAsk b{display:block;font-size:14px}.aiAsk small{display:block;color:var(--mute);font-size:12.5px;font-weight:400}
 dialog#aiDlg{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px));max-height:none;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;overflow:hidden}
 dialog#aiDlg[open]{display:flex;flex-direction:column}
 #aiDlg .dlgHead{padding:12px 18px 0}#pAi .pace{grid-template-columns:1fr}#pAi select{width:100%}.aiWho{display:flex;gap:8px;align-items:baseline;justify-content:space-between;padding:0 18px 8px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}.aiWho button.link{font-size:12.5px;min-height:28px;padding:0;white-space:nowrap}
@@ -422,6 +422,7 @@ body.editing.noProf #profile{display:none}
 .pmore .erow input,.pmore .erow select{flex:1 1 0;min-width:0;min-height:40px;border-radius:12px;font-size:15px;background:var(--bg);border:1px solid var(--line);padding:4px 12px}
 .pmore .erow select{width:100%;font-weight:600}
 .pstats{gap:8px}.pstats div{border-radius:12px;padding:8px 10px}
+label.sw.own{grid-template-columns:1fr auto}
 label.sw.pfol{padding:2px 0;gap:12px}
 label.sw.pfol small{font-size:12.5px;line-height:1.35}
 #pnSportBox .seg{background:var(--bg)}
@@ -651,7 +652,8 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="signOut" type="button">Sign out</button>
   <p class="note">Signing out removes your synced tracks from this device. They stay in your account.</p>
   <p id="memState" class="note memst" hidden></p>
-  <div id="ownBox" hidden><h3 class="dh">Users</h3><p class="note">New accounts wait for your approval before they can sync routes, plan with trails or read bulletins.</p><ul id="memList" class="memlist"></ul></div>
+  <div id="ownBox" hidden><h3 class="dh">Users</h3><p class="note">New accounts wait for your approval before they can sync routes, plan with trails or read bulletins.</p><ul id="memList" class="memlist"></ul>
+   <h3 class="dh">Route companion</h3><label class="sw own"><span class="tx"><b>Companion on for everyone</b><small id="aiSwSub">Off hides "Ask about this route" for all users, you included. Only you see this switch.</small></span><input id="aiSw" type="checkbox"></label></div>
   <div id="setupBox" hidden><h3 class="dh">Site owner setup</h3><p class="note">The database rules for user approval are not published yet. If you own this site: copy the rules (your user ID is filled in), open the <a href="https://console.firebase.google.com/project/slope-tracks/firestore/rules" target="_blank" rel="noopener">Firestore rules</a>, replace everything, then Publish.</p><button id="copyRules" type="button" class="ghost">Copy database rules</button></div>
  </div>
  <p id="authMsg" class="note" role="status"></p>
@@ -796,7 +798,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-61';
+const APPV='2026.12.22-62';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -2013,6 +2015,10 @@ $('mAI').addEventListener('click',()=>{$('moreDlg').close();aiCopy()});
    Strava data must never go in here: Strava's API policy (5.3) forbids using it with any AI. */
 const AIM=[['claude-opus-5-6','Claude Opus 5.6','Best answers. Roughly 5 cents a question.'],['claude-sonnet-5-6','Claude Sonnet 5.6','Roughly 2 to 3 cents a question.'],['claude-haiku-5-5','Claude Haiku 5.5','Fastest and cheapest, well under a cent a question.']];
 const aiKey=()=>ls.get('aiKey',''),aiModel=()=>AIM.find(m=>m[0]===ls.get('aiModel',''))||AIM[0];
+/* The owner's switch: "ai" on members/{uid}, which only the owner can write. Missing = on. The companion is for approved users;
+   the last known answer is kept so it also shows offline. */
+let AION=false;
+function aiSetOn(on){AION=on;document.body.classList.toggle('noai',!on);$('pAi').classList.toggle('nokey',!aiKey());if(!on&&$('aiDlg').open){if(AIC&&AIC.run)AIC.run.ac.abort();$('aiDlg').close();toast('The site owner has turned the companion off')}if(!on&&aiKey())$('akState').textContent='The companion is off or not available for this account. Your key is still saved on this device.';else akPaint()}
 function aiForget(){try{localStorage.removeItem('st.aiKey')}catch(e){}akPaint()}
 const AI_SYS=`You are the route companion inside Chamo, a mountain map app. You help the user prepare one specific route: conditions, hazards, timing, gear, where to turn back.
 
@@ -2110,6 +2116,7 @@ async function aiBuiltIn(msgs,signal){
  const r=await apiFetch('/ai/chat',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:AI_SYS},...msgs]})});
  const j=await r.json().catch(()=>({}));if(r.ok&&j.text)return{text:j.text,cut:j.cut,by:`Built-in assistant (${j.model})`};
  const at=new Date(new Date().setUTCHours(24,0,0,0)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ if(j.code==='owneroff'){aiSetOn(false);throw aiE('owneroff','The site owner has turned the companion off.')}
  throw r.status===404||j.code==='off'?aiE('off','The built-in assistant is not switched on yet. The site owner has to add it in Cloudflare.')
   :j.code==='quota'?aiE('quota',`The free daily allowance, shared by everyone on Chamo, is used up. It starts again at ${at}.`)
   :j.code==='user'?aiE('quota',`You have used your free questions for today. They start again at ${at}.`)
@@ -2152,7 +2159,7 @@ function aiPaint(){
 }
 const aiDown=()=>{const b=$('aiLog');b.scrollTop=b.scrollHeight};
 async function aiAsk(q,free){
- const C=AIC,t=C&&T.get(C.id);q=q.trim();if(!t||!q||C.run)return;
+ const C=AIC,t=C&&T.get(C.id);q=q.trim();if(!t||!q||C.run||!AION)return;
  const mine=!!aiKey()&&!free,ac=new AbortController();C.err=null;C.run={q,x:'',st:'Loading the latest bulletin, weather and terrain…',ac};
  const show=()=>{if(AIC===C){aiPaint();aiDown()}};show();
  try{
@@ -2174,7 +2181,7 @@ async function aiAsk(q,free){
   C.err={q,code:e.code||'',mine,m:e.code?e.message:e instanceof TypeError?'Could not reach '+(mine?'Anthropic':'the built-in assistant')+'. Check your connection.':e.message||'Something went wrong.'};show()}
 }
 async function aiOpen(){
- const t=T.get(RD||sel);if(!t)return;if($('moreDlg').open)$('moreDlg').close();
+ const t=T.get(RD||sel);if(!t||!AION)return;if($('moreDlg').open)$('moreDlg').close();
  if(!AIC||AIC.id!==t.id){if(AIC&&AIC.run)AIC.run.ac.abort();const C=AIC={id:t.id,log:[],run:null,err:null};const c=await kvGet('ai.'+t.id);if(AIC!==C)return;if(c&&Array.isArray(c.log))C.log=c.log}
  $('aiIn').value='';aiPaint();dlgOpen($('aiDlg'));aiDown();if(!phone())$('aiIn').focus();
 }
@@ -2192,9 +2199,9 @@ $('aiLog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.q)aiAsk(b.dataset.q);else if(b.dataset.a==='prof')aiProf();else if(b.dataset.a==='retry')aiAsk(er.q);else if(b.dataset.a==='free')aiAsk(er.q,true)});
 /* Profile: personal key. Saved on its own, not with the profile's Save button, because the profile syncs. */
 $('akModel').innerHTML=AIM.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('');
-function akPaint(){const k=aiKey();$('akCost').textContent=aiModel()[2]+' Our estimate, billed by Anthropic.';$('akModel').value=aiModel()[0];$('akKey').value='';$('akKey').placeholder=k?'saved, ends in …'+k.slice(-4):'sk-ant-…';$('akDel').hidden=!k;
+function akPaint(){const k=aiKey();$('akCost').textContent=aiModel()[2]+' Our estimate, billed by Anthropic.';$('akModel').value=aiModel()[0];$('akKey').value='';$('akKey').placeholder=k?'saved, ends in …'+k.slice(-4):'sk-ant-…';$('akDel').hidden=!k;$('pAi').classList.toggle('nokey',!k);
  $('akState').textContent=k?`Your own Claude answers on this device (${aiModel()[1]}).`:'The free built-in assistant answers. Add your own Claude API key for better answers.';aiPaint()}
-akPaint();
+akPaint();aiSetOn(false);
 $('akModel').addEventListener('change',e=>{ls.set('aiModel',e.target.value);$('akRes').textContent=aiKey()?'Model saved.':'';const v=$('akKey').value;akPaint();$('akKey').value=v});
 $('akSave').addEventListener('click',async()=>{const o=$('akRes'),k=$('akKey').value.trim()||aiKey();if(!k){o.textContent='Paste a key first.';return}
  if(!/^sk-ant-/.test(k)||/^sk-ant-(admin|oat)/.test(k)){o.textContent='✕ That is not a Claude API key. It starts with sk-ant-api.';return}
@@ -2625,10 +2632,10 @@ const sync=(()=>{
    try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
-   listen();memPaint();memberP=member(u);
+   listen();memPaint();aiWatch(u);memberP=member(u);
    fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists){STVC=d.data().strava||null;setProfile(d.data())}else if(PROF.updated)saveProfile(PROF);stvLoad().then(()=>{stvPaint();list_();window.rdRefresh&&rdRefresh();if(STVC)stvRefresh()})}).catch(()=>{});
   }else{
-   $('outView').hidden=false;$('inView').hidden=true;MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
+   $('outView').hidden=false;$('inView').hidden=true;if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}aiForget()}
   }
@@ -2642,7 +2649,11 @@ const sync=(()=>{
  $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign out';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut().then(()=>{dlg.close();toast('Signed out')})});
  addEventListener('online',state);addEventListener('offline',state);
  /* membership: each account asks to join; the owner approves in Profile > Users */
- let MEM=null,OWN=false,memberP=Promise.resolve();
+ let MEM=null,OWN=false,memberP=Promise.resolve(),aiUn=null;
+ const aiKnown=(uid,on)=>{aiSetOn(on);ls.set('aiOn',{uid,on})};
+ /* follows this account's members document, so the owner's switch and an approval show without reopening the app */
+ function aiWatch(u){if(aiUn)aiUn();const c=ls.get('aiOn',null);aiSetOn(!!(c&&c.uid===u.uid&&c.on));
+  aiUn=fs.collection('members').doc(u.uid).onSnapshot(d=>{if(!d.exists)return;const m=d.data();aiKnown(u.uid,m.status==='approved'&&m.ai!==false);if(!$('aiSw').disabled)$('aiSw').checked=m.ai!==false},()=>{})}
 
  async function member(u){
   const ref=fs.collection('members').doc(u.uid);
@@ -2662,7 +2673,9 @@ const sync=(()=>{
   const n=rows.filter(r=>r.status==='pending').length;if(n&&!memRender.told){memRender.told=1;toast(`${n} account${n>1?'s':''} waiting for your approval (Profile > Users)`,5000)}
  }
  $('memList').addEventListener('click',async e=>{const b=e.target.closest('[data-ma],[data-mb]');if(!b||!OWN)return;b.disabled=true;
-  try{await fs.collection('members').doc(b.dataset.ma||b.dataset.mb).update({status:b.dataset.ma?'approved':'blocked'});memRender(await fs.collection('members').get())}catch(err){toast('Could not change it: '+err.message);b.disabled=false}});
+  try{await fs.collection('members').doc(b.dataset.ma||b.dataset.mb).update({status:b.dataset.ma?'approved':'blocked',ai:$('aiSw').checked});memRender(await fs.collection('members').get())}catch(err){toast('Could not change it: '+err.message);b.disabled=false}});
+ $('aiSw').addEventListener('change',async e=>{const w=e.target,on=w.checked;if(!OWN||!navigator.onLine){w.checked=!on;toast(OWN?'You need a connection to change this':'Only the site owner can change this');return}w.disabled=true;
+  try{const q=await fs.collection('members').get({source:'server'}),b=fs.batch();for(const d of q.docs)b.update(d.ref,{ai:on});await b.commit();toast(on?'Companion on for everyone':'Companion off for everyone')}catch(err){w.checked=!on;toast('Could not change it: '+err.message,5000)}w.disabled=false});
  $('copyRules').addEventListener('click',async()=>{if(!user)return;try{const t=(await (await fetch('firestore.rules',{cache:'no-store'})).text()).replace('OWNER_UID',user.uid);await navigator.clipboard.writeText(t);toast('Rules copied, with your user ID. Paste them in the Firestore rules page and Publish.',6000)}catch(e){toast('Could not copy the rules: '+e.message)}});
  const token=()=>user?user.getIdToken():Promise.reject(new Error('signin'));
  function saveProfile(p){if(user){const{strava,...q}=p;fs.collection('users').doc(user.uid).set(q,{merge:true}).catch(()=>{})}}
