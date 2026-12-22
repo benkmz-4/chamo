@@ -4287,7 +4287,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-64';
+const APPV='2026.12.22-65';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -5525,7 +5525,11 @@ Rules:
 - KEY FACTS are calculated by the app. Take days covered, altitude bands, distances and times from there. Never work out your own.
 - If KEY FACTS says the day asked about is NOT COVERED, open with that: no bulletin covers that day yet, and the user must read the new one when it comes out. You may then give the current bulletin as background, with its date, and the trend. Never present its risk level, wind or snowfall as those of the day asked about. The same goes for missing or old weather.
 - Never say or imply that a route, slope or day is safe, and never make the go/no-go decision. Give the points for and against, and what to check on site. A snowpack test or a lack of warning signs is never a green light: do not write "test, then continue".
-- For avalanche risk, give the bulletin's level, altitude split, dangerous aspects and date, and quote its key sentence word for word in French (with a translation if you answer in another language). Keep its own words for how frequent something is ("rares", "nombreuses"). Then name the parts of this route it concerns, by distance, from KEY FACTS.
+- For avalanche risk, give the bulletin's level, altitude split, dangerous aspects and date, and quote its key sentence word for word in French (with a translation if you answer in another language). Keep its own words for how frequent something is ("rares", "nombreuses"). Then name the parts of this route it concerns, by distance, from KEY FACTS. If its text gives an altitude range for a problem (for example slides between two altitudes), say so and find that range in PROFILE.
+- Danger signs are fresh cracks, a "whumpf" sound, recent avalanches, slabs that release easily. For these, say plainly: turn back or leave the slope at once. Never "consider", never "continue with care".
+- Say what the snow is like only if the bulletin says it. Do not deduce hard, soft, stable or light snow from temperatures or the freezing level.
+- Daylight limits in KEY FACTS are the very last moment, not a plan: call them that, and mention an earlier end when warming is forecast.
+- English terms: "plaque à vent" = wind slab; "plaque de fond" = full-depth glide slab (slides on the ground); "départs spontanés" = natural releases; "déclenchements skieurs" = skier-triggered; "redoux" = warming.
 - Wind builds slabs on the sheltered side, not on the side the wind hits. Use the aspects the bulletin names and do not deduce others.
 - Use only numbers that are in <route_data>. Mark general mountain knowledge as general. Say when you don't know: you can't see snow on the ground, tracks, closures, huts or recent trip reports.
 - "Slope of the track" is how steep the line itself is. "Terrain" is how steep the ground is there: use terrain for avalanche questions. Slopes above the route were not checked and could release onto it: say so when you talk about steepness.
@@ -5561,7 +5565,7 @@ function aiFacts(t,b,ter){
  L.push(loop?`Time for the whole loop: ${fmtDur(all)}, breaks included.`:`The route as drawn is ONE WAY: ${fmtDur(all)} to its end, breaks included. Coming back the same way adds about ${fmtDur(back)}, so ${fmtDur(tot)} there and back.`);
  L.push(`Timetable at the user's pace: `+[7,8,9,10].map(h=>`start ${hm(h*60)}, ${top>0&&top<n-1||!loop&&top>0?`highest point ${hm(h*60+toTop*60)}, `:''}${loop?'end':'back at the start'} ${hm(h*60+tot*60)}`).join(' | ')+'.');
  for(const[w,d]of days){const s=sunTimes(t.pts[0][0],t.pts[0][1],d);if(!s)continue;const end=s[1].split(':').reduce((h,m)=>+h*60+ +m)-60;
-  L.push(`${w[0].toUpperCase()+w.slice(1)}: sunrise ${s[0]}, sunset ${s[1]}. To be ${loop?'done':'back at the start'} one hour before sunset (${hm(end)}): start no later than ${hm(end-tot*60)}${top>0?`, leave the highest point no later than ${hm(end-(loop?(top<n-1?sub(top,n-1):0):back)*60)}`:''}. This is daylight only; warming snow can call for an earlier start.`)}
+  L.push(`${w[0].toUpperCase()+w.slice(1)}: sunrise ${s[0]}, sunset ${s[1]}. To be ${loop?'done':'back at the start'} one hour before sunset (${hm(end)}): start no later than ${hm(end-tot*60)}${top>0?`, leave the highest point by ${hm(end-(loop?(top<n-1?sub(top,n-1):0):back)*60)}`:''}. These are last limits for daylight, NOT advice on when to go: warming snow or the bulletin can call for being down much earlier.`)}
  return L;
 }
 /* everything the companion may know about a route, as plain text; a part that can't be loaded says so */
