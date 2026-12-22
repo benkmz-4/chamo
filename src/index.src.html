@@ -590,10 +590,10 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
     </details>
     <div id="heatCtl" hidden>
      <label class="sw"><span class="ic" aria-hidden="true">🔥</span><span class="tx"><b>My heatmap</b><small id="heatSub">From your Strava export, this device only</small></span><input id="heatOn" type="checkbox"></label>
-     <div id="heatTypes" class="chips"></div>
     </div>
-    <details class="mcMore"><summary>Heatmap data</summary>
-     <p class="note" style="margin-top:0">Get the archive on strava.com: Settings → My Account → Download your account.</p>
+    <details class="mcMore" id="heatMore"><summary id="heatSum">Heatmap options</summary>
+     <div id="heatTypes" class="chips"></div>
+     <p class="note" style="margin-top:6px">Rides come from your Strava link when it is connected. You can also import your Strava export for full detail. Get the archive on strava.com: Settings → My Account → Download your account.</p>
      <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete heatmap data</button></div>
      <div id="heatProg" class="prog2"><div></div></div>
      <p id="heatInfo" class="note"></p>
@@ -771,7 +771,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-53';
+const APPV='2026.12.22-54';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -2035,7 +2035,7 @@ async function heatLoad(){
  const rows=await tx('heat','readonly',st=>st.getAll()).catch(()=>null)||[];HEAT.length=0;HEAT.push(...rows);hstvKey='';heatStv()}
 function heatUI(){
  const all=heatAll();const counts={};for(const r of all)counts[r.type]=(counts[r.type]||0)+1;
- $('heatSub').textContent=HSTV.length&&HEAT.length?'Strava link + your export, only you see it':HSTV.length?'From your Strava link, only you see it':'From your Strava export, this device only';
+ $('heatSum').textContent=all.length?`Heatmap options (${Object.keys(counts).length} sport${Object.keys(counts).length>1?'s':''})`:'Set up my heatmap';$('heatSub').textContent=HSTV.length&&HEAT.length?'Strava link + your export, only you see it':HSTV.length?'From your Strava link, only you see it':'From your Strava export, this device only';
  const types=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
  if(!ls.get('heatTypesSet',false)){heatTypes=new Set(types)}else for(const t of types)if(!ls.get('heatSeen',[]).includes(t)){heatTypes.add(t)}
  ls.set('heatSeen',[...new Set([...ls.get('heatSeen',[]),...types])]);
