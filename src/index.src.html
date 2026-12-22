@@ -114,7 +114,7 @@ table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
 .barl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.barl span{flex:1;text-align:center}
 dialog#moreDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .moreList{display:grid;gap:6px}.moreList button{min-height:44px;text-align:left;padding:4px 14px;display:flex;gap:10px;align-items:center}.moreList button i{font-style:normal;width:22px;text-align:center}
-dialog#garDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}#garDlg .goBtns button{flex:1}
+dialog#garDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}#garDlg .goBtns button{flex:1}.garTypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.garTypes button{min-height:40px;font-size:13.5px}.garTypes button.ok{border-color:#22a36b;box-shadow:0 0 0 1px #22a36b inset}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
 #authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
@@ -434,8 +434,12 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
   <li>Open the <b>Files</b> app, find the file, touch and hold it, then tap <b>Share</b> and choose <b>Garmin Connect</b>.</li>
   <li>In Garmin Connect, save the course, then tap <b>Send to Device</b>.</li>
  </ol>
- <div class="goBtns"><button id="garSave" type="button" class="primary">Save GPX</button><button id="garShare" type="button">Share…</button></div>
- <p class="note">“Share…” opens the iPhone share sheet straight away. Garmin Connect may not be listed there, which is why Files is the reliable route.</p>
+ <div class="goBtns"><button id="garSave" type="button" class="primary">Save GPX</button></div>
+ <details class="mcMore" id="garMore" open><summary>Or share straight away</summary>
+  <p class="note" style="margin-top:0">The iPhone picks which apps it lists from the file type. Try each button: the one that shows Garmin Connect in the share sheet (also check under More) is remembered.</p>
+  <div class="garTypes" id="garTypes"><button type="button" data-t="application/gpx+xml">Share as GPX</button><button type="button" data-t="application/xml">Share as XML</button><button type="button" data-t="text/xml">Share as text XML</button><button type="button" data-t="application/octet-stream">Share as file</button></div>
+  <p id="garMsg" class="note"></p>
+ </details>
 </dialog>
 <dialog id="beraDlg" aria-labelledby="beraTitle">
  <div class="dlgHead"><h2 id="beraTitle">Mountain conditions</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
@@ -501,7 +505,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-27';
+const APPV='2026.12.22-28';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -942,12 +946,15 @@ $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=
 /* Send to Garmin: a clean GPX (no times, no app extension) to open in Garmin Connect and save as a course.
    Garmin Connect does not show up in the share sheet of a Home Screen web app, so the main path is Files. */
 function garFile(){const t=T.get(sel);if(!t)return null;return{t,fn:t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx',txt:toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]))}}
-$('mGarmin').addEventListener('click',()=>{const g=garFile();if(!g)return;$('moreDlg').close();$('garName').textContent=g.t.name;$('garShare').hidden=!navigator.canShare;$('garDlg').showModal()});
+$('mGarmin').addEventListener('click',()=>{const g=garFile();if(!g)return;$('moreDlg').close();$('garName').textContent=g.t.name;$('garMore').hidden=!navigator.canShare;$('garMsg').textContent='';$('garDlg').showModal()});
 $('garClose').addEventListener('click',()=>$('garDlg').close());
 $('garSave').addEventListener('click',()=>{const g=garFile();if(!g)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g.txt],{type:'application/gpx+xml'}));a.download=g.fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)});
-$('garShare').addEventListener('click',async()=>{const g=garFile();if(!g)return;let f=null;for(const type of ['application/gpx+xml','application/octet-stream']){const c=new File([g.txt],g.fn,{type});try{if(navigator.canShare({files:[c]})){f=c;break}}catch(e){}}
- if(!f){toast('This phone cannot share the file from here: use Save GPX.',5000);return}
- try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')toast('Could not share: '+e.message,5000)}});
+$('garTypes').addEventListener('click',async e=>{const btn=e.target.closest('button');if(!btn)return;const g=garFile();if(!g)return;const type=btn.dataset.t;const f=new File([g.txt],g.fn,{type});
+ let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(err){}
+ if(!ok){$('garMsg').textContent='This phone refuses to share this file type from the app. Try another one, or use Save GPX.';return}
+ try{await navigator.share({files:[f]});ls.set('garType',type);garMark();$('garMsg').textContent='Shared. If Garmin Connect was listed with this button, it is now the first one.'}catch(err){$('garMsg').textContent=err.name==='AbortError'?'Share sheet closed. No Garmin Connect? Try the next button.':'Could not share: '+err.message}});
+function garMark(){const t=ls.get('garType','');const box=$('garTypes');for(const b of box.children)b.classList.toggle('ok',b.dataset.t===t);const f=[...box.children].find(b=>b.dataset.t===t);if(f)box.prepend(f)}
+garMark();
 $('mGpx').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;const blob=new Blob([toGPX(t.name,t.folder||'',t.pts)],{type:'application/gpx+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$('moreDlg').close()});
 $('mDel').addEventListener('click',e=>{const b=e.currentTarget,t=T.get(sel);if(!t)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Tap again to delete '+t.name;return}$('moreDlg').close();delTrack(t);toast('Route deleted')});
 $('goClose').addEventListener('click',()=>$('goDlg').close());
