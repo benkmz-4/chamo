@@ -892,6 +892,12 @@ label.sw{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap
 .lyrPop button img{width:72px;height:72px;border-radius:10px;border:2px solid transparent}
 .lyrPop button.on img{border-color:var(--acc)}.lyrPop button.on span{color:var(--acc);font-weight:700}
 body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
+.mtbCard{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1100;max-width:420px;margin:0 auto;max-height:calc(100% - 90px);overflow-y:auto;background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0005;padding:12px 16px 14px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:auto}
+.mtbCard[hidden],body.editing .mtbCard,body.saving .mtbCard,body.picking .mtbCard{display:none}
+.mtbCard header{display:flex;gap:10px;align-items:flex-start}.mtbCard header b{flex:1;font-size:18px;line-height:1.25;padding-top:5px;overflow-wrap:anywhere}.mtbCard header button{border:0;background:none;min-width:40px;padding:0;font-size:17px;margin-right:-8px}
+.mtbCard .pill{display:inline-block;color:#fff;font-weight:650;font-size:13px;border-radius:999px;padding:3px 11px;margin:4px 0 10px;border:1px solid #fff3}
+.mtbCard dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:0;font-size:14.5px}.mtbCard dt{color:var(--mute)}.mtbCard dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+.mtbCard a{color:inherit}.legend i.xp{box-shadow:0 0 0 1px var(--mute)}
 #north{top:116px}#north svg{transition:transform .1s linear}#north.follow{color:#0a6cff;box-shadow:0 0 0 2px #0a6cff inset,0 1px 4px #0003}
 @media(min-width:761px){#north{top:116px!important}}
 #menu{top:12px;left:12px;right:auto;display:none}
@@ -1041,6 +1047,18 @@ body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none
     <h3>Ski</h3>
     <label class="sw"><span class="ic" aria-hidden="true">⛷</span><span class="tx"><b>Ski touring routes</b><small>IGN, works offline</small></span><input id="randoOn" type="checkbox"></label>
     <label class="sw"><span class="ic" aria-hidden="true">🚡</span><span class="tx"><b>Resort pistes</b><small>OpenSnowMap, online only</small></span><input id="pistesOn" type="checkbox"></label>
+    <h3>Bike</h3>
+    <label class="sw"><span class="ic" aria-hidden="true">🚵</span><span class="tx"><b>MTB trails</b><small>OpenStreetMap, works offline</small></span><input id="mtbOn" type="checkbox"></label>
+    <div id="mtbInfo" hidden>
+     <div class="legend" aria-label="MTB difficulty legend">
+      <span><i style="background:#1f9d55"></i>Easy</span>
+      <span><i style="background:#1769e0"></i>Medium</span>
+      <span><i style="background:#d92323"></i>Hard</span>
+      <span><i class="xp" style="background:#15181c"></i>Expert</span>
+     </div>
+     <p class="note">Bike park and signed trails use their own colour. Other trails use their OpenStreetMap grade: 0, 1, 2, then 3 and up. Trails without either are not shown.</p>
+     <p id="mtbNote" class="note" role="status"></p>
+    </div>
     <h3>My stuff</h3>
     <label class="sw"><span class="ic" aria-hidden="true">⤓</span><span class="tx"><b>Saved offline areas</b><small>Frames around what is stored on this device</small></span><input id="showSaved" type="checkbox"></label>
     <label class="sw"><span class="ic" aria-hidden="true">📷</span><span class="tx"><b>My webcams</b><small>Only the ones you add</small></span><input id="camOn" type="checkbox"></label>
@@ -5335,7 +5353,92 @@ const sync=(()=>{
  list();storeInfo();sync.start();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
-window.__st={T,analyse,parseGPX,addFiles,HEAT,map,claudeText,get sel(){return sel}};
+/* ---------- MTB trails (OpenStreetMap extract, one file per area in mtb/, see tools/mtb_extract.py) ---------- */
+/* Files live in their own Cache Storage entry (kept across releases by sw.js) and are fetched for the areas you look at, so what you saw online also works offline. */
+const MTB=(()=>{
+ const LV=[['#1f9d55','Easy'],['#1769e0','Medium'],['#d92323','Hard'],['#15181c','Expert']];
+ const GR=['No particular difficulty','Small roots and stones','Rocks, steps, easy hairpins','Boulders, tight hairpins, loose ground','Very steep, very tight hairpins','Extreme, boulder fields','Not rideable'];
+ const CACHE='slope-mtb',loaded=new Map(),busy=new Map();let areas=null,fresh=false,openedAt=0;
+ map.createPane('mtb',map.getPane('overlayPane').parentNode).style.zIndex=390; // rotates with the map; just under the overlay pane, so your own routes stay on top and tappable
+ const rn=L.canvas({pane:'mtb',padding:.3,tolerance:10});
+ const layer=L.layerGroup(),under=L.layerGroup(),lines=L.layerGroup(),hi=L.layerGroup();
+ layer.getAttribution=()=>'Trails © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+ for(const g of [under,lines,hi])layer.addLayer(g);
+ const card=document.createElement('section');card.className='mtbCard';card.hidden=true;card.setAttribute('aria-label','MTB trail');map.getContainer().appendChild(card);
+ L.DomEvent.disableClickPropagation(card);L.DomEvent.disableScrollPropagation(card);
+ const on=()=>$('mtbOn').checked,w=()=>{const z=map.getZoom();return z<11.5?1.4:z<13?2.2:z<15?3.4:5};
+ const store=()=>window.caches?caches.open(CACHE).catch(()=>null):Promise.resolve(null);
+ async function grab(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal,cache:'no-cache'});if(!r.ok)throw new Error(r.status);return await r.text()}finally{clearTimeout(t)}}
+ async function getAreas(){
+  if(fresh)return areas;const c=await store();
+  if(!areas){const h=c&&await c.match('mtb/index.json');if(h)areas=(await h.json()).areas}
+  const net=grab('mtb/index.json',15000).then(async t=>{areas=JSON.parse(t).areas;fresh=true;if(c)await c.put('mtb/index.json',new Response(t)).catch(()=>{});return areas});
+  if(areas){net.then(()=>ensure()).catch(()=>{});return areas}
+  return net}
+ // Saved copy of an area, or a download. An outdated saved copy is used when the network fails.
+ async function areaText(a){
+  const c=await store(),key=`mtb/${a.id}.json?rev=${a.rev}`,hit=c&&await c.match(key);if(hit)return[hit,a.rev];
+  const olds=c?(await c.keys()).filter(q=>new URL(q.url).pathname.endsWith(`/mtb/${a.id}.json`)):[];
+  try{const t=await grab(key,40000);if(c){await c.put(key,new Response(t)).then(()=>Promise.all(olds.map(q=>c.delete(q)))).catch(()=>{})}return[new Response(t),a.rev]}
+  catch(e){if(olds.length)return[await c.match(olds[0]),'old'];throw e}}
+ function decode(a,d){
+  const by=new Map(),out=[];
+  for(const t of d.ways){
+   const g=[];let y=0,x=0;for(let i=0;i<t.g.length;i+=2){y+=t.g[i];x+=t.g[i+1];g.push([y/1e5,x/1e5])}
+   const ri=t.r?t.r[0]:null,o={t,g,d,ri,lv:ri!=null?d.routes[ri].c:Math.min(3,t.s)};
+   if(ri!=null){if(!by.has(ri))by.set(ri,[]);by.get(ri).push(o)}out.push(o)}
+  for(const o of out){o.sib=o.ri!=null?by.get(o.ri):[o];
+   o.bg=L.polyline(o.g,{renderer:rn,color:'#fff',opacity:.95,weight:w()+2.6,interactive:false});
+   o.ln=L.polyline(o.g,{renderer:rn,color:LV[o.lv][0],weight:w()});
+   o.ln.on('click',()=>show(o))}
+  return out}
+ const hits=(a,b)=>b.intersects([[a.bbox[0],a.bbox[1]],[a.bbox[2],a.bbox[3]]]);
+ function note(m){$('mtbNote').textContent=m}
+ async function ensure(){
+  let list;try{list=await getAreas()}catch(e){if(on())note('Go online once to download the trails.');return}
+  const b=map.getBounds(),here=list.filter(a=>hits(a,b));
+  if(on())note(here.length?'':`No trails here yet. Covered so far: ${list.map(a=>a.name).join(', ')}.`);
+  for(const a of here){
+   const have=loaded.get(a.id);if(have&&(have.rev===a.rev||!on())||busy.has(a.id))continue;
+   const job=(async()=>{const[r,rev]=await areaText(a);if(!on())return;
+    if(have&&rev==='old')return;const d=await r.json();
+    if(have)for(const o of have.rows){under.removeLayer(o.bg);lines.removeLayer(o.ln)}
+    const rows=decode(a,d);for(const o of rows)o.bg.addTo(under);for(const o of rows)o.ln.addTo(lines);
+    loaded.set(a.id,{rev,rows})})();
+   busy.set(a.id,job);
+   job.then(()=>{busy.delete(a.id);if(on()&&!loaded.has(a.id))ensure()}, // switched on while a background download was running
+    ()=>{busy.delete(a.id);if(on())note('Trails could not be downloaded. Go online once in this area.')})}}
+ function hide(){card.hidden=true;hi.clearLayers()}
+ const UP=['Easy','Mostly rideable','Steep in places','Very steep','Push or carry','Push or carry'];
+ function show(o){
+  if(E||picking||document.body.classList.contains('saving'))return; // planner and pickers own the tap
+  openedAt=Date.now();mcOpen(false);lyrOpen(false);hi.clearLayers();
+  const all=o.sib,rt=o.ri!=null?o.d.routes[o.ri]:null,uniq=f=>[...new Set(all.map(f).filter(v=>v!=null))];
+  for(const q of all)L.polyline(q.g,{renderer:rn,color:'#ffd400',weight:w()+8,interactive:false}).addTo(hi);
+  for(const q of all)L.polyline(q.g,{renderer:rn,color:LV[o.lv][0],weight:w()+1,interactive:false}).addTo(hi);
+  const gs=uniq(q=>q.t.s).sort(),us=uniq(q=>q.t.u),bk=uniq(q=>q.t.b),len=rt?rt.k:o.t.k,top=gs[gs.length-1];
+  const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
+  card.innerHTML=`<header><b>${esc(rt&&rt.n||o.t.n||'Unnamed trail')}</b><button type="button" aria-label="Close">✕</button></header><span class="pill" style="background:${LV[o.lv][0]}">${LV[o.lv][1]}</span><dl>`
+   +row('Length',len<1?Math.round(len*100)*10+' m':len.toFixed(1)+' km')
+   +row('Grade',gs.length?`${gs.length>1?gs[0]+' to '+top:top} of 6 · ${GR[top]}`:'Not graded')
+   +row('Riding up',us.length?UP[Math.min(5,Math.max(...us))]:'')
+   +row('Surface',uniq(q=>q.t.f).map(v=>v.replace(/_/g,' ').replace(/;/g,', ')).join(', '))
+   +row('Bikes',bk.includes('dismount')?'Walk your bike on part of it':bk.includes('designated')||bk.includes('mtb')?'Bike trail':bk.includes('yes')||bk.includes('permissive')?'Allowed':'Not stated, check signs')
+   +row('Also on',(o.t.r||[]).slice(1).map(i=>o.d.routes[i].n).filter(Boolean).slice(0,4).join(', '))
+   +`</dl><p class="note">From <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, ${esc(o.d.osm)}. No live open or closed status.</p>`;
+  card.querySelector('button').addEventListener('click',hide);card.hidden=false;card.scrollTop=0}
+ map.on('click',()=>{if(Date.now()-openedAt>60)hide()});
+ addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+ map.on('zoomend',()=>{if(!on())return;const v=w();if(v===layer._w)return;layer._w=v;under.eachLayer(l=>l.setStyle({weight:v+2.6}));lines.eachLayer(l=>l.setStyle({weight:v}))});
+ let mv;map.on('moveend',()=>{clearTimeout(mv);mv=setTimeout(ensure,600)});
+ addEventListener('online',()=>ensure());
+ function toggle(){$('mtbInfo').hidden=!on();ls.set('mtb',on());if(on()){layer.addTo(map);ensure()}else{hide();map.removeLayer(layer)}}
+ $('mtbOn').checked=ls.get('mtb',false);$('mtbOn').addEventListener('change',toggle);
+ if(on())toggle();else setTimeout(ensure,4000); // also fetched when off, so it is ready offline
+ return{loaded,show,hide,ensure};
+})();
+
+window.__st={T,MTB,analyse,parseGPX,addFiles,HEAT,map,claudeText,get sel(){return sel}};
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});

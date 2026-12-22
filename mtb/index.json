@@ -1,0 +1,17 @@
+{
+ "areas": [
+  {
+   "id": "annecy-aravis",
+   "name": "Annecy and the Aravis",
+   "bbox": [
+    45.74,
+    6.05,
+    46.05,
+    6.56
+   ],
+   "osm": "2026-12-22",
+   "trails": 1151,
+   "rev": "101186a73e"
+  }
+ ]
+}

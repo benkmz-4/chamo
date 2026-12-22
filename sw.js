@@ -1,11 +1,12 @@
-const V='slope-tracks-v36';
+const V='slope-tracks-v37';
 const SHELL=['./','index.html','view.html','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','vendor/fflate.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
 // Always fetch fresh copies when installing (skip the browser's HTTP cache).
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='slope-mtb').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(/\/mtb\//.test(u.pathname))return; // trail files: the page keeps its own copy in the 'slope-mtb' cache
   const nav=e.request.mode==='navigate';
   const page=nav?(/view\.html$/.test(u.pathname)?'view.html':'index.html'):null;
   const fresh=page||/config\.js$/.test(u.pathname);
