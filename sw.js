@@ -1,4 +1,4 @@
-const V='chamo-v65';
+const V='chamo-v66';
 const SHELL=['./','index.html','view.html','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','logo-96.png','fonts/archivo.woff2','fonts/inter.woff2','vendor/fflate.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
 // 3D library: kept in its own cache, so a new release does not download it again. Change the name when vendor/maplibre changes.
 const GL='chamo-maplibre-6.23.1';
