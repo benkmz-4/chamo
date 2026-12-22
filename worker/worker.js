@@ -2,6 +2,8 @@
 // It keeps the openrouteservice and Météo-France keys secret and only serves approved users.
 // Secrets to add in Cloudflare (Settings > Variables and Secrets, type "Secret"): ORS_KEY, MF_KEY,
 // and for the Strava link: STRAVA_ID (the app's Client ID) and STRAVA_SECRET (its Client Secret).
+// Route companion (built-in assistant): add a "Workers AI" binding named AI (Bindings > Add). It uses the account's free daily
+// allowance; on the Workers Free plan Cloudflare stops answering when it is used up, so it never costs anything.
 // Public (no account): GET /public/massifs and /public/bra/{id}, read-only avalanche bulletins for shared route pages, cached.
 // A user is approved when Firestore document members/{uid} has status "approved" (set by the owner in the app).
 
@@ -43,6 +45,49 @@ function cors(req) {
   };
 }
 const json = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
+
+// Built-in route companion. The first model that is available answers.
+const AI_MODELS = ['@cf/openai/gpt-oss-120b', '@cf/mistralai/mistral-small-3.1-24b-instruct'];
+const AI_PER_DAY = 15; // questions per user per UTC day, so one person can't use up everyone's allowance
+const AI_MAX_CHARS = 40000; // whole conversation, route data included
+const asked = new Map(); // uid -> {day, n}. Kept in this Worker instance only, so the limit is approximate.
+
+async function aiChat(req, env, uid) {
+  if (!env.AI) return json(req, 503, { code: 'off', error: 'The built-in assistant is not switched on yet.' });
+  const raw = await req.text();
+  if (raw.length > AI_MAX_CHARS * 2) return json(req, 413, { code: 'long', error: 'This conversation is too long.' });
+  let b = null; try { b = JSON.parse(raw); } catch (e) {}
+  const messages = b && Array.isArray(b.messages) ? b.messages.map(m => ({ role: m && m.role, content: m && m.content })) : [];
+  if (!messages.length || messages.length > 20 || messages[messages.length - 1].role !== 'user'
+    || messages.some(m => !['system', 'user', 'assistant'].includes(m.role) || typeof m.content !== 'string' || !m.content)) return json(req, 400, { code: 'bad', error: 'Bad request.' });
+  if (messages.reduce((n, m) => n + m.content.length, 0) > AI_MAX_CHARS) return json(req, 413, { code: 'long', error: 'This conversation is too long.' });
+
+  const day = new Date().toISOString().slice(0, 10);
+  let c = asked.get(uid);
+  if (!c || c.day !== day) { if (asked.size > 500) asked.clear(); c = { day, n: 0 }; asked.set(uid, c); }
+  if (c.n >= AI_PER_DAY) return json(req, 429, { code: 'user', error: 'You have used your questions for today.' });
+  c.n++; // counted before the call, so parallel requests can't slip past; given back if no answer comes
+
+  let code = 'down';
+  for (const model of AI_MODELS) {
+    try {
+      const input = { messages, max_tokens: 3000 };
+      if (model.includes('gpt-oss')) input.reasoning_effort = 'medium';
+      const r = await env.AI.run(model, input);
+      const ch = r && r.choices && r.choices[0];
+      const text = String((ch && ch.message && ch.message.content) || (r && r.response) || '').trim();
+      if (text) return json(req, 200, { text, model: model.split('/').pop(), cut: !!ch && ch.finish_reason === 'length', left: AI_PER_DAY - c.n });
+      code = 'empty';
+    } catch (e) {
+      const m = String((e && e.message) || e);
+      console.log('AI', model, m);
+      if (/\b3036\b|daily free allocation/i.test(m)) { code = 'quota'; break; } // shared by all models, no point trying the next one
+      code = /\b3040\b|capacity/i.test(m) ? 'busy' : 'down';
+    }
+  }
+  c.n--;
+  return json(req, code === 'quota' || code === 'busy' ? 429 : 502, { code, error: 'The built-in assistant could not answer.' });
+}
 
 function payload(tok) {
   try {
@@ -93,7 +138,10 @@ export default {
     const who = await check(tok);
     if (!who.ok) return json(req, who.why === 'signin' ? 401 : 403, { st: who.why, error: who.why === 'signin' ? 'Sign in again.' : who.why === 'blocked' ? 'This account is blocked.' : 'Waiting for approval by the owner.' });
 
-    if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY, strava: !!(env.STRAVA_ID && env.STRAVA_SECRET) });
+    if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY, strava: !!(env.STRAVA_ID && env.STRAVA_SECRET), ai: !!env.AI });
+
+    // Route companion: POST /ai/chat {messages:[{role, content}]} -> {text, model, cut, left}
+    if (url.pathname === '/ai/chat' && req.method === 'POST') return aiChat(req, env, who.uid);
 
     // Strava: swap an authorization code or a refresh token for tokens (needs the app secret), revoke, and relay API reads.
     if (url.pathname.startsWith('/strava/')) {
