@@ -4280,7 +4280,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-69';
+const APPV='2026.12.22-70';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4673,6 +4673,18 @@ async function download(boxes,label,cb){
 }
 /* choose what to save: a frame with draggable corners, or the corridor around the selected route */
 const TILE_KB=60;let SV=null;const svLayer=L.layerGroup();let FR=null;
+/* one clean shape for an area made of several boxes: the map outside is dimmed, one outline around the whole area (grid of zoom-15 tiles, like what gets saved) */
+function areaShape(boxes){svLayer.clearLayers();const Z=15,n=2**Z,cells=new Set();
+ for(const b of boxes){const r=tileRange(b,Z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)cells.add(x+','+y)}
+ const lon=x=>x/n*360-180,lat=y=>{const r=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(.5*(Math.exp(r)-Math.exp(-r)))};
+ const holes=[],edges=[];
+ for(const c of cells){const[x,y]=c.split(',').map(Number);holes.push([[lat(y),lon(x)],[lat(y),lon(x+1)],[lat(y+1),lon(x+1)],[lat(y+1),lon(x)]]);
+  if(!cells.has(x+','+(y-1)))edges.push([[lat(y),lon(x)],[lat(y),lon(x+1)]]);if(!cells.has(x+','+(y+1)))edges.push([[lat(y+1),lon(x)],[lat(y+1),lon(x+1)]]);
+  if(!cells.has((x-1)+','+y))edges.push([[lat(y),lon(x)],[lat(y+1),lon(x)]]);if(!cells.has((x+1)+','+y))edges.push([[lat(y),lon(x+1)],[lat(y+1),lon(x+1)]])}
+ L.polygon([[[85,-180],[85,180],[-85,180],[-85,-180]],...holes],{stroke:false,fillColor:'#000',fillOpacity:.35,interactive:false,fillRule:'evenodd'}).addTo(svLayer);
+ L.polyline(edges,{color:'#fff',weight:5,opacity:.9,interactive:false,lineCap:'square'}).addTo(svLayer);
+ L.polyline(edges,{color:'#007d75',weight:2.5,interactive:false,lineCap:'square'}).addTo(svLayer);
+ svLayer.addTo(map);let bb=null;for(const h of holes)for(const q of h)bb=bb?bb.extend(q):L.latLngBounds(q,q);return bb}
 function frameBounds(){const m=$('map').getBoundingClientRect(),f=$('saveFrame').getBoundingClientRect();
  return L.latLngBounds(map.containerPointToLatLng([f.left-m.left,f.bottom-m.top]),map.containerPointToLatLng([f.right-m.left,f.top-m.top]))}
 function frameLimits(){const m=$('map').getBoundingClientRect(),bar=$('saveBar').getBoundingClientRect(),ph=innerWidth<=760;
@@ -4702,7 +4714,7 @@ function svOpen(track){
  if(busy){side(true);sideTab('offline');toast('A map is already being saved');return}
  if(innerWidth<=760)side(false);if(FOLLOW)followOff();if(map.getBearing())map.setBearing(0);document.body.classList.add('saving');$('saveBar').hidden=false;
  $('sbSetup').hidden=false;$('sbRun').hidden=true;$('sbCancel').textContent='Cancel';$('sbGo').textContent='Save';$('sbGo').hidden=false;detPaint();
- if(track){const t=T.get(sel);if(!t)return svClose();const boxes=corridor(t);SV={track:true,boxes,label:'Around '+t.name};$('sbTitle').textContent='Save the map around this route';$('sbName').value=t.name;svLayer.clearLayers();for(const b of boxes)L.rectangle(b,{color:'#007d75',weight:1,fillOpacity:.15,interactive:false}).addTo(svLayer);svLayer.addTo(map);map.invalidateSize();map.fitBounds(L.latLngBounds(boxes.flatMap(b=>[b.getSouthWest(),b.getNorthEast()])),{paddingTopLeft:[30,30],paddingBottomRight:[30,innerWidth<=760?$('saveBar').offsetHeight+40:30]})}
+ if(track){const t=T.get(sel);if(!t)return svClose();const boxes=corridor(t);SV={track:true,boxes,label:'Around '+t.name};$('sbTitle').textContent='Save the map around this route';$('sbName').value=t.name;const ab=areaShape(boxes);const fit=()=>{if(!SV||!SV.track)return;map.invalidateSize();map.fitBounds(ab,innerWidth<=760?{paddingTopLeft:[24,24],paddingBottomRight:[24,$('saveBar').offsetHeight+40]}:{paddingTopLeft:[40,40],paddingBottomRight:[$('saveBar').offsetWidth+50,40],animate:false})};fit();setTimeout(fit,350)}
  else{SV={track:false,label:''};$('sbTitle').textContent='Save this area offline';$('sbName').value='';$('saveFrame').hidden=false;map.invalidateSize();framePlace(true)}
  setTimeout(svUpdate,50);
 }
@@ -4715,7 +4727,7 @@ $('sbGo').addEventListener('click',async()=>{if(!SV)return;
  if(SV.run){svClose();return}
  const boxes=SV.cur,name=($('sbName').value.trim()||(SV.track?SV.label:'Area saved '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})));
  SV.run=true;$('saveFrame').hidden=true;$('sbSetup').hidden=true;$('sbRun').hidden=false;$('sbTitle').textContent=name;$('sbCancel').textContent='Stop';$('sbGo').textContent='Hide';
- if(!SV.track){svLayer.clearLayers();for(const b of boxes)L.rectangle(b,{color:'#007d75',weight:2,dashArray:'6 6',fillOpacity:.08,interactive:false}).addTo(svLayer);svLayer.addTo(map)}
+ if(!SV.track)areaShape(boxes)
  const bar=$('sbRun').querySelector('.sbProg>div');
  const r=await download(boxes,name,p=>{bar.style.width=(p.f*100)+'%';if(!p.end){$('sbSize').textContent=Math.round(p.f*100)+'%';$('sbRunTx').textContent=`Saving the map… keep the app open. ${fmtMB(p.bytes/1048576)} so far.`}});
  if(!r){svClose();return}
