@@ -67,3 +67,11 @@ Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmi
 - `config.js` `window.ST_API` = the worker address. Empty = old behaviour, where each user pastes their own keys.
 - `firestore.rules` has an `OWNER_UID` placeholder. Profile > "Copy database rules" fills in the signed-in user's ID.
 - Planner: each section has its own Trails / Straight button (stop list, or tap a stop). Map content and Layers stay available while editing.
+
+## MTB trails (v37)
+
+Map content > Bike > "MTB trails" shows trails from [OpenStreetMap](https://www.openstreetmap.org/copyright): paths and tracks that have an `mtb:scale` grade or belong to an MTB route with a difficulty colour. The route colour wins; otherwise grades 0, 1, 2 and 3+ are shown as green, blue, red and black (this app's own mapping). Ways closed to bikes are left out. There is no live open/closed status.
+
+- Data: one file per area in `mtb/`, listed in `mtb/index.json`. The app downloads only the areas in view and keeps them on the device (`slope-mtb` cache), so they work offline and survive app updates.
+- Add an area: add it to `mtb/areas.json`, run `python3 tools/mtb_extract.py <id>`, commit `mtb/`. Refresh everything: run it without an id. No new app version is needed for data changes.
+- The files in `mtb/` are © OpenStreetMap contributors, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
