@@ -4127,7 +4127,7 @@ body.rdOn #pbtns{display:none}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-43';
+const APPV='2026.12.22-44';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4558,6 +4558,8 @@ function northUI(){const b=map.getBearing();$('needle').style.transform=`rotate(
 function followTo(h){fWant=(360-h)%360;if(fRaf)return;fRaf=requestAnimationFrame(()=>{fRaf=0;const cur=map.getBearing();let d=((fWant-cur+540)%360)-180;if(Math.abs(d)<1.5)return;setB=fWant;map.setBearing(fWant)})}
 function followOff(){FOLLOW=false;northUI()}
 /* smooth wheel / Magic Mouse / trackpad zoom: follow every scroll event (like a pinch) instead of Leaflet's stepped zoom */
+/* leaflet-rotate's Shift+scroll rotation calls scrollWheelZoom.enable() on every plain scroll, which brought Leaflet's stepped zoom back on top of this one: the two fought on each scroll. Keep it off for good. */
+map.scrollWheelZoom.disable();map.scrollWheelZoom.enable=function(){return this};
 {const el=map.getContainer();let z=null,ll=null,pt=null,raf=0,endT=0,on=false;
  const apply=()=>{raf=0;if(z==null)return;const b=(map.getBearing()||0)*Math.PI/180,c=map.getSize().divideBy(2),off=pt.subtract(c),r=L.point(off.x*Math.cos(-b)-off.y*Math.sin(-b),off.x*Math.sin(-b)+off.y*Math.cos(-b));
   const ctr=map.unproject(map.project(ll,z).subtract(r),z);if(!on){map._stop();map._moveStart(true,false);on=true}map._move(ctr,z,{pinch:true,round:false});map._wz={ctr,z}};
