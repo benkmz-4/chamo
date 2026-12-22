@@ -115,3 +115,7 @@ Strava types map to the route list filters: Backcountry Ski = Ski; Mountain Bike
 - The terrain check follows the line every 40 m, also between points that are far apart (v64; before, a drawn route was only checked at its own points). It looks at the ground under the line, not at the slopes above it.
 - The instructions given to the assistant are `AI_SYS` in `src/index.src.html`, so they can change without touching the Worker.
 - Conversations are kept per route on the device, readable offline.
+
+## Claude connector (in `connector/`, not live yet)
+
+Lets a user ask Claude about their own saved routes ("Which of my tours suits Thursday?"). Read-only, one sign-in per user, a separate Cloudflare Worker from `worker/`. See [connector/README.md](connector/README.md).
