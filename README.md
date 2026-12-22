@@ -98,3 +98,6 @@ The "3D" button under the compass shows the same map on real terrain; tap "2D" t
 - Library: [MapLibre GL JS](https://maplibre.org) 6.23.1 (BSD-3-Clause) in `vendor/maplibre/`, about 430 KB compressed. It isn't part of the first load: it is fetched when 3D is opened, or quietly in the background 12 s after the app starts, and kept in its own cache (`GL` in `sw.js`; change that name when the library is updated).
 - Terrain: IGN RGE ALTI heights (WMS-Raster, no key, Licence Ouverte 2.0) at true scale, up to zoom 14 (about 7 m per pixel in the Alps). Where IGN has no heights (Switzerland, Italy away from the border), [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), about 25 m in Europe, [sources and credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
 - Offline: "Save offline" now also stores the heights (zoom 10 to 14). For an area saved before v53, save it again: only the missing files are downloaded.
+
+## My heatmap and the sport filter
+Strava types map to the route list filters: Backcountry Ski = Ski; Mountain Bike Ride = MTB; E-Mountain Bike Ride and E-Bike Ride = e-MTB; Trail Run = Trail; Hike, Walk, Snowshoe = Hike. Other types (Ride, Run, Alpine Ski, ...) show only under All.
