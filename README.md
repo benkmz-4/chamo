@@ -77,3 +77,16 @@ Map content > Bike > "MTB trails" shows trails from [OpenStreetMap](https://www.
 - Add an area: add it to `mtb/areas.json`, run `python3 tools/mtb_extract.py <id>`, commit `mtb/`. Refresh everything: run it without an id. No new app version is needed for data changes: phones pick up a changed area the next time they are online.
 - `.github/workflows/mtb-refresh.yml` does that refresh on GitHub. It only runs by hand (Actions > Refresh MTB trails > Run workflow) until its monthly `schedule` lines are uncommented.
 - The files in `mtb/` are © OpenStreetMap contributors, available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+### Multisport and route page (v40)
+- Each route has a sport (Ski touring, MTB, e-MTB, Trail running, Hiking), an optional difficulty and a description. They're stored in the GPX: `<st:sport>`, `<st:diff>`, `<metadata><desc>`, plus a standard `<trk><type>`. Routes with no sport count as Ski touring.
+- Routes list: sport filter chips and an icon per route. One tap on a route (list or map line) opens its page: the side panel on a laptop, a bottom sheet on iPhone (drag the top up for everything, down to hide it).
+- Route page sections:
+  - stats
+  - actions
+  - avalanche bulletin of the start's massif (ski only)
+  - 3-day Open-Meteo forecast at the start, with the 0 °C level and the last 3 days of snow or rain
+  - description
+  - details: start/end place from api-adresse.data.gouv.fr, highest and lowest points, longest climb, steepest part
+  - way types for planned routes
+- Profile: pace per sport. Time estimates use the route's sport. The planner's trail type follows the sport (MTB trails for bikes, paths otherwise, straight lines by default for ski).
