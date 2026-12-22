@@ -60,3 +60,10 @@ Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmi
 - "Which trails to follow" (Hiking paths / MTB / Road bike) only shows when Follow trails is on.
 - Opening an existing route keeps its recorded line; "Snap all sections to trails" re-routes it.
 - Profile: "Test key" checks the openrouteservice key and shows the exact error.
+
+### Site backend, owner and user approval (v35)
+- New accounts are "pending" until the owner approves them in Profile > Users. Pending or blocked accounts keep their routes on the device but don't sync, plan with trails or read bulletins.
+- `worker/worker.js` is a Cloudflare Worker that holds the openrouteservice and Météo-France keys (secrets `ORS_KEY`, `MF_KEY`) and serves approved users only. It checks the Firebase ID token by reading `members/{uid}` through the Firestore REST API with that token. Bulletins are cached 15 min (massif list 1 day).
+- `config.js` `window.ST_API` = the worker address. Empty = old behaviour, where each user pastes their own keys.
+- `firestore.rules` has an `OWNER_UID` placeholder. Profile > "Copy database rules" fills in the signed-in user's ID.
+- Planner: each section has its own Trails / Straight button (stop list, or tap a stop). Map content and Layers stay available while editing.

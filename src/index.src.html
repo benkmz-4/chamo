@@ -150,11 +150,13 @@ label.sw.pfol{grid-template-columns:1fr auto;padding:6px 0}
 #pnMsg{margin:0 0 4px}#pnMsg button{min-height:28px;padding:2px 10px;font-size:13px;margin-left:4px}
 .pmore h4{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .pmore .erow{display:flex;gap:6px}.pmore .erow input{flex:1 1 0;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:4px 10px}
-#pnStops{list-style:none;margin:0;padding:0}#pnStops li{display:grid;grid-template-columns:18px 26px auto 1fr 30px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+#pnStops{list-style:none;margin:0;padding:0}#pnStops li{display:grid;grid-template-columns:18px 26px auto 1fr auto 30px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 #pnStops li button{border:0;background:none;min-height:28px;padding:0;color:var(--mute)}.nt{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pnStops .hd{color:var(--mute);cursor:grab;touch-action:none;letter-spacing:-3px;font-size:15px;padding:6px 0;text-align:center}#pnStops li.drag{background:var(--bg);box-shadow:0 2px 10px #0003;border-radius:8px}
+.lgb{font-size:12px;padding:3px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card,#fff);color:var(--mute);white-space:nowrap}.lgb.on{background:#e6f0ff;border-color:#9cc3ef;color:#0b57d0}.lgb.rec{color:var(--mute)}
 .psl{font-size:12px;color:var(--mute);margin:0 0 4px}#pnSportBox{margin-bottom:4px}#pnSportBox .seg{margin:0}#pnSportBox .seg button{font-size:13px}
 .ptop>button svg{display:block}
+.memst{font-weight:600}.memlist{list-style:none;margin:0;padding:0}.memlist li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.memlist .em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.memlist .ch{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--bg)}.memlist .ch.pending{background:#fff3cd;color:#7a5a00}.memlist .ch.approved{background:#dff5e3;color:#1d6b33}.memlist .ch.blocked{background:#f9dcdc;color:#8a1f1f}.memlist button{font-size:13px;padding:4px 10px}
 .orsT{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.orsT .note{font-size:12.5px}
 .padd{display:flex;gap:6px;margin-top:8px}.padd button{flex:1;min-height:36px;font-size:13.5px}
 .wbar{display:flex;height:9px;border-radius:5px;overflow:hidden}.wlg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mute);margin-top:4px}.wlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -164,7 +166,7 @@ label.sw.pfol{grid-template-columns:1fr auto;padding:6px 0}
 .sp.sm{margin:0;width:24px;height:24px;box-shadow:none;font-size:11px}
 .leaflet-marker-icon.spw{background:none;border:0}
 .spPop .leaflet-popup-content{margin:8px 10px;display:flex;gap:10px;align-items:center}.spPop button{min-height:30px;padding:2px 10px;font-size:13px;color:#c62828}
-@media(min-width:761px){body.editing #plan{bottom:auto;max-height:calc(100% - 194px)}}
+@media(min-width:761px){body.editing #plan{bottom:auto;max-height:calc(100% - 194px)}body.editing .leaflet-left{left:372px}}
 body.editing #app{grid-template-columns:1fr}body.editing #side{display:none}
 body.editing .fab,body.editing #pbtns,body.editing #pclose{display:none!important}
 body.editing #toast{top:auto;bottom:24px}
@@ -228,7 +230,7 @@ label.sw{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap
 .lyrPop button{display:grid;gap:4px;justify-items:center;border:0;background:none;padding:0;min-height:0;font-size:12.5px;width:76px}
 .lyrPop button img{width:72px;height:72px;border-radius:10px;border:2px solid transparent}
 .lyrPop button.on img{border-color:var(--acc)}.lyrPop button.on span{color:var(--acc);font-weight:700}
-body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
+body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
 #north{top:116px}#north svg{transition:transform .1s linear}#north.follow{color:#0a6cff;box-shadow:0 0 0 2px #0a6cff inset,0 1px 4px #0003}
 @media(min-width:761px){#north{top:116px!important}}
 #menu{top:12px;left:12px;right:auto;display:none}
@@ -277,7 +279,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  .pmore{display:none}#plan.open .pmore{display:block}#pnToggle{display:block}
  body.editing #profile{height:150px!important}
  #plan{bottom:150px}.rb{display:none}
- body.editing .leaflet-bottom{display:none}
+ body.editing .leaflet-bottom.leaflet-right{display:none}body.editing .leaflet-top.leaflet-left{top:72px}body.editing .leaflet-bottom.leaflet-left{bottom:auto;top:134px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -335,7 +337,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
     <button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button></div>
    <div class="pbody">
     <div id="pnStats" class="pstats"></div>
-    <label class="sw pfol"><span class="tx"><b>Follow trails</b><small id="pnFolSub">Off: straight lines between stops (off-piste)</small></span><input id="pnFollow" type="checkbox"></label>
+    <label class="sw pfol"><span class="tx"><b>Follow trails</b><small id="pnFolSub">New sections are straight lines.</small></span><input id="pnFollow" type="checkbox"></label>
     <div id="pnSportBox"><div class="psl">Which trails to follow</div><div id="pnSport" class="seg" role="tablist"><button type="button" data-s="hike">Hiking paths</button><button type="button" data-s="mtb">MTB</button><button type="button" data-s="road">Road bike</button></div></div>
     <p id="pnMsg" class="note" hidden></p>
     <div class="pmore">
@@ -432,6 +434,9 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
   <div class="meRow"><span class="av big"></span><div><div id="meEmail" class="who"></div><div id="syncState" class="note"></div></div></div>
   <button id="signOut" type="button">Sign out</button>
   <p class="note">Signing out removes your synced tracks from this device. They stay in your account.</p>
+  <p id="memState" class="note memst" hidden></p>
+  <div id="ownBox" hidden><h3 class="dh">Users</h3><p class="note">New accounts wait for your approval before they can sync routes, plan with trails or read bulletins.</p><ul id="memList" class="memlist"></ul></div>
+  <div id="setupBox" hidden><h3 class="dh">Site owner setup</h3><p class="note">The database rules for user approval are not published yet. If you own this site: copy the rules (your user ID is filled in), open the <a href="https://console.firebase.google.com/project/slope-tracks/firestore/rules" target="_blank" rel="noopener">Firestore rules</a>, replace everything, then Publish.</p><button id="copyRules" type="button" class="ghost">Copy database rules</button></div>
  </div>
  <p id="authMsg" class="note" role="status"></p>
  <h3 class="dh">Your pace</h3>
@@ -448,12 +453,15 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
   <label>WhatsApp number<span><input id="pWa" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" autocomplete="off"></span></label>
  </div>
  <p class="note">"Share tour" sends your plan straight to this person on WhatsApp. Leave empty to choose the contact each time.</p>
+ <div id="pKeys">
  <h3 class="dh">Avalanche bulletins</h3>
  <div class="pace"><label>Météo-France API key<span><input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
  <p class="note">Needed for the BERA button. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
  <h3 class="dh">Route planner</h3>
  <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div><div class="orsT"><button id="pOrsTest" type="button" class="ghost">Test key</button><span id="pOrsRes" class="note"></span></div>
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
+ </div>
+ <div id="pApi" hidden><h3 class="dh">Bulletins and route planner</h3><p class="note">This site provides the Météo-France and openrouteservice access for approved users. No key needed.</p><div class="orsT"><button id="apiTest" type="button" class="ghost">Test</button><span id="apiRes" class="note"></span></div></div>
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
 </dialog>
@@ -547,7 +555,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-34';
+const APPV='2026.12.22-35';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -987,6 +995,13 @@ for(const id of Object.keys(PF))$(id).addEventListener('input',()=>{$('pSave').d
 $('pOrsTest').addEventListener('click',async()=>{const k=$('pOrs').value.trim(),o=$('pOrsRes');if(!k){o.textContent='Paste a key first.';return}
  o.textContent='Testing…';try{const r=await orsRoute({lat:45.9046,lng:6.4239},{lat:45.9070,lng:6.4300},'hike',k);routeCache.clear();o.textContent=`✓ Works: trail found (${r.pts.length} points).`}
  catch(e){o.textContent=e.status===401||e.status===403?'✕ Key refused ('+e.status+'). Copy it again from account.heigit.org.':e instanceof TypeError?'✕ Could not reach openrouteservice (blocked or offline): '+e.message:'✕ '+String(e.message).slice(0,120)}});
+const API=()=>window.ST_API||'';
+const hasMf=()=>!!(API()||PROF.mfKey),hasOrs=()=>!!(API()||PROF.orsKey);
+if(API()){$('pKeys').hidden=true;$('pApi').hidden=false}
+$('apiTest').addEventListener('click',async()=>{const o=$('apiRes');o.textContent='Testing…';
+ try{const r=await apiFetch('/status');const j=await r.json();if(!j.ors||!j.mf){o.textContent='✕ Missing on the backend: '+[!j.ors&&'openrouteservice key',!j.mf&&'Météo-France key'].filter(Boolean).join(', ');return}
+  await orsRoute({lat:45.9046,lng:6.4239},{lat:45.9070,lng:6.4300},'hike');routeCache.clear();o.textContent='✓ Works: trails and bulletins are available.'}
+ catch(e){o.textContent='✕ '+(e instanceof TypeError?'Could not reach the site backend: '+e.message:String(e.message).slice(0,140))}});
 $('pSave').addEventListener('click',()=>{
  const next={...PROF};
  for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
@@ -1109,11 +1124,20 @@ const RCOL={1:'#ccff66',2:'#ffff00',3:'#ff9900',4:'#ff0000',5:'#9e1b1b'};
 const RTXT={1:'faible',2:'limité',3:'marqué',4:'fort',5:'très fort'};
 let MASSIFS=null,beraCur=null;const beraMem=new Map();
 function beraReset(){beraMem.clear()}
+/* site backend (Cloudflare Worker): holds the keys, serves approved users only */
+const ST_MSG={signin:'Sign in (Profile) to use this.',pending:'Your account is waiting for approval by the site owner.',blocked:'The site owner has blocked this account.'};
+async function apiFetch(path,opt={}){
+ if(!sync.uid())throw Object.assign(new Error(ST_MSG.signin),{code:'signin'});
+ const tok=await sync.token();
+ const r=await fetch(API()+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+tok}});
+ if((r.status===401||r.status===403)&&/json/.test(r.headers.get('Content-Type')||'')){let j=null;try{j=await r.clone().json()}catch(e){}if(j&&j.st)throw Object.assign(new Error(ST_MSG[j.st]||j.error),{code:j.st,status:r.status})}
+ return r}
 async function mfFetch(path,type){
- if(!PROF.mfKey)throw Object.assign(new Error('nokey'),{code:'nokey'});
- const r=await fetch(MF+path,{headers:{apikey:PROF.mfKey}});
- if(r.status===401)throw Object.assign(new Error('Météo-France refused the API key (expired or wrong). Generate a new one and paste it in Profile.'),{code:401});
+ if(!hasMf())throw Object.assign(new Error('nokey'),{code:'nokey'});
+ const r=API()?await apiFetch('/mf'+path):await fetch(MF+path,{headers:{apikey:PROF.mfKey}});
+ if(r.status===401)throw Object.assign(new Error(API()?'Météo-France refused the site key. The owner needs to update it in Cloudflare.':'Météo-France refused the API key (expired or wrong). Generate a new one and paste it in Profile.'),{code:401});
  if(r.status===403)throw Object.assign(new Error('This API key is not subscribed to the "Bulletins Avalanche" API on the Météo-France portal.'),{code:403});
+ if(r.status===503)throw new Error('The site owner has not set the Météo-France key yet.');
  if(r.status===404)return{off:await r.text()};
  if(r.status===429)throw new Error('Too many requests to Météo-France, try again in a minute.');
  if(!r.ok)throw new Error('Météo-France answered '+r.status);
@@ -1259,7 +1283,7 @@ async function beraOpen(){
  try{$('beraDlg').showModal()}catch(e){$('beraDlg').setAttribute('open','')}
  condTab(ls.get('condTab','aval'));wxLoad();
  const chips=$('beraMassifs'),body=$('beraBody');chips.innerHTML='';
- if(!PROF.mfKey){beraShow({id:-1,name:''});return}
+ if(!hasMf()){beraShow({id:-1,name:''});return}
  body.innerHTML='<p class="note">Finding the massif…</p>';
  let M;try{M=await massifs()}catch(e){body.innerHTML=`<p class="txt">${esc(e.code==='nokey'?'Add your Météo-France API key in Profile.':e.message||'Could not load the massif list (offline?).')}</p>`;return}
  const{list,at}=massifsInView(M);
@@ -1304,7 +1328,7 @@ async function aspUpdate(){
  if(!t.a.hasEle){aspNote('This route has no heights, so it cannot be checked.');return}
  aspNote('Checking '+t.name+'…');
  let bt;try{
-  if(!PROF.mfKey){aspNote('Needs your Météo-France API key (Profile) to read the bulletin.');return}
+  if(!hasMf()){aspNote('Needs your Météo-France API key (Profile) to read the bulletin.');return}
   const M=await massifs();const q=t.pts[0];const m=massifAt(M,q[0],q[1])||massifAt(M,...t.pts[t.pts.length>>1]);
   if(!m){aspNote('This route is outside the French avalanche bulletin massifs.');return}
   const c=await bulletin(m.id);bt={m,c};
@@ -1522,27 +1546,28 @@ const lineLeg=(a,b)=>({mode:'line',pts:[[a.lat,a.lng,NaN],[b.lat,b.lng,NaN]],way
 function joinPts(){const out=[];for(const lg of E.legs){const p=lg.pts;for(let i=out.length?1:0;i<p.length;i++)out.push(p[i])}if(!E.legs.length&&E.stops.length)out.push([E.stops[0].lat,E.stops[0].lng,NaN]);return out}
 const snap=()=>({stops:E.stops.map(s=>({...s})),legs:E.legs.map(l=>({...l,pts:l.pts.map(q=>q.slice()),ways:l.ways&&l.ways.map(w=>w.slice())}))});
 function pushU(){E.undo.push(snap());if(E.undo.length>60)E.undo.shift();E.redo=[]}
-async function orsRoute(a,b,sport,key){key=key||PROF.orsKey;
+async function orsRoute(a,b,sport,key){
  const k=SPORTS[sport].ors+'|'+llk(a)+'|'+llk(b);if(routeCache.has(k))return routeCache.get(k);
- const r=await fetch(`https://api.heigit.org/openrouteservice/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':key},body:JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]})});
+ const body=JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]});
+ const r=API()&&!key?await apiFetch(`/ors/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json'},body}):await fetch(`https://api.heigit.org/openrouteservice/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':key||PROF.orsKey},body});
  let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const m=j&&j.error&&(j.error.message||j.error)||j&&j.message||('HTTP '+r.status);throw Object.assign(new Error(String(m)),{status:r.status,code:j&&j.error&&j.error.code})}
  const f=j.features&&j.features[0];if(!f)throw new Error('No route');
  const pts=f.geometry.coordinates.map(c=>[c[1],c[0],c.length>2?c[2]:NaN]);pts[0]=[a.lat,a.lng,pts[0][2]];pts[pts.length-1]=[b.lat,b.lng,pts[pts.length-1][2]];
  const wt=f.properties&&f.properties.extras&&f.properties.extras.waytypes;const res={pts,ways:wt?wt.values:null};routeCache.set(k,res);return res}
 let pmSticky=false;function planMsg(t,act){pmSticky=!!t;const m=$('pnMsg');m.innerHTML=t||'';m.hidden=!t;if(act==='key'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{$('acctDlg').showModal();setTimeout(()=>$('pOrs').focus(),100)})}if(act==='snap'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{planMsg('');snapAll()})}}
-function calcLeg(i){
- const a=E.stops[i],b=E.stops[i+1];const lg=lineLeg(a,b);E.legs[i]=lg;
- if(!E.follow)return;
- if(!PROF.orsKey){planMsg('Straight lines for now. To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');return}
+function calcLeg(i,want){
+ const a=E.stops[i],b=E.stops[i+1],prev=E.legs[i];const w=want!==undefined?want:prev&&prev.want;const lg=lineLeg(a,b);lg.want=w;E.legs[i]=lg;
+ if(!(w?w==='route':E.follow))return;
+ if(!hasOrs()){planMsg('Straight lines for now. To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');return}
  if(!navigator.onLine){planMsg('No signal: stops are joined by straight lines.');return}
  lg.mode='pending';const tok=lg.tok,sport=E.sport;
  orsRoute(a,b,sport).then(r=>{if(!E||!E.legs.includes(lg)||lg.tok!==tok)return;Object.assign(lg,{mode:'route',pts:r.pts,ways:r.ways});planMsg('');renderPlan()})
   .catch(e=>{if(!E||!E.legs.includes(lg))return;lg.mode='line';
-   planMsg(e.status===401||e.status===403?'openrouteservice refused the key. Check it in Profile: <button type="button">Profile</button>':e.code===2010||e.code===2009?'No trail found near that point: straight line used.':e instanceof TypeError?'Could not reach openrouteservice (no signal?): straight line used.':'Routing failed ('+esc(e.message).slice(0,80)+'): straight line used.',e.status===401||e.status===403?'key':'');renderPlan()})}
+   planMsg(e.code==='signin'||e.code==='pending'||e.code==='blocked'?esc(e.message):e.status===401||e.status===403?'openrouteservice refused the key. Check it in Profile: <button type="button">Profile</button>':e.code===2010||e.code===2009?'No trail found near that point: straight line used.':e instanceof TypeError?'Could not reach openrouteservice (no signal?): straight line used.':'Routing failed ('+esc(e.message).slice(0,80)+'): straight line used.',e.status===401||e.status===403?'key':'');renderPlan()})}
 function addStop(ll){pushU();const s={lat:ll.lat,lng:ll.lng};E.stops.push(s);if(E.stops.length>1){E.legs.push(null);calcLeg(E.stops.length-2)}renderPlan()}
 function moveStop(i,ll){pushU();E.stops[i]={lat:ll.lat,lng:ll.lng};if(i>0)calcLeg(i-1);if(i<E.legs.length)calcLeg(i);renderPlan()}
-function insertStop(li,ll){pushU();E.stops.splice(li+1,0,{lat:ll.lat,lng:ll.lng});E.legs.splice(li,1,null,null);calcLeg(li);calcLeg(li+1);renderPlan()}
+function insertStop(li,ll){pushU();const w=E.legs[li]&&E.legs[li].want;E.stops.splice(li+1,0,{lat:ll.lat,lng:ll.lng});E.legs.splice(li,1,{want:w},{want:w});calcLeg(li);calcLeg(li+1);renderPlan()}
 function removeStop(i){pushU();const n=E.stops.length;
  if(n<=2){E.stops.splice(i,1);E.legs=[]}else if(i===0){E.stops.shift();E.legs.shift()}else if(i===n-1){E.stops.pop();E.legs.pop()}else{E.stops.splice(i,1);E.legs.splice(i-1,2,null);calcLeg(i-1)}renderPlan()}
 function restore(s){E.stops=s.stops;E.legs=s.legs;E.legs.forEach((l,i)=>{if(l.mode==='pending')calcLeg(i)});renderPlan()}
@@ -1562,7 +1587,7 @@ function editStart(id){
  map.doubleClickZoom.disable();if(FOLLOW)followOff();
  setTimeout(()=>{map.invalidateSize();if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[innerWidth>760?390:30,innerWidth>760?30:80],paddingBottomRight:[30,innerWidth>760?30:200]})},30);
  renderPlan();
- if(t&&E.follow&&PROF.orsKey&&E.legs.length)snapOffer(E.legs.length);
+ if(t&&E.follow&&hasOrs()&&E.legs.length)snapOffer(E.legs.length);
 }
 function editEnd(){
  if(!E)return;const t=E.id?T.get(E.id):null;eLayer.clearLayers();
@@ -1570,6 +1595,10 @@ function editEnd(){
  E=null;$('plan').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();hover(-1);
  if(sel&&T.get(sel)){$('profile').classList.add('on');prof()}else $('profile').classList.remove('on');setTimeout(()=>map.invalidateSize(),30);
 }
+const legTrail=l=>!!l&&(l.mode==='route'||l.mode==='pending'||(l.mode==='line'&&l.want==='route'));
+function legBtn(i){const l=E.legs[i];if(!l)return'<span></span>';const t=legTrail(l),f=l.mode==='fixed';
+ return `<button type="button" class="lgb${t?' on':f?' rec':''}" data-leg="${i}" title="Section to the next stop: tap to switch between following trails and a straight line">${t?'〰 Trails':f?'Recorded':'— Straight'}</button>`}
+function legToggle(i){const l=E.legs[i];if(!l)return;pushU();calcLeg(i,legTrail(l)?'line':'route');renderPlan()}
 const stopLbl=(i,n)=>i===0?'A':i===n-1&&n>1?'B':String(i);
 const stopIcon=(i,n)=>L.divIcon({className:'spw',html:`<div class="sp${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</div>`,iconSize:[0,0]});
 let ghost=null,ins=null,noClick=0;
@@ -1589,14 +1618,14 @@ function renderPlan(){
  E.stops.forEach((s,i)=>{const m=L.marker([s.lat,s.lng],{icon:stopIcon(i,n),draggable:true,keyboard:false,zIndexOffset:1000+i,bubblingMouseEvents:false}).addTo(eLayer);let pv=null;
   m.on('drag',ev=>{const ll=ev.target.getLatLng();const pts=[];if(i>0)pts.push([E.stops[i-1].lat,E.stops[i-1].lng]);pts.push([ll.lat,ll.lng]);if(i<n-1)pts.push([E.stops[i+1].lat,E.stops[i+1].lng]);if(!pv)pv=L.polyline(pts,{color:'#0a6cff',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else pv.setLatLngs(pts)});
   m.on('dragend',ev=>{noClick=Date.now();moveStop(i,ev.target.getLatLng())});
-  m.on('click',ev=>{L.DomEvent.stop(ev);noClick=Date.now();L.popup({closeButton:false,offset:[0,-12],className:'spPop'}).setLatLng([s.lat,s.lng]).setContent(`<b>${i===0?'Start':i===n-1?'End':'Stop '+i}</b><button type="button" data-rm="${i}">Remove</button>`).openOn(map)});
+  m.on('click',ev=>{L.DomEvent.stop(ev);noClick=Date.now();L.popup({closeButton:false,offset:[0,-12],className:'spPop'}).setLatLng([s.lat,s.lng]).setContent(`<b>${i===0?'Start':i===n-1?'End':'Stop '+i}</b>${i<n-1&&E.legs[i]?`<button type="button" data-leg="${i}">${legTrail(E.legs[i])?'Next section: straight line':'Next section: follow trails'}</button>`:''}<button type="button" data-rm="${i}">Remove</button>`).openOn(map)});
  });
  /* list + stats */
  const P=joinPts();E.pts=P;
  let cum=0;const at=[0];E.legs.forEach(l=>{if(l){for(let k=1;k<l.pts.length;k++)cum+=hav(l.pts[k-1],l.pts[k])}at.push(cum)});
- $('pnStops').innerHTML=E.stops.map((s,i)=>`<li data-i="${i}"><span class="hd" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</span><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${i?km(at[i]||0):''}</span><button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('')||'<li class="nt">Tap the map to set the start.</li>';
+ $('pnStops').innerHTML=E.stops.map((s,i)=>`<li data-i="${i}"><span class="hd" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</span><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${i?km(at[i]||0):''}</span>${legBtn(i)}<button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('')||'<li class="nt">Tap the map to set the start.</li>';
  $('pnToggle').textContent=`Stops (${n})`;
- for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;$('pnSportBox').hidden=!E.follow;$('pnFolSub').textContent=E.follow?'New and moved sections snap to trails':'Off: straight lines between stops (off-piste)';
+ for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;$('pnSportBox').hidden=!E.follow;$('pnFolSub').textContent=(E.follow?'New sections snap to trails.':'New sections are straight lines.')+' Change one section with its button in the stop list.';
  $('pnUndo').disabled=!E.undo.length;$('pnRedo').disabled=!E.redo.length;$('pnRound').disabled=n<2;$('pnRev').disabled=n<2;
  if(!pmSticky){const h=n===0?'Tap the map to set the start.':n===1?'Tap the map to add the next stop.':n===2&&E.undo.length<4?'Drag the line to reshape it, drag a stop to move it.':'';$('pnMsg').textContent=h;$('pnMsg').hidden=!h}
  ways();edProf();
@@ -1613,7 +1642,7 @@ map.on('click',ev=>{if(!E||Date.now()-noClick<400||ins)return;if(map._popup&&map
 addEventListener('pointermove',e=>{if(!ins||e.pointerId!==ins.pid)return;if(!ins.moved&&Math.hypot(e.clientX-ins.x,e.clientY-ins.y)>6)ins.moved=true;if(!ins.moved)return;ins.ll=map.mouseEventToLatLng(e);if(ghost)ghost.setLatLng(ins.ll);
  const a=E.stops[ins.li],b=E.stops[ins.li+1];const pts=[[a.lat,a.lng],[ins.ll.lat,ins.ll.lng],[b.lat,b.lng]];if(!ins.pv)ins.pv=L.polyline(pts,{color:'#0a6cff',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else ins.pv.setLatLngs(pts)});
 addEventListener('pointerup',e=>{if(!ins||e.pointerId!==ins.pid)return;const d=ins;ins=null;map.dragging.enable();noClick=Date.now();if(ghost){map.removeLayer(ghost);ghost=null}if(d.moved&&E)insertStop(d.li,d.ll);else if(d.pv)eLayer.removeLayer(d.pv)});
-map.getContainer().addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.spPop [data-rm]');if(b&&E){map.closePopup();removeStop(+b.dataset.rm)}});
+map.getContainer().addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.spPop [data-leg]');if(g&&E){map.closePopup();legToggle(+g.dataset.leg);return}const b=e.target.closest&&e.target.closest('.spPop [data-rm]');if(b&&E){map.closePopup();removeStop(+b.dataset.rm)}});
 /* reorder stops by dragging the handle in the list */
 {let R=null;const ul=$('pnStops');
  ul.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||!E)return;e.preventDefault();const li=h.closest('li');R={li,pid:e.pointerId};li.classList.add('drag');h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
@@ -1625,12 +1654,12 @@ function reorder(order){pushU();const old=E.stops,oldLegs=E.legs;E.stops=order.m
  for(let k=0;k<order.length-1;k++){const a=order[k],b=order[k+1];if(b===a+1&&oldLegs[a])E.legs.push(oldLegs[a]);else if(a===b+1&&oldLegs[b]){const l=oldLegs[b],n=l.pts.length;E.legs.push({...l,pts:l.pts.slice().reverse(),ways:l.ways&&l.ways.map(([x,y,c])=>[n-1-y,n-1-x,c]),tok:++legTok})}else{E.legs.push(null);calcLeg(k)}}
  renderPlan()}
 /* panel controls */
-$('pnStops').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)removeStop(+b.dataset.rm);else{const li=e.target.closest('li');if(li){const i=[...li.parentNode.children].indexOf(li);const s=E.stops[i];if(s)map.panTo([s.lat,s.lng])}}});
+$('pnStops').addEventListener('click',e=>{const g=e.target.closest('[data-leg]');if(g){legToggle(+g.dataset.leg);return}const b=e.target.closest('[data-rm]');if(b)removeStop(+b.dataset.rm);else{const li=e.target.closest('li');if(li){const i=[...li.parentNode.children].indexOf(li);const s=E.stops[i];if(s)map.panTo([s.lat,s.lng])}}});
 $('pnSport').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E||b.dataset.s===E.sport)return;E.sport=b.dataset.s;ls.set('planSport',E.sport);
  if(E.follow&&E.legs.some(l=>l&&l.mode==='route')){pushU();E.legs.forEach((l,i)=>{if(l&&l.mode==='route')calcLeg(i)})}renderPlan()});
 $('pnFollow').addEventListener('change',e=>{E.follow=e.target.checked;ls.set('planFollow',E.follow);planMsg('');
- if(E.follow&&!PROF.orsKey)planMsg('To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');
- else if(E.follow){let nf=0;E.legs.forEach((l,i)=>{if(l&&l.mode==='line')calcLeg(i);else if(l&&l.mode==='fixed')nf++});if(nf)snapOffer(nf)}
+ if(E.follow&&!hasOrs())planMsg('To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');
+ else if(E.follow){let nf=0;E.legs.forEach((l,i)=>{if(l&&l.mode==='line'&&!l.want)calcLeg(i);else if(l&&l.mode==='fixed')nf++});if(nf)snapOffer(nf)}
  renderPlan()});
 function snapOffer(nf){planMsg(`The recorded line is kept as it is. <button type="button">Snap all ${nf} sections to trails</button>`,'snap')}
 function snapAll(){pushU();E.legs.forEach((l,i)=>{if(l&&l.mode==='fixed')calcLeg(i)});renderPlan()}
@@ -1714,7 +1743,7 @@ function upsertLocal(r){
 /* ---------- account + cloud sync (Firebase) ---------- */
 const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
- const off={uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},delShare(){}};
+ const off={token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},delShare(){}};
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
@@ -1762,7 +1791,7 @@ const sync=(()=>{
     for(const t of T.values())if(t.owner===user.uid&&(!remote.has(t.id)||((remote.get(t.id).updated||0)<(t.updated||0)&&!remote.get(t.id).deleted)))push(t);
    }
    if(changed)list();
-  },e=>{syncErr='Sync stopped: '+(e.code==='permission-denied'?'Firebase refused access (check the database rules).':e.message);state()});
+  },e=>{const f=()=>{syncErr=MEM==='blocked'?'Sync is off: the site owner blocked this account. Your routes stay on this device.':MEM==='pending'?'Sync starts once the site owner approves your account. Your routes stay on this device.':'Sync stopped: '+(e.code==='permission-denied'?'Firebase refused access (check the database rules).':e.message);state()};memberP.then(f,f)});
  }
  const start=()=>auth.onAuthStateChanged(u=>{
   const prev=user;if(unsub){unsub();unsub=null}syncErr='';
@@ -1772,10 +1801,10 @@ const sync=(()=>{
    try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
-   listen();
+   listen();memberP=member(u);
    fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists)setProfile(d.data());else if(PROF.updated)saveProfile(PROF)}).catch(()=>{});
   }else{
-   $('outView').hidden=false;$('inView').hidden=true;
+   $('outView').hidden=false;$('inView').hidden=true;MEM=null;OWN=false;memPaint();
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
   }
@@ -1788,6 +1817,30 @@ const sync=(()=>{
  $('forgot').addEventListener('click',()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='Type your email first, then tap Forgot password.';return}auth.sendPasswordResetEmail(m).then(()=>$('authMsg').textContent='Reset email sent to '+m+'. Check your inbox and spam folder.').catch(er=>$('authMsg').textContent=msg(er))});
  $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign out';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut().then(()=>{dlg.close();toast('Signed out')})});
  addEventListener('online',state);addEventListener('offline',state);
+ /* membership: each account asks to join; the owner approves in Profile > Users */
+ let MEM=null,OWN=false,memberP=Promise.resolve();
+
+ async function member(u){
+  const ref=fs.collection('members').doc(u.uid);
+  try{let d=await ref.get();if(!d.exists){await ref.set({status:'pending',email:u.email||'',created:Date.now()});d=await ref.get()}MEM=d.data().status||'pending'}
+  catch(e){MEM=e.code==='permission-denied'?'norules':null}
+  if(MEM&&MEM!=='norules'){try{let q=await fs.collection('members').get();OWN=true;if(MEM!=='approved'){await ref.update({status:'approved'});MEM='approved';if(unsub){unsub();listen()}q=await fs.collection('members').get()}memRender(q)}catch(e){OWN=false}}
+  memPaint();
+ }
+ function memPaint(){
+  const st=$('memState');st.hidden=!MEM||MEM==='norules'||MEM==='approved'&&!OWN;
+  st.textContent=OWN?'You are the site owner.':MEM==='pending'?'Waiting for approval by the site owner.':MEM==='blocked'?'The site owner has blocked this account.':'';
+  $('ownBox').hidden=!OWN;$('setupBox').hidden=MEM!=='norules';
+ }
+ function memRender(q){
+  const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.created||0)-(a.created||0));
+  $('memList').innerHTML=rows.map(r=>`<li><span class="em">${esc(r.email||r.id)}${r.id===user.uid?' (you)':''}</span><span class="ch ${esc(r.status)}">${r.status==='approved'?'Approved':r.status==='blocked'?'Blocked':'Waiting'}</span>${r.id===user.uid?'':r.status==='approved'?`<button type="button" data-mb="${r.id}">Block</button>`:`<button type="button" class="primary" data-ma="${r.id}">Approve</button>`}</li>`).join('');
+  const n=rows.filter(r=>r.status==='pending').length;if(n&&!memRender.told){memRender.told=1;toast(`${n} account${n>1?'s':''} waiting for your approval (Profile > Users)`,5000)}
+ }
+ $('memList').addEventListener('click',async e=>{const b=e.target.closest('[data-ma],[data-mb]');if(!b||!OWN)return;b.disabled=true;
+  try{await fs.collection('members').doc(b.dataset.ma||b.dataset.mb).update({status:b.dataset.ma?'approved':'blocked'});memRender(await fs.collection('members').get())}catch(err){toast('Could not change it: '+err.message);b.disabled=false}});
+ $('copyRules').addEventListener('click',async()=>{if(!user)return;try{const t=(await (await fetch('firestore.rules',{cache:'no-store'})).text()).replace('OWNER_UID',user.uid);await navigator.clipboard.writeText(t);toast('Rules copied, with your user ID. Paste them in the Firestore rules page and Publish.',6000)}catch(e){toast('Could not copy the rules: '+e.message)}});
+ const token=()=>user?user.getIdToken():Promise.reject(new Error('signin'));
  function saveProfile(p){if(user)fs.collection('users').doc(user.uid).set(p).catch(()=>{})}
  async function saveShare(id,t,start,end){
   const d=await body(t);delete d.added;delete d.updated;delete d.deleted;
@@ -1795,7 +1848,7 @@ const sync=(()=>{
   await fs.collection('shares').doc(id).set(d);
  }
  function delShare(id){if(user)fs.collection('shares').doc(id).delete().catch(()=>{})}
- return{uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,delShare};
+ return{token,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,delShare};
 })();
 
 /* ---------- boot ---------- */

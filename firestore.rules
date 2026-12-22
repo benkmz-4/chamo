@@ -1,13 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each person can only read and write their own profile and tracks.
+    // The owner's user ID. The app's Profile > "Copy database rules" button fills it in.
+    function isOwner() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
+    // Approved users: the owner, or anyone whose members/{uid} status the owner set to "approved".
+    function approved() {
+      return isOwner() || (request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'approved');
+    }
+    // Members: each new account asks to join (status "pending"); only the owner approves, blocks or lists.
+    match /members/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create: if isOwner() || (request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['status', 'email', 'created'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email is string && request.resource.data.email.size() < 200);
+      allow update, delete: if isOwner();
+    }
+    // Each approved person can only read and write their own profile and tracks.
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid
+      allow read, write: if request.auth != null && request.auth.uid == uid && approved()
         && (request.method == 'get' || request.method == 'delete' || request.resource.data.size() < 30);
       match /tracks/{trackId} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
-        allow create, update: if request.auth != null && request.auth.uid == uid
+        allow read, delete: if request.auth != null && request.auth.uid == uid && approved();
+        allow create, update: if request.auth != null && request.auth.uid == uid && approved()
           && request.resource.data.keys().hasOnly(['name', 'added', 'updated', 'deleted', 'gz', 'gpx'])
           && request.resource.data.updated is int
           && (!('gz' in request.resource.data) || request.resource.data.gz.size() < 1000000)
@@ -20,11 +38,11 @@ service cloud.firestore {
     match /shares/{shareId} {
       allow get: if true;
       allow list: if false;
-      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid && approved()
         && request.resource.data.keys().hasOnly(['owner', 'name', 'gz', 'gpx', 'start', 'end', 'created', 'len', 'up', 'dn'])
         && (!('gz' in request.resource.data) || request.resource.data.gz.size() < 1000000)
         && (!('gpx' in request.resource.data) || request.resource.data.gpx.size() < 1000000);
-      allow update: if request.auth != null && resource.data.owner == request.auth.uid
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid && approved()
         && request.resource.data.owner == request.auth.uid
         && request.resource.data.keys().hasOnly(['owner', 'name', 'gz', 'gpx', 'start', 'end', 'created', 'len', 'up', 'dn']);
       allow delete: if request.auth != null && resource.data.owner == request.auth.uid;

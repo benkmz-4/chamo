@@ -9,3 +9,6 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "261281695018",
   appId: "1:261281695018:web:c6251d539ca72f509f0a53"
 };
+
+// Address of the site backend (Cloudflare Worker) that holds the API keys. Empty = each user pastes their own keys in Profile.
+window.ST_API = "";
