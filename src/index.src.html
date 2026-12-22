@@ -124,6 +124,13 @@ button.link{background:none;border:0;color:var(--acc);padding:4px 0;min-height:3
 .filt{display:grid;gap:4px;margin-bottom:8px}
 .filt input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 12px;width:100%}
 label.ctl.small{min-height:34px;font-size:14px;color:var(--mute)}
+#tracks li.r{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tracks li.r.dragging{opacity:.35}
+#tracks li.drop{outline:2px dashed var(--acc);outline-offset:2px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent)!important}
+#tracks li.gh.tmp .fold{color:var(--acc)}
+.dragGhost{position:fixed;z-index:3000;pointer-events:none;background:var(--panel);color:var(--ink);border-radius:10px;box-shadow:0 6px 20px #0005;padding:8px 12px;font-size:14px;font-weight:600;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-130%)}
+dialog#grpDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(340px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+#grpName{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 12px;width:100%;margin:4px 0 12px}
 li.gh{display:flex!important;align-items:center;gap:6px;border:0!important;padding:6px 0 0!important;cursor:default!important}
 .gh .fold{background:none;border:0;min-height:36px;padding:2px 6px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-start;text-align:left}
 .gh .fold::before{content:"▾";display:inline-block;transition:transform .15s;color:var(--mute)}
@@ -441,6 +448,12 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
   <p id="garMsg" class="note"></p>
  </details>
 </dialog>
+<dialog id="grpDlg" aria-labelledby="grpTitle">
+ <div class="dlgHead"><h2 id="grpTitle">New group</h2><button id="grpClose" type="button" aria-label="Close">✕</button></div>
+ <p id="grpWho" class="note" style="margin-top:0"></p>
+ <input id="grpName" list="groups" placeholder="Group name (e.g. Chablais)" aria-label="Group name" autocomplete="off">
+ <div class="goBtns"><button id="grpCancel" type="button">Cancel</button><button id="grpOk" type="button" class="primary">Move</button></div>
+</dialog>
 <dialog id="beraDlg" aria-labelledby="beraTitle">
  <div class="dlgHead"><h2 id="beraTitle">Mountain conditions</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
  <div id="condTabs" class="seg" role="tablist"><button type="button" data-t="aval" class="on">Avalanche</button><button type="button" data-t="snow">Snow</button><button type="button" data-t="wx">Weather</button></div>
@@ -505,7 +518,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-29';
+const APPV='2026.12.22-30';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -691,6 +704,44 @@ $('tracks').addEventListener('click',e=>{
  if(e.target.closest('.eye')){t.visible=!t.visible;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);list();return}
  select(t.id,true);
 });
+/* ---------- drag a route onto a group (mouse: drag; touch: press and hold, then drag) ---------- */
+function setGroup(t,folder){folder=(folder||'').trim();if((t.folder||'')===folder)return;
+ try{const x=new DOMParser().parseFromString(t.gpx,'application/xml'),root=x.documentElement,G=root.namespaceURI;
+  let md=[...root.children].find(e=>e.localName==='metadata');if(!md){md=x.createElementNS(G,'metadata');root.insertBefore(md,root.firstElementChild)}
+  let ex=[...md.children].find(e=>e.localName==='extensions');let g=x.getElementsByTagNameNS(NS,'group')[0];
+  if(folder){if(!ex){ex=x.createElementNS(G,'extensions');md.appendChild(ex)}if(!g){g=x.createElementNS(NS,'st:group');ex.appendChild(g)}g.textContent=folder}
+  else if(g){g.remove();if(ex&&!ex.children.length)ex.remove()}
+  t.gpx=new XMLSerializer().serializeToString(x)}catch(e){t.gpx=toGPX(t.name,folder,t.pts)}
+ t.folder=folder;t.updated=Date.now();save(t);sync.push(t);if(folder&&fold.delete(folder))ls.set('fold',[...fold]);list();toast(folder?`Moved to ${folder}`:'Removed from its group')}
+{const ul=$('tracks'),sc=$('scroll');let D=null,suppress=false,grpFor=null;
+ const tgtAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('#tracks li.gh')};
+ function begin(){const t=T.get(D.id);if(!t)return cancel();D.on=true;D.li.classList.add('dragging');
+  const g=document.createElement('div');g.className='dragGhost';g.textContent=t.name;document.body.appendChild(g);D.g=g;
+  const have=new Set([...ul.querySelectorAll('li.gh')].map(l=>l.dataset.g));const add=(k,label)=>{const li=document.createElement('li');li.className='gh tmp';li.dataset.g=k;li.innerHTML=`<button class="fold" type="button">${label}</button>`;ul.appendChild(li)};
+  if(!have.has('')&&t.folder)add('','No group');add('\u0000new','＋ New group…');
+  if(navigator.vibrate)navigator.vibrate(15);move(D.x,D.y)}
+ function move(x,y){D.x=x;D.y=y;if(!D.on)return;D.g.style.left=x+'px';D.g.style.top=y+'px';const tg=tgtAt(x,y);if(tg!==D.tg){if(D.tg)D.tg.classList.remove('drop');D.tg=tg;if(tg)tg.classList.add('drop')}
+  const r=sc.getBoundingClientRect();clearInterval(D.as);const v=y<r.top+40?-8:y>r.bottom-40?8:0;if(v)D.as=setInterval(()=>{sc.scrollTop+=v;const t2=tgtAt(D.x,D.y);if(t2!==D.tg){if(D.tg)D.tg.classList.remove('drop');D.tg=t2;if(t2)t2.classList.add('drop')}},16)}
+ function cancel(){if(!D)return;clearTimeout(D.hold);clearInterval(D.as);if(D.g)D.g.remove();if(D.li)D.li.classList.remove('dragging');ul.querySelectorAll('li.tmp').forEach(l=>l.remove());ul.querySelectorAll('li.drop').forEach(l=>l.classList.remove('drop'));D=null}
+ function finish(){const d=D;if(!d)return;const tg=d.tg,t=T.get(d.id);const wasOn=d.on;cancel();if(!wasOn||!t)return;suppress=true;setTimeout(()=>suppress=false,350);if(!tg)return;
+  const k=tg.dataset.g;if(k==='\u0000new'){grpFor=t;$('grpWho').textContent=t.name;$('grpName').value='';$('grpDlg').showModal();setTimeout(()=>$('grpName').focus(),50);return}setGroup(t,k)}
+ ul.addEventListener('pointerdown',e=>{if(D||e.button>0)return;const li=e.target.closest('li.r');if(!li||e.target.closest('.eye'))return;
+  D={id:li.dataset.id,li,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false,pid:e.pointerId};
+  if(D.touch)D.hold=setTimeout(()=>{if(D&&!D.on)begin()},380)});
+ addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.pid)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0,far=dx*dx+dy*dy>64;
+  if(!D.on){if(D.touch){if(far)cancel();return}if(far)begin()}move(e.clientX,e.clientY)});
+ addEventListener('pointerup',e=>{if(D&&e.pointerId===D.pid)finish()});
+ addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.pid&&!D.on)cancel()});
+ /* touch: once dragging, keep the list from scrolling and follow the finger with touch events (iOS may cancel pointer events) */
+ ul.addEventListener('touchmove',e=>{if(D&&D.on){e.preventDefault();const t=e.touches[0];move(t.clientX,t.clientY)}},{passive:false});
+ ul.addEventListener('touchend',e=>{if(D&&D.on){e.preventDefault();finish()}},{passive:false});
+ ul.addEventListener('contextmenu',e=>{if(D)e.preventDefault()});
+ ul.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault()}},true);
+ const grpClose=()=>{$('grpDlg').close();grpFor=null};
+ $('grpClose').addEventListener('click',grpClose);$('grpCancel').addEventListener('click',grpClose);
+ const grpOk=()=>{const n=$('grpName').value.trim();if(!n){$('grpName').focus();return}const t=grpFor;grpClose();if(t)setGroup(t,n)};
+ $('grpOk').addEventListener('click',grpOk);$('grpName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();grpOk()}});
+}
 const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
 function delTrack(t){
  removeLocal(t.id);sync.del(t);
