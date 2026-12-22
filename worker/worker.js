@@ -46,7 +46,8 @@ function cors(req) {
 }
 const json = (req, status, body) => new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
 
-// Built-in route companion. The first model that is available answers.
+// Built-in route companion. The owner's switch in the app sets "ai" on every members/{uid} document (users can't change theirs);
+// it is read again for each question, so turning it off works at once. The first model that is available answers.
 const AI_MODELS = ['@cf/openai/gpt-oss-120b', '@cf/mistralai/mistral-small-3.1-24b-instruct'];
 const AI_PER_DAY = 15; // questions per user per UTC day, so one person can't use up everyone's allowance
 const AI_MAX_CHARS = 40000; // whole conversation, route data included
@@ -97,10 +98,10 @@ function payload(tok) {
 }
 
 // Firestore checks the token itself: a forged or expired token is refused, and the rules let a user read only their own members doc.
-async function check(tok) {
+async function check(tok, fresh) {
   const now = Date.now() / 1000;
   const c = seen.get(tok);
-  if (c && c.until > now) return c;
+  if (c && c.until > now && !fresh) return c;
   const p = payload(tok);
   if (!p || !p.user_id || p.aud !== PROJECT || !(p.exp > now)) return { ok: false, why: 'signin' };
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/members/${encodeURIComponent(p.user_id)}`, { headers: { Authorization: 'Bearer ' + tok } });
@@ -109,7 +110,7 @@ async function check(tok) {
   else if (r.ok) {
     const d = await r.json();
     const st = d.fields && d.fields.status && d.fields.status.stringValue;
-    res = { ok: st === 'approved', why: st === 'approved' ? '' : st === 'blocked' ? 'blocked' : 'pending', uid: p.user_id };
+    res = { ok: st === 'approved', why: st === 'approved' ? '' : st === 'blocked' ? 'blocked' : 'pending', uid: p.user_id, ai: !(d.fields && d.fields.ai && d.fields.ai.booleanValue === false) };
   } else res = { ok: false, why: 'pending' };
   res.until = Math.min(p.exp, now + (res.ok ? 600 : 60));
   if (seen.size > 500) seen.clear();
@@ -135,13 +136,14 @@ export default {
     const auth = req.headers.get('Authorization') || '';
     const tok = auth.startsWith('Bearer ') ? auth.slice(7) : '';
     if (!tok) return json(req, 401, { st: 'signin', error: 'Sign in first.' });
-    const who = await check(tok);
+    const isAi = url.pathname === '/ai/chat';
+    const who = await check(tok, isAi);
     if (!who.ok) return json(req, who.why === 'signin' ? 401 : 403, { st: who.why, error: who.why === 'signin' ? 'Sign in again.' : who.why === 'blocked' ? 'This account is blocked.' : 'Waiting for approval by the owner.' });
 
     if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY, strava: !!(env.STRAVA_ID && env.STRAVA_SECRET), ai: !!env.AI });
 
     // Route companion: POST /ai/chat {messages:[{role, content}]} -> {text, model, cut, left}
-    if (url.pathname === '/ai/chat' && req.method === 'POST') return aiChat(req, env, who.uid);
+    if (isAi && req.method === 'POST') return who.ai ? aiChat(req, env, who.uid) : json(req, 403, { code: 'owneroff', error: 'The site owner has turned the companion off.' });
 
     // Strava: swap an authorization code or a refresh token for tokens (needs the app secret), revoke, and relay API reads.
     if (url.pathname.startsWith('/strava/')) {
