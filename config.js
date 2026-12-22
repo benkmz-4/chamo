@@ -11,4 +11,4 @@ window.FIREBASE_CONFIG = {
 };
 
 // Address of the site backend (Cloudflare Worker) that holds the API keys. Empty = each user pastes their own keys in Profile.
-window.ST_API = "";
+window.ST_API = "https://misty-king-2118.slope-tracks-app.workers.dev";
