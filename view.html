@@ -735,7 +735,7 @@ footer a{color:inherit}
 </style>
 </head>
 <body>
-<aside id="side"><a id="backApp" href="./" hidden>‹ Retour à Chamo</a><div class="brand"><img src="logo-96.png" alt=""><b>CHAMO</b><span>· itinéraire partagé</span></div><div id="body"><p id="msg">Chargement de l'itinéraire…</p></div></aside>
+<aside id="side"><a id="backApp" href="./">‹ Chamo</a><div class="brand"><img src="logo-96.png" alt=""><b>CHAMO</b><span>· itinéraire partagé</span></div><div id="body"><p id="msg">Chargement de l'itinéraire…</p></div></aside>
 <div id="map" style="position:relative"><div class="lt"><button id="slopeBtn" type="button" aria-pressed="true">Pentes</button></div></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -918,6 +918,6 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
 }
 </script>
 <script>(()=>{const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let ref=false;try{ref=document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
-if(sa||ref){const a=document.getElementById('backApp');a.hidden=false;a.addEventListener('click',e=>{if(ref&&history.length>1){e.preventDefault();history.back()}})}})()</script>
+{const a=document.getElementById('backApp');a.textContent=sa||ref?'‹ Retour à Chamo':'Ouvrir Chamo';a.addEventListener('click',e=>{if(ref&&history.length>1){e.preventDefault();history.back()}})}})()</script>
 </body>
 </html>
