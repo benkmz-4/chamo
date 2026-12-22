@@ -911,6 +911,9 @@ label.sw.mtbR{grid-template-columns:1fr auto;padding:9px 0;border-bottom:1px sol
 .mtbCard a{color:inherit}.legend i.xp{box-shadow:0 0 0 1px var(--mute)}
 #north{top:116px}#north svg{transition:transform .1s linear}#north.follow{color:#007d75;box-shadow:0 0 0 2px #007d75 inset,0 1px 4px #0003}
 @media(min-width:761px){#north{top:116px!important}}
+#d3{top:168px;font:700 14px/1 var(--hfont,system-ui)}#d3.busy{opacity:.6}
+#map3d{position:absolute;inset:0;z-index:450;background:#cfe0ea;cursor:default}#map3d[hidden]{display:none}
+#map3d .maplibregl-marker .leaflet-marker-icon{position:static!important;transform:none!important;margin:0!important}
 #menu{top:12px;left:12px;right:auto;display:none}
 #sideClose{display:none;position:absolute;right:12px;top:12px;min-height:36px;padding:2px 12px}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:1300;background:#13202b;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;font-size:14px;box-shadow:0 6px 20px #0005}
@@ -946,6 +949,7 @@ label.sw.mtbR{grid-template-columns:1fr auto;padding:9px 0;border-bottom:1px sol
  #acctFab{top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
  #beraFab{top:calc(max(12px,env(safe-area-inset-top)) + 104px)}
  #north{top:calc(max(12px,env(safe-area-inset-top)) + 156px)}
+ #d3{top:calc(max(12px,env(safe-area-inset-top)) + 208px)}
  #pbtns{right:44px;gap:4px}#pbtns button{padding:2px 9px}
  #ptip{top:46px;right:12px;font-size:12px}
  #profile{height:205px!important}
@@ -1079,7 +1083,7 @@ li.gh{padding:14px 0 4px!important;border-bottom:1px solid var(--line)!important
    </section>
    <section data-tab="offline" hidden>
    <h2>Offline</h2>
-   <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
+   <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown), plus the terrain for the 3D view, on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
    <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
    <div class="row" style="margin-top:6px">
     <button id="dlTrack" disabled>Save around selected track</button>
@@ -1213,6 +1217,7 @@ li.gh{padding:14px 0 4px!important;border-bottom:1px solid var(--line)!important
    </div>
   </div>
   <button id="north" class="fab" type="button" aria-label="Map orientation: tap for north up, tap again to follow where you face" title="North up / follow my direction"><svg id="needle" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#e3035b"/><path d="M12 22l-4-10h8z" fill="currentColor" opacity=".55"/></svg></button>
+  <button id="d3" class="fab" type="button" aria-pressed="false" aria-label="3D view" title="3D view">3D</button>
   <div id="pickBar" hidden><span>Tap the map where the webcam is.</span><button id="pickCancel" type="button">Cancel</button></div>
   <div id="saveFrame" hidden></div>
   <div id="saveBar" hidden><div id="sbInfo"></div><div class="sbBtns"><button id="sbCancel" type="button">Cancel</button><button id="sbGo" type="button" class="primary">Save offline</button></div></div>
@@ -4203,11 +4208,33 @@ const SRC={
  slope:ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN','image/png',16),
  rando:ign('TRACES.RANDO.HIVERNALE','image/png',16),
  pistes:{url:(z,x,y)=>`https://tiles.opensnowmap.org/pistes/${z}/${x}/${y}.png`,maxN:17,attr:'Pistes © <a href="https://www.opensnowmap.org">OpenSnowMap</a>, data © OpenStreetMap contributors',offline:false},
- otm:{url:(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,maxN:17,attr:'© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), © OpenStreetMap contributors',offline:false}
+ otm:{url:(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,maxN:17,attr:'© <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), © OpenStreetMap contributors',offline:false},
+ /* terrain heights for the 3D view, stored as Terrarium PNG tiles: height = R*256 + G + B/256 - 32768 */
+ dem:{get:(z,x,y,sig)=>demTile(z,x,y,sig),maxN:14,offline:true}
 };
+/* IGN RGE ALTI heights (France, plus the edge of its neighbours). Pixels IGN does not cover come from the open Terrain Tiles on AWS (about 25 m in Europe). */
+async function demTile(z,x,y,signal){
+ const timed=async(u,ms)=>{const c=new AbortController(),stop=()=>c.abort(),t=setTimeout(stop,ms);if(signal)signal.addEventListener('abort',stop);
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('Heights: '+r.status);return await r.blob()}finally{clearTimeout(t);if(signal)signal.removeEventListener('abort',stop)}};
+ const W=20037508.342789244,s=2*W/2**z,bb=[-W+x*s,W-(y+1)*s,-W+(x+1)*s,W-y*s].join(',');
+ const aws=()=>timed(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,15000);
+ let h=null;
+ try{const b=await timed(`https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES&STYLES=&CRS=EPSG:3857&BBOX=${bb}&WIDTH=256&HEIGHT=256&FORMAT=image/x-bil;bits=32`,12000);if(b.size===262144)h=new Float32Array(await b.arrayBuffer())}
+ catch(e){if(signal&&signal.aborted)throw e}
+ if(!h)return aws();
+ const bad=v=>!(v>-500&&v<9000);let gaps=false;for(let i=0;i<h.length;i++)if(bad(h[i])){gaps=true;break}
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const cx=cv.getContext('2d',{willReadFrequently:true});
+ if(gaps){const im=await createImageBitmap(await aws(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});cx.drawImage(im,0,0)}
+ const d=cx.getImageData(0,0,256,256),q=d.data;
+ for(let i=0,k=0;i<h.length;i++,k+=4){if(bad(h[i]))continue;const v=Math.round((h[i]+32768)*8)/8;q[k]=v>>8;q[k+1]=v&255;q[k+2]=(v%1)*256;q[k+3]=255} /* 12.5 cm steps keep the files small */
+ cx.putImageData(d,0,0);return new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error('Heights: could not store')),'image/png'));
+}
+const netTile=(s,z,x,y,signal)=>SRC[s].get?SRC[s].get(z,x,y,signal):fetch(SRC[s].url(z,x,y),{signal}).then(r=>{if(!r.ok)throw new Error(s+': '+r.status);return r.blob()});
+let in3D=false; /* while the 3D view is open the hidden 2D map loads no tiles */
 const Cached=L.GridLayer.extend({
  createTile(c,done){
   const img=document.createElement('img');img.alt='';img.setAttribute('role','presentation');
+  if(in3D){setTimeout(()=>done(null,img),0);return img}
   const src=SRC[this.options.src],cz=c.z+(this.options.zoomOffset||0),k=this.options.src+'/'+cz+'/'+c.x+'/'+c.y;
   img.onload=()=>{if(img._u)URL.revokeObjectURL(img._u);done(null,img)};
   img.onerror=()=>{img.style.visibility='hidden';done(null,img)};
@@ -4524,6 +4551,7 @@ const tileRange=(b,z)=>{const n=2**z,lx=l=>Math.floor((l+180)/360*n),ly=l=>{cons
 function plan(boxes,maxz){
  const want=new Set();const srcs=[ $('base').value==='otm'?'plan':$('base').value,'slope'];if($('randoOn').checked)srcs.push('rando');
  for(const s of srcs){const top=Math.min(maxz,SRC[s].maxN);for(let z=10;z<=top;z++)for(const b of boxes){const r=tileRange(b,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)want.add(s+'/'+z+'/'+x+'/'+y)}}
+ for(let z=10;z<=SRC.dem.maxN;z++)for(const b of boxes){const r=tileRange(b,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)want.add('dem/'+z+'/'+x+'/'+y)} /* heights for the 3D view */
  return[...want];
 }
 let busy=false;
@@ -4535,7 +4563,7 @@ async function download(boxes,label){
  const todo=[];for(const k of keys){if(await tilesHas(k)===undefined)todo.push(k);else done++}
  const tick=()=>{$('prog').firstChild.style.width=(done/keys.length*100)+'%';info.textContent=`${label}: ${done} / ${keys.length} tiles${fail?`, ${fail} failed`:''} · ${(bytes/1048576).toFixed(1)} MB new`};
  tick();let i=0;
- const worker=async()=>{while(i<todo.length){const k=todo[i++];const[s,z,x,y]=k.split('/');try{const r=await fetch(SRC[s].url(+z,+x,+y));if(!r.ok)throw 0;const b=await r.blob();bytes+=b.size;await tilesPut(k,b);got++}catch(e){fail++}done++;if(done%10==0)tick()}};
+ const worker=async()=>{while(i<todo.length){const k=todo[i++];const[s,z,x,y]=k.split('/');try{const b=await netTile(s,+z,+x,+y);bytes+=b.size;await tilesPut(k,b);got++}catch(e){fail++}done++;if(done%10==0)tick()}};
  await Promise.all(Array.from({length:6},worker));tick();
  info.textContent+=fail?' · Some tiles failed, run it again to retry.':' · Done, available offline.';
  busy=false;$('dlView').disabled=false;$('dlTrack').disabled=!sel;storeInfo();
@@ -5879,7 +5907,113 @@ const MTB=(()=>{
  return{loaded,picks,state,show,hide,ensure};
 })();
 
-window.__st={T,MTB,analyse,parseGPX,addFiles,HEAT,map,claudeText,sync,kvGet,kvPut,list:list_,stvLoad,get sel(){return sel}};
+/* ---------- 3D view (MapLibre GL JS, vendor/maplibre/, loaded only when needed) ---------- */
+/* Leaflet stays the source of truth: the 3D map copies its position, tile layers, lines, dots and markers, and sends taps and moves back to it. */
+const D3=(()=>{
+ const DIR=new URL('vendor/maplibre/',location.href).href,box=document.createElement('div');box.id='map3d';box.hidden=true;map.getContainer().appendChild(box);
+ for(const ev of ['mousedown','pointerdown','touchstart','wheel','click','dblclick','contextmenu'])box.addEventListener(ev,e=>e.stopPropagation()); /* the 2D map underneath must not react */
+ const CREDIT='3D heights © IGN, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles sources</a>';
+ let gl=null,m=null,ready=false,busyOn=false,syncing=false,ids=new Map(),marks=new Map(),failT=0;
+ const lib=()=>gl||(gl=(async()=>{
+  if(!$('mlCss')){const l=document.createElement('link');l.id='mlCss';l.rel='stylesheet';l.href=DIR+'maplibre-gl.css';document.head.appendChild(l)}
+  const g=await import(DIR+'maplibre-gl.mjs');g.setWorkerUrl(DIR+'maplibre-gl-worker.mjs');
+  g.addProtocol('chamo',async(q,ac)=>{
+   const[s,z,x,y]=q.url.slice(8).split('/');
+   if(s==='heat'){const cv=heatLayer.createTile(Object.assign(L.point(+x,+y),{z:+z}));return{data:await createImageBitmap(cv)}}
+   let b=SRC[s].offline?await tilesGet([s,z,x,y].join('/')).catch(()=>null):null;
+   if(!b)b=await netTile(s,+z,+x,+y,ac.signal);
+   return{data:await b.arrayBuffer()}});
+  return g})().catch(e=>{gl=null;throw e}));
+ const norm=b=>((b%360)+360)%360,far=(a,b)=>Math.abs(((a-b+540)%360)-180);
+ const cam=()=>{const c=map.getCenter();return{center:[c.lng,c.lat],zoom:map.getZoom()-1,bearing:-map.getBearing()}}; /* MapLibre counts zoom for 512 px tiles */
+ const raster=(s,max,extra)=>({type:'raster',tiles:['chamo://'+s+'/{z}/{x}/{y}'],tileSize:256,maxzoom:max,...extra});
+ /* tile layers: base, slope, ski routes, pistes, heatmap */
+ const tiles=()=>[['base',$('base').value,1],['rando','rando',map.hasLayer(over.rando)],['slope','slope',map.hasLayer(slope)?+$('slopeOp').value:0],['pistes','pistes',map.hasLayer(over.pistes)],['heat','heat',map.hasLayer(heatLayer)]];
+ let heatSig='';
+ function layers(){if(!ready)return;
+  for(const[id,s,op]of tiles()){const src=m.getSource(id),want=op?'chamo://'+s+'/{z}/{x}/{y}':'';
+   const sig=id==='heat'?[...heatTypes].join()+HEAT.length:'';
+   if(src&&(!want||src.tiles[0]!==want||id==='heat'&&sig!==heatSig)){m.removeLayer(id);m.removeSource(id)}
+   if(!want)continue;if(id==='heat')heatSig=sig;
+   if(!m.getSource(id)){m.addSource(id,raster(s,id==='heat'?17:SRC[s].maxN));const order=['base','rando','slope','pistes','heat','areas'];m.addLayer({id,type:'raster',source:id,paint:{'raster-fade-duration':150}},order.slice(order.indexOf(id)+1).find(k=>m.getLayer(k)))}
+   m.setPaintProperty(id,'raster-opacity',+op)}
+ }
+ /* every line, area and dot drawn on the 2D map */
+ const under=l=>l.options.pane==='mtb'?0:1;
+ function vectors(){if(!ready)return;
+  const F=[],D=[],seen=new Set(),pt=q=>[+q.lng.toFixed(6),+q.lat.toFixed(6)];ids=new Map();const all=[];
+  map.eachLayer(l=>all.push(l));all.sort((a,b)=>under(a)-under(b)||L.stamp(a)-L.stamp(b));
+  for(const l of all){const o=l.options,id=L.stamp(l);
+   if(l instanceof L.Marker){mark(l,id);seen.add(id);continue}
+   if(l instanceof L.Circle)continue;
+   if(l instanceof L.CircleMarker){const q=l.getLatLng();D.push({type:'Feature',properties:{r:o.radius,c:o.color,w:o.weight,f:o.fillColor||o.color},geometry:{type:'Point',coordinates:pt(q)}});if(!l._d3){l._d3=1;l.on('move',soon)}continue}
+   if(!(l instanceof L.Polyline))continue;
+   const tap=!!o.interactive,hidden=o.opacity<.01,ll=l.getLatLngs();if(tap)ids.set(id,l);
+   if(l instanceof L.Polygon){F.push({type:'Feature',properties:{k:'a',c:o.fillColor||o.color,o:o.fill===false?0:o.fillOpacity},geometry:{type:'Polygon',coordinates:(Array.isArray(ll[0])?ll:[ll]).map(r=>[...r,r[0]].map(pt))}});if(o.stroke===false)continue}
+   const line=(Array.isArray(ll[0])?ll:[ll]).map(r=>r.map(pt)).filter(r=>r.length>1);if(!line.length)continue;
+   F.push({type:'Feature',properties:{k:hidden?'h':'l',i:tap?id:0,n:F.length,c:o.color,w:o.weight,o:hidden?0:o.opacity},geometry:{type:'MultiLineString',coordinates:line}})}
+  for(const[id,k]of marks)if(!seen.has(id)){k.ob.disconnect();k.m.remove();marks.delete(id)}
+  m.getSource('vec').setData({type:'FeatureCollection',features:F});m.getSource('dots').setData({type:'FeatureCollection',features:D})}
+ /* markers (webcams, my position): a live copy of the 2D icon */
+ function mark(l,id){if(marks.has(id)){marks.get(id).move();return}const src=l.getElement();if(!src)return;
+  const el=document.createElement('div');el.style.cursor=l.options.interactive===false?'':'pointer';const copy=()=>{const c=src.cloneNode(true);c.removeAttribute('id');c.style.opacity='';el.replaceChildren(c)};copy();
+  const at=l.getLatLng(),k={m:new gl_.Marker({element:el}).setLngLat([at.lng,at.lat]).addTo(m),move(){const q=l.getLatLng();k.m.setLngLat([q.lng,q.lat])}};
+  k.ob=new MutationObserver(copy);k.ob.observe(src,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  if(l.options.interactive!==false)el.addEventListener('click',()=>l.fire('click',{latlng:l.getLatLng()}));
+  l.on('move',()=>{if(marks.get(id)===k)k.move()});marks.set(id,k)}
+ let gl_=null,vt=0;const soon=()=>{if(!in3D||vt)return;vt=setTimeout(()=>{vt=0;vectors()},60)};
+ let lt=0;const all=()=>{if(!in3D||lt)return;lt=setTimeout(()=>{lt=0;layers();soon()},0)};
+ map.on('layeradd layerremove',e=>{if(in3D)e.layer instanceof L.GridLayer?all():soon()});
+ map.on('zoomend',()=>{if(in3D&&$('mtbOn').checked)soon()}); /* trail widths follow the zoom */
+ $('slopeOp').addEventListener('input',all);$('heatTypes').addEventListener('change',all);
+ /* positions: 3D to 2D when a gesture ends, 2D to 3D when the app moves the map (open a route, locate me, north button) */
+ function to2D(){if(!ready||syncing||busyOn)return;const c=m.getCenter(),b=norm(-m.getBearing());syncing=true;
+  try{if(far(map.getBearing(),b)>.05)map.setBearing(b);map.setView([c.lat,c.lng],Math.min(19,m.getZoom()+1),{animate:false})}finally{syncing=false}}
+ function to3D(){if(!ready||syncing)return;const c=cam(),n=m.getCenter(),p=m.project(c.center),q=m.project(n);
+  if(Math.hypot(p.x-q.x,p.y-q.y)<2&&Math.abs(c.zoom-m.getZoom())<.02&&far(c.bearing,m.getBearing())<.5)return;m.easeTo({...c,duration:500})}
+ map.on('moveend',()=>{if(in3D)to3D()});map.on('rotate',()=>{if(in3D&&!syncing&&ready)m.easeTo({bearing:-map.getBearing(),duration:120})});
+ function tap(e){const p=e.point,R=10,hit=m.queryRenderedFeatures([[p.x-R,p.y-R],[p.x+R,p.y+R]],{layers:['lines','hits']}).filter(f=>f.properties.i&&ids.has(f.properties.i)).sort((a,b)=>b.properties.n-a.properties.n)[0];
+  const ll=L.latLng(e.lngLat.lat,e.lngLat.lng);if(hit)ids.get(hit.properties.i).fire('click',{latlng:ll});else map.fire('click',{latlng:ll,layerPoint:map.latLngToLayerPoint(ll),containerPoint:L.point(p.x,p.y)})}
+ const paint=()=>{$('d3').classList.toggle('on',in3D);$('d3').classList.toggle('busy',busyOn);$('d3').setAttribute('aria-pressed',in3D);$('d3').textContent=in3D?'2D':'3D';$('d3').title=in3D?'Back to the flat map':'3D view';$('d3').setAttribute('aria-label',$('d3').title)};
+ async function open(){
+  if(in3D||busyOn)return;if(document.body.classList.contains('editing')||document.body.classList.contains('saving')||document.body.classList.contains('picking'))return;
+  busyOn=true;paint();let g;
+  try{g=gl_=await lib()}catch(e){busyOn=false;paint();toast(navigator.onLine?'The 3D view could not be loaded. Try again.':'Open the 3D view once with signal, then it also works offline.',5000);return}
+  try{
+   box.hidden=false;in3D=true;
+   m=new g.Map({container:box,...cam(),pitch:0,maxPitch:78,minZoom:5,maxZoom:18,attributionControl:false,pixelRatio:Math.min(devicePixelRatio||1,2),maxTileCacheSize:60,canvasContextAttributes:{antialias:true},
+    style:{version:8,sources:{dem:{type:'raster-dem',tiles:['chamo://dem/{z}/{x}/{y}'],tileSize:256,maxzoom:SRC.dem.maxN,encoding:'terrarium'},
+     vec:{type:'geojson',data:{type:'FeatureCollection',features:[]},tolerance:.2,maxzoom:16},dots:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+     sky:{'sky-color':'#7fb2dc','horizon-color':'#e6eff5','fog-color':'#e6eff5','fog-ground-blend':.75,'horizon-fog-blend':.6,'sky-horizon-blend':.7},
+     layers:[{id:'bg',type:'background',paint:{'background-color':'#e8e6df'}},
+      {id:'areas',type:'fill',source:'vec',filter:['==',['get','k'],'a'],paint:{'fill-color':['get','c'],'fill-opacity':['get','o']}},
+      {id:'lines',type:'line',source:'vec',filter:['==',['get','k'],'l'],layout:{'line-cap':'round','line-join':'round','line-sort-key':['get','n']},paint:{'line-color':['get','c'],'line-width':['get','w'],'line-opacity':['get','o']}},
+      {id:'hits',type:'line',source:'vec',filter:['==',['get','k'],'h'],paint:{'line-color':'#000','line-width':['get','w'],'line-opacity':0}},
+      {id:'dots',type:'circle',source:'dots',paint:{'circle-radius':['get','r'],'circle-color':['get','f'],'circle-stroke-color':['get','c'],'circle-stroke-width':['get','w'],'circle-pitch-alignment':'viewport'}}]}});
+   const mm=m;
+   m.on('error',e=>{if(e&&e.sourceId==='dem'&&Date.now()-failT>20000&&!(e.error&&e.error.name==='AbortError')){failT=Date.now();toast(navigator.onLine?'Some terrain could not be loaded.':'No saved terrain here: this part shows flat.',4000)}});
+   m.once('style.load',()=>{if(m!==mm)return;ready=true;m.setTerrain({source:'dem',exaggeration:1});layers();vectors();busyOn=false;paint();
+    m.easeTo({pitch:60,duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:1200})});
+   m.on('moveend',()=>{if(m===mm)to2D()});m.on('click',e=>{if(m===mm)tap(e)});m.on('rotate',()=>{$('needle').style.transform=`rotate(${-mm.getBearing()}deg)`});
+   map.attributionControl.addAttribution(CREDIT);paint();
+  }catch(e){busyOn=false;close();toast('This device cannot show the 3D view: '+String(e&&e.message||e).slice(0,100),6000)}
+ }
+ function close(keep2D){
+  if(!in3D)return;if(ready&&keep2D!==true){busyOn=false;to2D()}
+  in3D=false;ready=false;busyOn=false;for(const k of marks.values()){k.ob.disconnect();k.m.remove()}marks.clear();ids.clear();
+  if(m){try{m.remove()}catch(e){}m=null}box.replaceChildren();box.className='';box.hidden=true;map.attributionControl.removeAttribution(CREDIT);
+  map.eachLayer(l=>{if(l instanceof L.GridLayer)l.redraw()});northUI();lyrSync();paint()}
+ $('d3').addEventListener('click',()=>in3D?close():open());
+ /* the zoom buttons belong to the 2D map: send them to the 3D one */
+ map.zoomControl.getContainer().addEventListener('click',e=>{if(!in3D||!m)return;const a=e.target.closest('a');if(!a)return;e.preventDefault();e.stopPropagation();a.classList.contains('leaflet-control-zoom-in')?m.zoomIn():m.zoomOut()},true);
+ /* planning, saving an area and placing a webcam work on the flat map */
+ new MutationObserver(()=>{if(in3D&&['editing','saving','picking'].some(c=>document.body.classList.contains(c))){close(true);toast('Switched back to the flat map')}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ /* quietly keep a copy of the library (about 430 KB) so 3D also opens offline */
+ if(navigator.serviceWorker)setTimeout(()=>{const c=navigator.connection;if(navigator.serviceWorker.controller&&navigator.onLine&&!(c&&c.saveData))for(const f of ['maplibre-gl.css','maplibre-gl.mjs','maplibre-gl-worker.mjs'])fetch(DIR+f).catch(()=>{})},12000);
+ return{open,close,get on(){return in3D},get map(){return m},get ready(){return ready}};
+})();
+
+window.__st={T,D3,MTB,analyse,parseGPX,addFiles,HEAT,map,claudeText,sync,kvGet,kvPut,list:list_,stvLoad,get sel(){return sel}};
 if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js').then(r=>{setInterval(()=>r.update().catch(()=>{}),30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
