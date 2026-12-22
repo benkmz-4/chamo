@@ -53,3 +53,10 @@ Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmi
 ## Route planner (v32)
 
 "Draw a route" and Edit open a Komoot-style planner: tap the map to add stops, drag a stop to move it, drag the line to add a stop and reshape, undo/redo (also Ctrl/Cmd+Z), reverse, back to start, sport (Hike, Ski tour, MTB, Road bike). With "Follow trails" on, each leg between two stops is routed by [openrouteservice](https://openrouteservice.org) (free Standard plan: 2,000 routes a day, 40 a minute) with the user's own key from Profile (stored in their account, never in the repo). Without a key, offline, or with Follow trails off, stops are joined by straight lines. Editing an existing route puts a stop about every km and keeps the recorded line between stops; only the legs next to a moved or added stop are recalculated. Live stats (distance, time at your pace, climb, steepest), way types (from openrouteservice) and the elevation profile update as you edit.
+
+### Planner fixes (v33)
+- Laptop: the planner panel stops above the elevation chart.
+- Stops list: drag the ⋮⋮ handle to reorder stops; changed sections are re-routed.
+- "Which trails to follow" (Hiking paths / MTB / Road bike) only shows when Follow trails is on.
+- Opening an existing route keeps its recorded line; "Snap all sections to trails" re-routes it.
+- Profile: "Test key" checks the openrouteservice key and shows the exact error.

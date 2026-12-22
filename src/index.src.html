@@ -138,7 +138,7 @@ li.gh{display:flex!important;align-items:center;gap:6px;border:0!important;paddi
 .gh .cnt{color:var(--mute);font-weight:500}
 .gh .gvis{margin-right:0}
 .gh .fold{text-transform:uppercase;font-size:12.5px;letter-spacing:.03em;color:var(--mute)}
-#plan{position:absolute;left:12px;top:12px;bottom:12px;width:360px;z-index:650;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#plan{position:absolute;left:12px;top:12px;bottom:12px;width:360px;max-height:calc(100% - 24px);z-index:650;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 #plan[hidden]{display:none}
 #plan>*{pointer-events:auto;background:var(--panel);border-radius:16px;box-shadow:0 6px 24px #0003}
 .ptop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
@@ -150,8 +150,12 @@ label.sw.pfol{grid-template-columns:1fr auto;padding:6px 0}
 #pnMsg{margin:0 0 4px}#pnMsg button{min-height:28px;padding:2px 10px;font-size:13px;margin-left:4px}
 .pmore h4{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .pmore .erow{display:flex;gap:6px}.pmore .erow input{flex:1 1 0;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:4px 10px}
-#pnStops{list-style:none;margin:0;padding:0}#pnStops li{display:grid;grid-template-columns:26px auto 1fr 30px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+#pnStops{list-style:none;margin:0;padding:0}#pnStops li{display:grid;grid-template-columns:18px 26px auto 1fr 30px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
 #pnStops li button{border:0;background:none;min-height:28px;padding:0;color:var(--mute)}.nt{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pnStops .hd{color:var(--mute);cursor:grab;touch-action:none;letter-spacing:-3px;font-size:15px;padding:6px 0;text-align:center}#pnStops li.drag{background:var(--bg);box-shadow:0 2px 10px #0003;border-radius:8px}
+.psl{font-size:12px;color:var(--mute);margin:0 0 4px}#pnSportBox{margin-bottom:4px}#pnSportBox .seg{margin:0}#pnSportBox .seg button{font-size:13px}
+.ptop>button svg{display:block}
+.orsT{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.orsT .note{font-size:12.5px}
 .padd{display:flex;gap:6px;margin-top:8px}.padd button{flex:1;min-height:36px;font-size:13.5px}
 .wbar{display:flex;height:9px;border-radius:5px;overflow:hidden}.wlg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mute);margin-top:4px}.wlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .pbtns{display:flex;gap:6px;margin-top:8px}.pbtns button{flex:1;min-height:40px}#pnToggle{display:none}
@@ -160,6 +164,7 @@ label.sw.pfol{grid-template-columns:1fr auto;padding:6px 0}
 .sp.sm{margin:0;width:24px;height:24px;box-shadow:none;font-size:11px}
 .leaflet-marker-icon.spw{background:none;border:0}
 .spPop .leaflet-popup-content{margin:8px 10px;display:flex;gap:10px;align-items:center}.spPop button{min-height:30px;padding:2px 10px;font-size:13px;color:#c62828}
+@media(min-width:761px){body.editing #plan{bottom:auto;max-height:calc(100% - 194px)}}
 body.editing #app{grid-template-columns:1fr}body.editing #side{display:none}
 body.editing .fab,body.editing #pbtns,body.editing #pclose{display:none!important}
 body.editing #toast{top:auto;bottom:24px}
@@ -267,7 +272,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  #profile{height:180px}
  #plan{left:0;right:0;top:0;bottom:0;width:auto;gap:0;justify-content:space-between}
  .ptop{margin:max(8px,env(safe-area-inset-top)) 8px 0;padding:6px 8px;flex-wrap:nowrap}
- .ptop #pnTitle{display:none}.ptop .seg{order:0;flex:1;margin:0}.ptop .seg button{font-size:12.5px;padding:2px}
+ .ptop #pnTitle{font-size:16px}
  .pbody{border-radius:18px 18px 0 0!important;max-height:62%;padding:10px 12px 10px}
  .pmore{display:none}#plan.open .pmore{display:block}#pnToggle{display:block}
  body.editing #profile{height:150px!important}
@@ -327,11 +332,11 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
   <div id="map"></div>
   <div id="plan" hidden>
    <div class="ptop"><button id="pnClose" type="button" aria-label="Close without saving">✕</button><b id="pnTitle">Plan a route</b>
-    <div id="pnSport" class="seg" role="tablist"><button type="button" data-s="hike">Hike</button><button type="button" data-s="ski">Ski tour</button><button type="button" data-s="mtb">MTB</button><button type="button" data-s="road">Road<span class="rb"> bike</span></button></div>
-    <button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)">↶</button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)">↷</button></div>
+    <button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button></div>
    <div class="pbody">
     <div id="pnStats" class="pstats"></div>
-    <label class="sw pfol"><span class="tx"><b>Follow trails</b><small>Off: straight lines (off-piste, no signal)</small></span><input id="pnFollow" type="checkbox"></label>
+    <label class="sw pfol"><span class="tx"><b>Follow trails</b><small id="pnFolSub">Off: straight lines between stops (off-piste)</small></span><input id="pnFollow" type="checkbox"></label>
+    <div id="pnSportBox"><div class="psl">Which trails to follow</div><div id="pnSport" class="seg" role="tablist"><button type="button" data-s="hike">Hiking paths</button><button type="button" data-s="mtb">MTB</button><button type="button" data-s="road">Road bike</button></div></div>
     <p id="pnMsg" class="note" hidden></p>
     <div class="pmore">
      <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group" aria-label="Group"></div>
@@ -447,7 +452,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  <div class="pace"><label>Météo-France API key<span><input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
  <p class="note">Needed for the BERA button. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
  <h3 class="dh">Route planner</h3>
- <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
+ <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div><div class="orsT"><button id="pOrsTest" type="button" class="ghost">Test key</button><span id="pOrsRes" class="note"></span></div>
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
@@ -542,7 +547,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-32';
+const APPV='2026.12.22-33';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -979,6 +984,9 @@ const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k]};
 paintProf();
 const profDirty=()=>Object.entries(PF).some(([id,k])=>String($(id).value).trim()!==String(PROF[k]));
 for(const id of Object.keys(PF))$(id).addEventListener('input',()=>{$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
+$('pOrsTest').addEventListener('click',async()=>{const k=$('pOrs').value.trim(),o=$('pOrsRes');if(!k){o.textContent='Paste a key first.';return}
+ o.textContent='Testing…';try{const r=await orsRoute({lat:45.9046,lng:6.4239},{lat:45.9070,lng:6.4300},'hike',k);routeCache.clear();o.textContent=`✓ Works: trail found (${r.pts.length} points).`}
+ catch(e){o.textContent=e.status===401||e.status===403?'✕ Key refused ('+e.status+'). Copy it again from account.heigit.org.':e instanceof TypeError?'✕ Could not reach openrouteservice (blocked or offline): '+e.message:'✕ '+String(e.message).slice(0,120)}});
 $('pSave').addEventListener('click',()=>{
  const next={...PROF};
  for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
@@ -1505,7 +1513,7 @@ camRender();
 
 /* ---------- route planner (Komoot-style): stops, drag the line to reshape, trail snapping via openrouteservice ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);
-const SPORTS={hike:{ors:'foot-hiking',label:'Hike'},ski:{ors:'foot-hiking',label:'Ski tour'},mtb:{ors:'cycling-mountain',label:'MTB'},road:{ors:'cycling-road',label:'Road bike'}};
+const SPORTS={hike:{ors:'foot-hiking',label:'Hiking paths'},mtb:{ors:'cycling-mountain',label:'MTB'},road:{ors:'cycling-road',label:'Road bike'}};
 const WAY={4:'path',7:'path',8:'path',5:'track',1:'road',2:'road',3:'road',6:'cycle'};
 const WAYC={path:['Path','#7b5e3b'],track:['Track','#b89b72'],road:['Road','#8e9aa3'],cycle:['Cycleway','#5aa0c8'],other:['Other','#c9c2b4'],off:['Straight line','#e0d3bd'],rec:['Recorded','#a7b4bd']};
 const routeCache=new Map();let legTok=0;
@@ -1514,15 +1522,15 @@ const lineLeg=(a,b)=>({mode:'line',pts:[[a.lat,a.lng,NaN],[b.lat,b.lng,NaN]],way
 function joinPts(){const out=[];for(const lg of E.legs){const p=lg.pts;for(let i=out.length?1:0;i<p.length;i++)out.push(p[i])}if(!E.legs.length&&E.stops.length)out.push([E.stops[0].lat,E.stops[0].lng,NaN]);return out}
 const snap=()=>({stops:E.stops.map(s=>({...s})),legs:E.legs.map(l=>({...l,pts:l.pts.map(q=>q.slice()),ways:l.ways&&l.ways.map(w=>w.slice())}))});
 function pushU(){E.undo.push(snap());if(E.undo.length>60)E.undo.shift();E.redo=[]}
-async function orsRoute(a,b,sport){
+async function orsRoute(a,b,sport,key){key=key||PROF.orsKey;
  const k=SPORTS[sport].ors+'|'+llk(a)+'|'+llk(b);if(routeCache.has(k))return routeCache.get(k);
- const r=await fetch(`https://api.openrouteservice.org/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':PROF.orsKey},body:JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]})});
+ const r=await fetch(`https://api.openrouteservice.org/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':key},body:JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]})});
  let j=null;try{j=await r.json()}catch(e){}
- if(!r.ok){const m=j&&j.error&&(j.error.message||j.error)||('HTTP '+r.status);throw Object.assign(new Error(String(m)),{status:r.status,code:j&&j.error&&j.error.code})}
+ if(!r.ok){const m=j&&j.error&&(j.error.message||j.error)||j&&j.message||('HTTP '+r.status);throw Object.assign(new Error(String(m)),{status:r.status,code:j&&j.error&&j.error.code})}
  const f=j.features&&j.features[0];if(!f)throw new Error('No route');
  const pts=f.geometry.coordinates.map(c=>[c[1],c[0],c.length>2?c[2]:NaN]);pts[0]=[a.lat,a.lng,pts[0][2]];pts[pts.length-1]=[b.lat,b.lng,pts[pts.length-1][2]];
  const wt=f.properties&&f.properties.extras&&f.properties.extras.waytypes;const res={pts,ways:wt?wt.values:null};routeCache.set(k,res);return res}
-let pmSticky=false;function planMsg(t,act){pmSticky=!!t;const m=$('pnMsg');m.innerHTML=t||'';m.hidden=!t;if(act==='key'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{$('acctDlg').showModal();setTimeout(()=>$('pOrs').focus(),100)})}}
+let pmSticky=false;function planMsg(t,act){pmSticky=!!t;const m=$('pnMsg');m.innerHTML=t||'';m.hidden=!t;if(act==='key'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{$('acctDlg').showModal();setTimeout(()=>$('pOrs').focus(),100)})}if(act==='snap'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{planMsg('');snapAll()})}}
 function calcLeg(i){
  const a=E.stops[i],b=E.stops[i+1];const lg=lineLeg(a,b);E.legs[i]=lg;
  if(!E.follow)return;
@@ -1538,13 +1546,13 @@ function insertStop(li,ll){pushU();E.stops.splice(li+1,0,{lat:ll.lat,lng:ll.lng}
 function removeStop(i){pushU();const n=E.stops.length;
  if(n<=2){E.stops.splice(i,1);E.legs=[]}else if(i===0){E.stops.shift();E.legs.shift()}else if(i===n-1){E.stops.pop();E.legs.pop()}else{E.stops.splice(i,1);E.legs.splice(i-1,2,null);calcLeg(i-1)}renderPlan()}
 function restore(s){E.stops=s.stops;E.legs=s.legs;E.legs.forEach((l,i)=>{if(l.mode==='pending')calcLeg(i)});renderPlan()}
-function autoStops(t){/* an existing route: stops about every km (at most ~12), the recorded line kept between them */
- const P=t.pts,a=t.a,step=Math.max(500,a.len/12);const idx=[0];for(let i=1;i<P.length-1;i++)if(a.d[i]-a.d[idx[idx.length-1]]>=step&&a.len-a.d[i]>=step*.4)idx.push(i);idx.push(P.length-1);
+function autoStops(t){/* an existing route: a few stops (at most ~6), the recorded line kept between them */
+ const P=t.pts,a=t.a,step=Math.max(1000,a.len/6);const idx=[0];for(let i=1;i<P.length-1;i++)if(a.d[i]-a.d[idx[idx.length-1]]>=step&&a.len-a.d[i]>=step*.4)idx.push(i);idx.push(P.length-1);
  E.stops=idx.map(i=>({lat:P[i][0],lng:P[i][1]}));E.legs=[];for(let k=0;k<idx.length-1;k++)E.legs.push({mode:'fixed',pts:P.slice(idx[k],idx[k+1]+1).map(q=>q.slice()),ways:null,tok:++legTok})}
 function editStart(id){
  if(E)editEnd();
  const t=id?T.get(id):null;
- E={id,name:t?t.name:'',folder:t?(t.folder||''):'',stops:[],legs:[],undo:[],redo:[],sport:ls.get('planSport','hike'),follow:ls.get('planFollow',true),open:false};
+ E={id,name:t?t.name:'',folder:t?(t.folder||''):'',stops:[],legs:[],undo:[],redo:[],sport:SPORTS[ls.get('planSport','hike')]?ls.get('planSport','hike'):'hike',follow:ls.get('planFollow',true),open:false};
  if(t&&t.pts.length>1)autoStops(t);
  if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}}
  hover(-1);$('profile').classList.add('on');
@@ -1554,6 +1562,7 @@ function editStart(id){
  map.doubleClickZoom.disable();if(FOLLOW)followOff();
  setTimeout(()=>{map.invalidateSize();if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[innerWidth>760?390:30,innerWidth>760?30:80],paddingBottomRight:[30,innerWidth>760?30:200]})},30);
  renderPlan();
+ if(t&&E.follow&&PROF.orsKey&&E.legs.length)snapOffer(E.legs.length);
 }
 function editEnd(){
  if(!E)return;const t=E.id?T.get(E.id):null;eLayer.clearLayers();
@@ -1584,9 +1593,10 @@ function renderPlan(){
  });
  /* list + stats */
  const P=joinPts();E.pts=P;
- $('pnStops').innerHTML=E.stops.map((s,i)=>`<li><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</span><button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('')||'<li class="nt">Tap the map to set the start.</li>';
+ let cum=0;const at=[0];E.legs.forEach(l=>{if(l){for(let k=1;k<l.pts.length;k++)cum+=hav(l.pts[k-1],l.pts[k])}at.push(cum)});
+ $('pnStops').innerHTML=E.stops.map((s,i)=>`<li data-i="${i}"><span class="hd" aria-label="Drag to reorder" title="Drag to reorder">⋮⋮</span><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${i?km(at[i]||0):''}</span><button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('')||'<li class="nt">Tap the map to set the start.</li>';
  $('pnToggle').textContent=`Stops (${n})`;
- for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;
+ for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;$('pnSportBox').hidden=!E.follow;$('pnFolSub').textContent=E.follow?'New and moved sections snap to trails':'Off: straight lines between stops (off-piste)';
  $('pnUndo').disabled=!E.undo.length;$('pnRedo').disabled=!E.redo.length;$('pnRound').disabled=n<2;$('pnRev').disabled=n<2;
  if(!pmSticky){const h=n===0?'Tap the map to set the start.':n===1?'Tap the map to add the next stop.':n===2&&E.undo.length<4?'Drag the line to reshape it, drag a stop to move it.':'';$('pnMsg').textContent=h;$('pnMsg').hidden=!h}
  ways();edProf();
@@ -1604,12 +1614,26 @@ addEventListener('pointermove',e=>{if(!ins||e.pointerId!==ins.pid)return;if(!ins
  const a=E.stops[ins.li],b=E.stops[ins.li+1];const pts=[[a.lat,a.lng],[ins.ll.lat,ins.ll.lng],[b.lat,b.lng]];if(!ins.pv)ins.pv=L.polyline(pts,{color:'#0a6cff',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else ins.pv.setLatLngs(pts)});
 addEventListener('pointerup',e=>{if(!ins||e.pointerId!==ins.pid)return;const d=ins;ins=null;map.dragging.enable();noClick=Date.now();if(ghost){map.removeLayer(ghost);ghost=null}if(d.moved&&E)insertStop(d.li,d.ll);else if(d.pv)eLayer.removeLayer(d.pv)});
 map.getContainer().addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.spPop [data-rm]');if(b&&E){map.closePopup();removeStop(+b.dataset.rm)}});
+/* reorder stops by dragging the handle in the list */
+{let R=null;const ul=$('pnStops');
+ ul.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||!E)return;e.preventDefault();const li=h.closest('li');R={li,pid:e.pointerId};li.classList.add('drag');h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
+ ul.addEventListener('pointermove',e=>{if(!R||e.pointerId!==R.pid)return;e.preventDefault();const rows=[...ul.children].filter(x=>x!==R.li);let before=null;for(const r of rows){const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){before=r;break}}ul.insertBefore(R.li,before)});
+ const end=e=>{if(!R||e.pointerId!==R.pid)return;R.li.classList.remove('drag');R=null;const order=[...ul.children].map(x=>+x.dataset.i);if(order.every((v,i)=>v===i))return;reorder(order)};
+ ul.addEventListener('pointerup',end);ul.addEventListener('pointercancel',end);
+ ul.addEventListener('touchmove',e=>{if(R)e.preventDefault()},{passive:false});}
+function reorder(order){pushU();const old=E.stops,oldLegs=E.legs;E.stops=order.map(i=>old[i]);E.legs=[];
+ for(let k=0;k<order.length-1;k++){const a=order[k],b=order[k+1];if(b===a+1&&oldLegs[a])E.legs.push(oldLegs[a]);else if(a===b+1&&oldLegs[b]){const l=oldLegs[b],n=l.pts.length;E.legs.push({...l,pts:l.pts.slice().reverse(),ways:l.ways&&l.ways.map(([x,y,c])=>[n-1-y,n-1-x,c]),tok:++legTok})}else{E.legs.push(null);calcLeg(k)}}
+ renderPlan()}
 /* panel controls */
 $('pnStops').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)removeStop(+b.dataset.rm);else{const li=e.target.closest('li');if(li){const i=[...li.parentNode.children].indexOf(li);const s=E.stops[i];if(s)map.panTo([s.lat,s.lng])}}});
 $('pnSport').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E||b.dataset.s===E.sport)return;E.sport=b.dataset.s;ls.set('planSport',E.sport);
- if(E.sport==='ski'&&E.follow){E.follow=false;ls.set('planFollow',false);toast('Ski tour: straight lines by default. Turn on Follow trails to use paths.',4500)}
  if(E.follow&&E.legs.some(l=>l&&l.mode==='route')){pushU();E.legs.forEach((l,i)=>{if(l&&l.mode==='route')calcLeg(i)})}renderPlan()});
-$('pnFollow').addEventListener('change',e=>{E.follow=e.target.checked;ls.set('planFollow',E.follow);planMsg('');if(E.follow&&!PROF.orsKey)planMsg('To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');renderPlan()});
+$('pnFollow').addEventListener('change',e=>{E.follow=e.target.checked;ls.set('planFollow',E.follow);planMsg('');
+ if(E.follow&&!PROF.orsKey)planMsg('To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');
+ else if(E.follow){let nf=0;E.legs.forEach((l,i)=>{if(l&&l.mode==='line')calcLeg(i);else if(l&&l.mode==='fixed')nf++});if(nf)snapOffer(nf)}
+ renderPlan()});
+function snapOffer(nf){planMsg(`The recorded line is kept as it is. <button type="button">Snap all ${nf} sections to trails</button>`,'snap')}
+function snapAll(){pushU();E.legs.forEach((l,i)=>{if(l&&l.mode==='fixed')calcLeg(i)});renderPlan()}
 $('pnUndo').addEventListener('click',()=>{if(!E.undo.length)return;E.redo.push(snap());restore(E.undo.pop())});
 $('pnRedo').addEventListener('click',()=>{if(!E.redo.length)return;E.undo.push(snap());restore(E.redo.pop())});
 $('pnRev').addEventListener('click',()=>{if(E.stops.length<2)return;pushU();E.stops.reverse();E.legs.reverse();for(const l of E.legs){const n=l.pts.length;l.pts.reverse();if(l.ways)l.ways=l.ways.map(([a,b,c])=>[n-1-b,n-1-a,c])}renderPlan();toast('Direction reversed')});
