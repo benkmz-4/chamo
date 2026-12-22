@@ -4024,7 +4024,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-33';
+const APPV='2026.12.22-34';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -5001,7 +5001,7 @@ const snap=()=>({stops:E.stops.map(s=>({...s})),legs:E.legs.map(l=>({...l,pts:l.
 function pushU(){E.undo.push(snap());if(E.undo.length>60)E.undo.shift();E.redo=[]}
 async function orsRoute(a,b,sport,key){key=key||PROF.orsKey;
  const k=SPORTS[sport].ors+'|'+llk(a)+'|'+llk(b);if(routeCache.has(k))return routeCache.get(k);
- const r=await fetch(`https://api.openrouteservice.org/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':key},body:JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]})});
+ const r=await fetch(`https://api.heigit.org/openrouteservice/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':key},body:JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]})});
  let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const m=j&&j.error&&(j.error.message||j.error)||j&&j.message||('HTTP '+r.status);throw Object.assign(new Error(String(m)),{status:r.status,code:j&&j.error&&j.error.code})}
  const f=j.features&&j.features[0];if(!f)throw new Error('No route');
