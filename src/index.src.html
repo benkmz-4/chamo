@@ -555,7 +555,7 @@ body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-35';
+const APPV='2026.12.22-36';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1801,7 +1801,7 @@ const sync=(()=>{
    try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
-   listen();memberP=member(u);
+   listen();memPaint();memberP=member(u);
    fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists)setProfile(d.data());else if(PROF.updated)saveProfile(PROF)}).catch(()=>{});
   }else{
    $('outView').hidden=false;$('inView').hidden=true;MEM=null;OWN=false;memPaint();
@@ -1823,14 +1823,14 @@ const sync=(()=>{
  async function member(u){
   const ref=fs.collection('members').doc(u.uid);
   try{let d=await ref.get();if(!d.exists){await ref.set({status:'pending',email:u.email||'',created:Date.now()});d=await ref.get()}MEM=d.data().status||'pending'}
-  catch(e){MEM=e.code==='permission-denied'?'norules':null}
+  catch(e){MEM=e.code==='permission-denied'?'norules':null;console.warn('members check:',e.code,e.message)}
   if(MEM&&MEM!=='norules'){try{let q=await fs.collection('members').get();OWN=true;if(MEM!=='approved'){await ref.update({status:'approved'});MEM='approved';if(unsub){unsub();listen()}q=await fs.collection('members').get()}memRender(q)}catch(e){OWN=false}}
   memPaint();
  }
  function memPaint(){
   const st=$('memState');st.hidden=!MEM||MEM==='norules'||MEM==='approved'&&!OWN;
   st.textContent=OWN?'You are the site owner.':MEM==='pending'?'Waiting for approval by the site owner.':MEM==='blocked'?'The site owner has blocked this account.':'';
-  $('ownBox').hidden=!OWN;$('setupBox').hidden=MEM!=='norules';
+  $('ownBox').hidden=!OWN;$('setupBox').hidden=!user||OWN||['approved','pending','blocked'].includes(MEM);
  }
  function memRender(q){
   const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.created||0)-(a.created||0));
