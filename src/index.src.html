@@ -119,7 +119,7 @@ table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
 .bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:6px 0 2px}.bars div{flex:1;background:#2f7fd8;border-radius:3px 3px 0 0;min-height:1px;position:relative}.bars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px}
 .barl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.barl span{flex:1;text-align:center}
 dialog#moreDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
-.moreList{display:grid;gap:6px}.moreList button{min-height:44px;text-align:left;padding:4px 14px;display:flex;gap:10px;align-items:center}.moreList button i{font-style:normal;width:22px;text-align:center}
+.moreList{display:grid;gap:6px}.moreList button[hidden]{display:none!important}.moreList button{min-height:44px;text-align:left;padding:4px 14px;display:flex;gap:10px;align-items:center}.moreList button i{font-style:normal;width:22px;text-align:center}
 dialog#garDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}#garDlg .goBtns button{flex:1}.garTypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.garTypes button{min-height:40px;font-size:13.5px}.garTypes button.ok{border-color:#22a36b;box-shadow:0 0 0 1px #22a36b inset}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
@@ -770,7 +770,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-57';
+const APPV='2026.12.22-58';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
