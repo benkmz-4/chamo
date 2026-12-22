@@ -799,19 +799,31 @@ li.gh{display:flex!important;align-items:center;gap:6px;border:0!important;paddi
 .gh .cnt{color:var(--mute);font-weight:500}
 .gh .gvis{margin-right:0}
 .gh .fold{text-transform:uppercase;font-size:12.5px;letter-spacing:.03em;color:var(--mute)}
-#edit{position:absolute;left:12px;right:12px;top:12px;z-index:650;background:var(--panel);border-radius:14px;box-shadow:0 4px 18px #0004;padding:8px;display:grid;gap:6px;max-width:720px;margin:0 auto}
-#edit[hidden]{display:none}
-.erow{display:flex;gap:6px;align-items:center}
-.erow input{flex:1 1 0;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:36px;padding:4px 10px}
-.etools{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.etools::-webkit-scrollbar{display:none}
-.etools button{flex:none;display:flex;align-items:center;gap:5px;min-height:34px;padding:2px 10px;font-size:13px;border-radius:9px;white-space:nowrap}
-.etools button i{font-style:normal;font-size:15px;line-height:1}
-.etools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-.etools .sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
-.efoot{display:flex;gap:6px;align-items:center}.efoot #eInfo{flex:1;min-width:0;font-size:12.5px;color:var(--mute);line-height:1.3}
-.efoot button{flex:none;min-height:34px;padding:2px 14px}
+#plan{position:absolute;left:12px;top:12px;bottom:12px;width:360px;z-index:650;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#plan[hidden]{display:none}
+#plan>*{pointer-events:auto;background:var(--panel);border-radius:16px;box-shadow:0 6px 24px #0003}
+.ptop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px}
+.ptop #pnTitle{flex:1;font-size:17px}.ptop>button{border:0;background:none;min-height:34px;padding:0 6px;font-size:17px}.ptop>button:disabled{opacity:.35}
+.ptop .seg{order:5;flex:1 0 100%;margin:2px 0 0}.ptop .seg button{font-size:13px;padding:4px}
+.pbody{padding:10px 14px 12px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:4px}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pstats div{background:var(--bg);border-radius:10px;padding:6px 8px;min-width:0}.pstats b{display:block;font-size:15px;white-space:nowrap}.pstats span{font-size:11.5px;color:var(--mute)}
+label.sw.pfol{grid-template-columns:1fr auto;padding:6px 0}
+#pnMsg{margin:0 0 4px}#pnMsg button{min-height:28px;padding:2px 10px;font-size:13px;margin-left:4px}
+.pmore h4{margin:10px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.pmore .erow{display:flex;gap:6px}.pmore .erow input{flex:1 1 0;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:4px 10px}
+#pnStops{list-style:none;margin:0;padding:0}#pnStops li{display:grid;grid-template-columns:26px auto 1fr 30px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+#pnStops li button{border:0;background:none;min-height:28px;padding:0;color:var(--mute)}.nt{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.padd{display:flex;gap:6px;margin-top:8px}.padd button{flex:1;min-height:36px;font-size:13.5px}
+.wbar{display:flex;height:9px;border-radius:5px;overflow:hidden}.wlg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--mute);margin-top:4px}.wlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pbtns{display:flex;gap:6px;margin-top:8px}.pbtns button{flex:1;min-height:40px}#pnToggle{display:none}
+.sp{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:3px solid #13202b;display:grid;place-items:center;font:800 12px system-ui;color:#13202b;box-shadow:0 2px 6px #0005;box-sizing:border-box}
+.sp.a{border-color:#22a36b}.sp.b{border-color:#e3035b}.sp.gh{width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid #0a6cff;box-shadow:none}
+.sp.sm{margin:0;width:24px;height:24px;box-shadow:none;font-size:11px}
+.leaflet-marker-icon.spw{background:none;border:0}
+.spPop .leaflet-popup-content{margin:8px 10px;display:flex;gap:10px;align-items:center}.spPop button{min-height:30px;padding:2px 10px;font-size:13px;color:#c62828}
+body.editing #app{grid-template-columns:1fr}body.editing #side{display:none}
 body.editing .fab,body.editing #pbtns,body.editing #pclose{display:none!important}
-body.editing #toast{top:calc(var(--edh,140px) + 20px)}
+body.editing #toast{top:auto;bottom:24px}
 button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.danger{color:#c62828}
 .vh{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0a6cff;box-sizing:border-box;margin:-8px 0 0 -8px}
@@ -914,8 +926,14 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  #ptip{top:46px;right:12px;font-size:12px}
  #profile{height:205px!important}
  #profile{height:180px}
- #edit{left:6px;right:6px;top:max(6px,env(safe-area-inset-top))}
- .etools{margin:0 -8px;padding:0 8px}
+ #plan{left:0;right:0;top:0;bottom:0;width:auto;gap:0;justify-content:space-between}
+ .ptop{margin:max(8px,env(safe-area-inset-top)) 8px 0;padding:6px 8px;flex-wrap:nowrap}
+ .ptop #pnTitle{display:none}.ptop .seg{order:0;flex:1;margin:0}.ptop .seg button{font-size:12.5px;padding:2px}
+ .pbody{border-radius:18px 18px 0 0!important;max-height:62%;padding:10px 12px 10px}
+ .pmore{display:none}#plan.open .pmore{display:block}#pnToggle{display:block}
+ body.editing #profile{height:150px!important}
+ #plan{bottom:150px}.rb{display:none}
+ body.editing .leaflet-bottom{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -968,19 +986,23 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  </aside>
  <main id="main">
   <div id="map"></div>
-  <div id="edit" hidden>
-   <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group (e.g. Chablais)" aria-label="Group"></div>
-   <div class="etools" role="toolbar" aria-label="Edit tools">
-    <button id="eAdd" type="button" aria-pressed="false"><i>✎</i><span>Draw</span></button>
-    <button id="eUndo" type="button" disabled><i>↶</i>Undo</button>
-    <button id="eDelPt" type="button" disabled><i>✕</i>Delete point</button>
-    <span class="sep"></span>
-    <button id="eRev" type="button"><i>⇄</i>Reverse</button>
-    <button id="eSimp" type="button"><i>〰</i>Simplify</button>
-    <button id="eExport" type="button"><i>⤓</i>GPX</button>
-    <button id="eDel" type="button" class="danger"><i>🗑</i>Delete route</button>
+  <div id="plan" hidden>
+   <div class="ptop"><button id="pnClose" type="button" aria-label="Close without saving">✕</button><b id="pnTitle">Plan a route</b>
+    <div id="pnSport" class="seg" role="tablist"><button type="button" data-s="hike">Hike</button><button type="button" data-s="ski">Ski tour</button><button type="button" data-s="mtb">MTB</button><button type="button" data-s="road">Road<span class="rb"> bike</span></button></div>
+    <button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)">↶</button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)">↷</button></div>
+   <div class="pbody">
+    <div id="pnStats" class="pstats"></div>
+    <label class="sw pfol"><span class="tx"><b>Follow trails</b><small>Off: straight lines (off-piste, no signal)</small></span><input id="pnFollow" type="checkbox"></label>
+    <p id="pnMsg" class="note" hidden></p>
+    <div class="pmore">
+     <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group" aria-label="Group"></div>
+     <h4>Stops</h4><ul id="pnStops"></ul>
+     <div class="padd"><button id="pnRound" type="button">↺ Back to start</button><button id="pnRev" type="button">⇄ Reverse</button></div>
+     <h4>Way types</h4><div id="pnWays"></div>
+     <div class="padd"><button id="eExport" type="button">⤓ GPX</button><button id="eDel" type="button" class="danger">Delete route</button></div>
+    </div>
+    <div class="pbtns"><button id="pnToggle" type="button">Stops</button><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
    </div>
-   <div class="efoot"><div id="eInfo"><b id="eStats"></b> <span id="eHint"></span></div><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
   </div>
   <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button><button id="pedit" type="button">Edit</button><button id="pmore" type="button" aria-label="More actions">⋯</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
@@ -1085,6 +1107,9 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
  <h3 class="dh">Avalanche bulletins</h3>
  <div class="pace"><label>Météo-France API key<span><input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
  <p class="note">Needed for the BERA button. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
+ <h3 class="dh">Route planner</h3>
+ <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
+ <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
  <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
  <p id="pMsg" class="note" role="status"></p>
 </dialog>
@@ -3994,7 +4019,7 @@ body.editing .mc,body.editing .lyr,body.saving .mc,body.saving .lyr,body.picking
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-31';
+const APPV='2026.12.22-32';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4424,9 +4449,9 @@ $('ver').textContent='Version '+APPV;
 map.on('click',()=>{if(innerWidth<=760)side(false)});
 
 /* ---------- profile (pace + safety contact) ---------- */
-const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',mfKey:'',cams:[],updated:0};
+const PDEF={up:400,down:1500,flat:4,breaks:30,wa:'',waName:'',mfKey:'',orsKey:'',cams:[],updated:0};
 let PROF={...PDEF,...ls.get('profile',{})};
-const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName',pMf:'mfKey'};
+const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName',pMf:'mfKey',pOrs:'orsKey'};
 const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k]};
 paintProf();
 const profDirty=()=>Object.entries(PF).some(([id,k])=>String($(id).value).trim()!==String(PROF[k]));
@@ -4434,7 +4459,7 @@ for(const id of Object.keys(PF))$(id).addEventListener('input',()=>{$('pSave').d
 $('pSave').addEventListener('click',()=>{
  const next={...PROF};
  for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
-  if(!['wa','waName','mfKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${$(id).closest('label').firstChild.textContent.trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
+  if(!['wa','waName','mfKey','orsKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${$(id).closest('label').firstChild.textContent.trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
   next[k]=v}
  if(next.wa&&next.wa.replace(/[^0-9]/g,'').length<8){$('pMsg').textContent='The WhatsApp number looks too short. Use the international format, e.g. +33 6 12 34 56 78.';$('pWa').focus();return}
  if(next.mfKey!==PROF.mfKey)beraReset();
@@ -4955,38 +4980,129 @@ $('camOn').checked=ls.get('camOn',false);
 $('camOn').addEventListener('change',e=>{ls.set('camOn',e.target.checked);camRender()});
 camRender();
 
-/* ---------- route editor ---------- */
+/* ---------- route planner (Komoot-style): stops, drag the line to reshape, trail snapping via openrouteservice ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);
-const cloneP=p=>p.map(q=>q.slice());
+const SPORTS={hike:{ors:'foot-hiking',label:'Hike'},ski:{ors:'foot-hiking',label:'Ski tour'},mtb:{ors:'cycling-mountain',label:'MTB'},road:{ors:'cycling-road',label:'Road bike'}};
+const WAY={4:'path',7:'path',8:'path',5:'track',1:'road',2:'road',3:'road',6:'cycle'};
+const WAYC={path:['Path','#7b5e3b'],track:['Track','#b89b72'],road:['Road','#8e9aa3'],cycle:['Cycleway','#5aa0c8'],other:['Other','#c9c2b4'],off:['Straight line','#e0d3bd'],rec:['Recorded','#a7b4bd']};
+const routeCache=new Map();let legTok=0;
+const llk=p=>p.lat.toFixed(5)+','+p.lng.toFixed(5);
+const lineLeg=(a,b)=>({mode:'line',pts:[[a.lat,a.lng,NaN],[b.lat,b.lng,NaN]],ways:null,tok:++legTok});
+function joinPts(){const out=[];for(const lg of E.legs){const p=lg.pts;for(let i=out.length?1:0;i<p.length;i++)out.push(p[i])}if(!E.legs.length&&E.stops.length)out.push([E.stops[0].lat,E.stops[0].lng,NaN]);return out}
+const snap=()=>({stops:E.stops.map(s=>({...s})),legs:E.legs.map(l=>({...l,pts:l.pts.map(q=>q.slice()),ways:l.ways&&l.ways.map(w=>w.slice())}))});
+function pushU(){E.undo.push(snap());if(E.undo.length>60)E.undo.shift();E.redo=[]}
+async function orsRoute(a,b,sport){
+ const k=SPORTS[sport].ors+'|'+llk(a)+'|'+llk(b);if(routeCache.has(k))return routeCache.get(k);
+ const r=await fetch(`https://api.openrouteservice.org/v2/directions/${SPORTS[sport].ors}/geojson`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':PROF.orsKey},body:JSON.stringify({coordinates:[[a.lng,a.lat],[b.lng,b.lat]],elevation:true,extra_info:['waytype'],instructions:false,radiuses:[500,500]})});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const m=j&&j.error&&(j.error.message||j.error)||('HTTP '+r.status);throw Object.assign(new Error(String(m)),{status:r.status,code:j&&j.error&&j.error.code})}
+ const f=j.features&&j.features[0];if(!f)throw new Error('No route');
+ const pts=f.geometry.coordinates.map(c=>[c[1],c[0],c.length>2?c[2]:NaN]);pts[0]=[a.lat,a.lng,pts[0][2]];pts[pts.length-1]=[b.lat,b.lng,pts[pts.length-1][2]];
+ const wt=f.properties&&f.properties.extras&&f.properties.extras.waytypes;const res={pts,ways:wt?wt.values:null};routeCache.set(k,res);return res}
+let pmSticky=false;function planMsg(t,act){pmSticky=!!t;const m=$('pnMsg');m.innerHTML=t||'';m.hidden=!t;if(act==='key'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{$('acctDlg').showModal();setTimeout(()=>$('pOrs').focus(),100)})}}
+function calcLeg(i){
+ const a=E.stops[i],b=E.stops[i+1];const lg=lineLeg(a,b);E.legs[i]=lg;
+ if(!E.follow)return;
+ if(!PROF.orsKey){planMsg('Straight lines for now. To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');return}
+ if(!navigator.onLine){planMsg('No signal: stops are joined by straight lines.');return}
+ lg.mode='pending';const tok=lg.tok,sport=E.sport;
+ orsRoute(a,b,sport).then(r=>{if(!E||!E.legs.includes(lg)||lg.tok!==tok)return;Object.assign(lg,{mode:'route',pts:r.pts,ways:r.ways});planMsg('');renderPlan()})
+  .catch(e=>{if(!E||!E.legs.includes(lg))return;lg.mode='line';
+   planMsg(e.status===401||e.status===403?'openrouteservice refused the key. Check it in Profile: <button type="button">Profile</button>':e.code===2010||e.code===2009?'No trail found near that point: straight line used.':e instanceof TypeError?'Could not reach openrouteservice (no signal?): straight line used.':'Routing failed ('+esc(e.message).slice(0,80)+'): straight line used.',e.status===401||e.status===403?'key':'');renderPlan()})}
+function addStop(ll){pushU();const s={lat:ll.lat,lng:ll.lng};E.stops.push(s);if(E.stops.length>1){E.legs.push(null);calcLeg(E.stops.length-2)}renderPlan()}
+function moveStop(i,ll){pushU();E.stops[i]={lat:ll.lat,lng:ll.lng};if(i>0)calcLeg(i-1);if(i<E.legs.length)calcLeg(i);renderPlan()}
+function insertStop(li,ll){pushU();E.stops.splice(li+1,0,{lat:ll.lat,lng:ll.lng});E.legs.splice(li,1,null,null);calcLeg(li);calcLeg(li+1);renderPlan()}
+function removeStop(i){pushU();const n=E.stops.length;
+ if(n<=2){E.stops.splice(i,1);E.legs=[]}else if(i===0){E.stops.shift();E.legs.shift()}else if(i===n-1){E.stops.pop();E.legs.pop()}else{E.stops.splice(i,1);E.legs.splice(i-1,2,null);calcLeg(i-1)}renderPlan()}
+function restore(s){E.stops=s.stops;E.legs=s.legs;E.legs.forEach((l,i)=>{if(l.mode==='pending')calcLeg(i)});renderPlan()}
+function autoStops(t){/* an existing route: stops about every km (at most ~12), the recorded line kept between them */
+ const P=t.pts,a=t.a,step=Math.max(500,a.len/12);const idx=[0];for(let i=1;i<P.length-1;i++)if(a.d[i]-a.d[idx[idx.length-1]]>=step&&a.len-a.d[i]>=step*.4)idx.push(i);idx.push(P.length-1);
+ E.stops=idx.map(i=>({lat:P[i][0],lng:P[i][1]}));E.legs=[];for(let k=0;k<idx.length-1;k++)E.legs.push({mode:'fixed',pts:P.slice(idx[k],idx[k+1]+1).map(q=>q.slice()),ways:null,tok:++legTok})}
 function editStart(id){
  if(E)editEnd();
  const t=id?T.get(id):null;
- E={id,name:t?t.name:'',folder:t?(t.folder||''):'',pts:t?cloneP(t.pts):[],undo:[],si:-1,add:!t};
+ E={id,name:t?t.name:'',folder:t?(t.folder||''):'',stops:[],legs:[],undo:[],redo:[],sport:ls.get('planSport','hike'),follow:ls.get('planFollow',true),open:false};
+ if(t&&t.pts.length>1)autoStops(t);
  if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}}
- hover(-1);$('profile').classList.add('on');map.invalidateSize();
- $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').innerHTML='<i>🗑</i>Delete route';$('eDel').dataset.sure='';
- $('edit').hidden=false;document.body.classList.add('editing');document.body.style.setProperty('--edh',$('edit').offsetHeight+'px');if(innerWidth<=760)side(false);
- map.doubleClickZoom.disable();
- if(t){map.invalidateSize();map.fitBounds(tBounds(t),{paddingTopLeft:[30,$('edit').offsetHeight+30],paddingBottomRight:[30,30]})}
- renderEdit();
+ hover(-1);$('profile').classList.add('on');
+ $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').textContent='Delete route';$('eDel').dataset.sure='';
+ $('pnTitle').textContent=t?'Edit route':'Plan a route';planMsg('');
+ $('plan').hidden=false;$('plan').classList.remove('open');document.body.classList.add('editing');if(innerWidth<=760)side(false);
+ map.doubleClickZoom.disable();if(FOLLOW)followOff();
+ setTimeout(()=>{map.invalidateSize();if(t)map.fitBounds(tBounds(t),{paddingTopLeft:[innerWidth>760?390:30,innerWidth>760?30:80],paddingBottomRight:[30,innerWidth>760?30:200]})},30);
+ renderPlan();
 }
 function editEnd(){
  if(!E)return;const t=E.id?T.get(E.id):null;eLayer.clearLayers();
  if(t){t._b=null;if(t.visible)t.group.addTo(map)}
- E=null;$('edit').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();hover(-1);
- if(sel&&T.get(sel)){$('profile').classList.add('on');prof()}else $('profile').classList.remove('on');map.invalidateSize();
+ E=null;$('plan').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();hover(-1);
+ if(sel&&T.get(sel)){$('profile').classList.add('on');prof()}else $('profile').classList.remove('on');setTimeout(()=>map.invalidateSize(),30);
 }
-const pushU=()=>{E.undo.push(cloneP(E.pts));if(E.undo.length>100)E.undo.shift()};
-const vIcon=(c)=>L.divIcon({className:'vhw',html:`<div class="vh ${c}"></div>`,iconSize:[0,0]});
-const mIcon=L.divIcon({className:'mhw',html:'<div class="mh"></div>',iconSize:[0,0]});
+const stopLbl=(i,n)=>i===0?'A':i===n-1&&n>1?'B':String(i);
+const stopIcon=(i,n)=>L.divIcon({className:'spw',html:`<div class="sp${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</div>`,iconSize:[0,0]});
+let ghost=null,ins=null,noClick=0;
+function nearestOn(pts,ll){const p=map.latLngToContainerPoint(ll);let best=1e18,bi=0;for(let i=0;i<pts.length;i++){const c=map.latLngToContainerPoint([pts[i][0],pts[i][1]]);const d=(c.x-p.x)**2+(c.y-p.y)**2;if(d<best){best=d;bi=i}}return bi}
+function renderPlan(){
+ if(!E)return;eLayer.clearLayers();const n=E.stops.length;
+ E.legs.forEach((lg,li)=>{if(!lg)return;const ll=lg.pts.map(q=>[q[0],q[1]]);
+  L.polyline(ll,{color:'#13202b',weight:8,opacity:.85,interactive:false}).addTo(eLayer);
+  L.polyline(ll,{color:lg.mode==='pending'?'#9aa5ad':'#0a6cff',weight:5,opacity:1,dashArray:lg.mode==='line'||lg.mode==='pending'?'8 8':null,interactive:false}).addTo(eLayer);
+  const hit=L.polyline(ll,{color:'#000',weight:24,opacity:.001,interactive:true,bubblingMouseEvents:false}).addTo(eLayer);
+  hit.on('click',ev=>L.DomEvent.stop(ev));
+  hit.on('mousemove',ev=>{if(ins)return;const k=nearestOn(lg.pts,ev.latlng);const q=lg.pts[k];if(!ghost)ghost=L.marker([q[0],q[1]],{icon:L.divIcon({className:'spw',html:'<div class="sp gh"></div>',iconSize:[0,0]}),interactive:false}).addTo(map);else ghost.setLatLng([q[0],q[1]])});
+  hit.on('mouseout',()=>{if(ghost&&!ins){map.removeLayer(ghost);ghost=null}});
+  const el=hit.getElement();if(el)el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.stopPropagation();e.preventDefault();map.dragging.disable();ins={li,x:e.clientX,y:e.clientY,ll:map.mouseEventToLatLng(e),moved:false,pid:e.pointerId};
+   if(!ghost)ghost=L.marker(ins.ll,{icon:L.divIcon({className:'spw',html:'<div class="sp gh"></div>',iconSize:[0,0]}),interactive:false}).addTo(map)});
+ });
+ E.stops.forEach((s,i)=>{const m=L.marker([s.lat,s.lng],{icon:stopIcon(i,n),draggable:true,keyboard:false,zIndexOffset:1000+i,bubblingMouseEvents:false}).addTo(eLayer);let pv=null;
+  m.on('drag',ev=>{const ll=ev.target.getLatLng();const pts=[];if(i>0)pts.push([E.stops[i-1].lat,E.stops[i-1].lng]);pts.push([ll.lat,ll.lng]);if(i<n-1)pts.push([E.stops[i+1].lat,E.stops[i+1].lng]);if(!pv)pv=L.polyline(pts,{color:'#0a6cff',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else pv.setLatLngs(pts)});
+  m.on('dragend',ev=>{noClick=Date.now();moveStop(i,ev.target.getLatLng())});
+  m.on('click',ev=>{L.DomEvent.stop(ev);noClick=Date.now();L.popup({closeButton:false,offset:[0,-12],className:'spPop'}).setLatLng([s.lat,s.lng]).setContent(`<b>${i===0?'Start':i===n-1?'End':'Stop '+i}</b><button type="button" data-rm="${i}">Remove</button>`).openOn(map)});
+ });
+ /* list + stats */
+ const P=joinPts();E.pts=P;
+ $('pnStops').innerHTML=E.stops.map((s,i)=>`<li><span class="sp sm${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</span><span>${i===0?'Start':i===n-1&&n>1?'End':'Stop '+i}</span><span class="nt">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</span><button type="button" data-rm="${i}" aria-label="Remove stop">✕</button></li>`).join('')||'<li class="nt">Tap the map to set the start.</li>';
+ $('pnToggle').textContent=`Stops (${n})`;
+ for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;
+ $('pnUndo').disabled=!E.undo.length;$('pnRedo').disabled=!E.redo.length;$('pnRound').disabled=n<2;$('pnRev').disabled=n<2;
+ if(!pmSticky){const h=n===0?'Tap the map to set the start.':n===1?'Tap the map to add the next stop.':n===2&&E.undo.length<4?'Drag the line to reshape it, drag a stop to move it.':'';$('pnMsg').textContent=h;$('pnMsg').hidden=!h}
+ ways();edProf();
+}
+function ways(){const tot={};let all=0;
+ for(const lg of E.legs){if(!lg)continue;const p=lg.pts;const seg=(i0,i1,k)=>{let d=0;for(let i=i0+1;i<=i1&&i<p.length;i++)d+=hav(p[i-1],p[i]);tot[k]=(tot[k]||0)+d;all+=d};
+  if(lg.mode==='route'&&lg.ways)for(const[a,b,c]of lg.ways)seg(a,b,WAY[c]||'other');else seg(0,p.length-1,lg.mode==='fixed'?'rec':lg.mode==='route'?'other':'off')}
+ const ks=Object.keys(tot).filter(k=>tot[k]>0).sort((a,b)=>tot[b]-tot[a]);
+ $('pnWays').innerHTML=all?`<div class="wbar">${ks.map(k=>`<i style="flex:${tot[k]};background:${WAYC[k][1]}"></i>`).join('')}</div><div class="wlg">${ks.map(k=>`<span><i style="background:${WAYC[k][1]}"></i>${WAYC[k][0]} ${Math.round(tot[k]/all*100)}%</span>`).join('')}</div>`:'<span class="nt">Shows once the route has two stops.</span>'}
+function planStats(){if(!E||!E.ta)return;const a=E.ta.a;const has=E.pts&&E.pts.length>1;const e=has?estimate(E.ta):null;
+ $('pnStats').innerHTML=`<div><b>${has?km(a.len):'–'}</b><span>distance</span></div><div><b>${e?fmtDur(e.h):'–'}</b><span>your pace</span></div><div><b>${has&&a.hasEle?'+'+Math.round(a.up)+' m':'–'}</b><span>${has&&a.hasEle?'−'+Math.round(a.dn)+' m':'climb'}</span></div><div><b>${has&&a.hasEle?Math.round(a.steep)+'°':'–'}</b><span>steepest</span></div>`}
+/* map gestures */
+map.on('click',ev=>{if(!E||Date.now()-noClick<400||ins)return;if(map._popup&&map._popup.isOpen()){map.closePopup();return}addStop(ev.latlng)});
+addEventListener('pointermove',e=>{if(!ins||e.pointerId!==ins.pid)return;if(!ins.moved&&Math.hypot(e.clientX-ins.x,e.clientY-ins.y)>6)ins.moved=true;if(!ins.moved)return;ins.ll=map.mouseEventToLatLng(e);if(ghost)ghost.setLatLng(ins.ll);
+ const a=E.stops[ins.li],b=E.stops[ins.li+1];const pts=[[a.lat,a.lng],[ins.ll.lat,ins.ll.lng],[b.lat,b.lng]];if(!ins.pv)ins.pv=L.polyline(pts,{color:'#0a6cff',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else ins.pv.setLatLngs(pts)});
+addEventListener('pointerup',e=>{if(!ins||e.pointerId!==ins.pid)return;const d=ins;ins=null;map.dragging.enable();noClick=Date.now();if(ghost){map.removeLayer(ghost);ghost=null}if(d.moved&&E)insertStop(d.li,d.ll);else if(d.pv)eLayer.removeLayer(d.pv)});
+map.getContainer().addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.spPop [data-rm]');if(b&&E){map.closePopup();removeStop(+b.dataset.rm)}});
+/* panel controls */
+$('pnStops').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b)removeStop(+b.dataset.rm);else{const li=e.target.closest('li');if(li){const i=[...li.parentNode.children].indexOf(li);const s=E.stops[i];if(s)map.panTo([s.lat,s.lng])}}});
+$('pnSport').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!E||b.dataset.s===E.sport)return;E.sport=b.dataset.s;ls.set('planSport',E.sport);
+ if(E.sport==='ski'&&E.follow){E.follow=false;ls.set('planFollow',false);toast('Ski tour: straight lines by default. Turn on Follow trails to use paths.',4500)}
+ if(E.follow&&E.legs.some(l=>l&&l.mode==='route')){pushU();E.legs.forEach((l,i)=>{if(l&&l.mode==='route')calcLeg(i)})}renderPlan()});
+$('pnFollow').addEventListener('change',e=>{E.follow=e.target.checked;ls.set('planFollow',E.follow);planMsg('');if(E.follow&&!PROF.orsKey)planMsg('To follow trails, add your free openrouteservice key: <button type="button">Add key</button>','key');renderPlan()});
+$('pnUndo').addEventListener('click',()=>{if(!E.undo.length)return;E.redo.push(snap());restore(E.undo.pop())});
+$('pnRedo').addEventListener('click',()=>{if(!E.redo.length)return;E.undo.push(snap());restore(E.redo.pop())});
+$('pnRev').addEventListener('click',()=>{if(E.stops.length<2)return;pushU();E.stops.reverse();E.legs.reverse();for(const l of E.legs){const n=l.pts.length;l.pts.reverse();if(l.ways)l.ways=l.ways.map(([a,b,c])=>[n-1-b,n-1-a,c])}renderPlan();toast('Direction reversed')});
+$('pnRound').addEventListener('click',()=>{if(E.stops.length<2)return;addStop(L.latLng(E.stops[0].lat,E.stops[0].lng))});
+$('pnToggle').addEventListener('click',()=>$('plan').classList.toggle('open'));
+$('pnClose').addEventListener('click',()=>{editEnd();list()});
+addEventListener('keydown',e=>{if(!E||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const z=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z';if(z){e.preventDefault();(e.shiftKey?$('pnRedo'):$('pnUndo')).click()}});
+$('newRoute').addEventListener('click',()=>{sel=null;editStart(null)});
 /* live elevation profile while editing: each segment sampled every ~25 m, heights from IGN altimetry (cached) */
 const eleCache=new Map();const ek=(a,b)=>a.toFixed(5)+','+b.toFixed(5);let eleTimer=null,eleBusy=false;
 function edProf(){
- const P=E.pts,dens=[];
- for(let i=0;i<P.length;i++){const q=P[i];if(i>0){const p0=P[i-1],L_=hav(p0,q),n=Math.min(60,Math.floor(L_/25));for(let k=1;k<n;k++){const f=k/n,la=p0[0]+(q[0]-p0[0])*f,lo=p0[1]+(q[1]-p0[1])*f;const z=eleCache.get(ek(la,lo));dens.push([la,lo,z==null?NaN:z])}}
+ const P=E.pts||[],dens=[];
+ for(let i=0;i<P.length;i++){const q=P[i];if(i>0){const p0=P[i-1],L_=hav(p0,q),n=Math.min(60,Math.floor(L_/25));for(let k=1;k<n;k++){const f=k/n,la=p0[0]+(q[0]-p0[0])*f,lo=p0[1]+(q[1]-p0[1])*f;const z=eleCache.get(ek(la,lo));dens.push([la,lo,z==null?(isFinite(p0[2])&&isFinite(q[2])?p0[2]+(q[2]-p0[2])*f:NaN):z])}}
   const z=isFinite(q[2])?q[2]:eleCache.get(ek(q[0],q[1]));dens.push([q[0],q[1],z==null?NaN:z])}
- E.ta={name:$('eName').value||E.name||'New route',pts:dens,a:analyse(dens)};
- if(hoverI>=dens.length)hoverI=-1;prof();
+ E.ta={name:$('eName').value||E.name||'New route',pts:dens,a:analyse(dens.length?dens:[[0,0,NaN]])};
+ if(hoverI>=dens.length)hoverI=-1;prof();planStats();
  if(dens.some(q=>!isFinite(q[2]))&&navigator.onLine){clearTimeout(eleTimer);eleTimer=setTimeout(eleFetch,500)}
 }
 async function eleFetch(){
@@ -4997,54 +5113,8 @@ async function eleFetch(){
    const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();g.forEach((q,k)=>{const z=j.elevations&&j.elevations[k];if(typeof z==='number'&&z>-1000)eleCache.set(ek(q[0],q[1]),z)})}}
  catch(e){}eleBusy=false;if(E)edProf();
 }
-function renderEdit(){
- eLayer.clearLayers();const P=E.pts;
- const line=L.polyline(P.map(q=>[q[0],q[1]]),{color:'#0a6cff',weight:4,opacity:.9,interactive:false}).addTo(eLayer);
- const vb=map.getBounds().pad(.2);const vis=[];P.forEach((q,i)=>{if(vb.contains([q[0],q[1]]))vis.push(i)});
- const many=vis.length>400;
- if(!many){
-  for(const i of vis){
-   const q=P[i];const cls=(i===E.si?'sel ':'')+(i===0?'end0':i===P.length-1?'end1':'');
-   const m=L.marker([q[0],q[1]],{icon:vIcon(cls),draggable:true,keyboard:false,zIndexOffset:i===E.si?1000:0}).addTo(eLayer);
-   m.on('dragstart',pushU);
-   m.on('drag',ev=>{const ll=ev.target.getLatLng();P[i][0]=ll.lat;P[i][1]=ll.lng;line.setLatLngs(P.map(q=>[q[0],q[1]]))});
-   m.on('dragend',()=>{P[i][2]=NaN;P[i].length=3;E.si=i;renderEdit()});
-   m.on('click',ev=>{L.DomEvent.stop(ev);E.si=E.si===i?-1:i;renderEdit()});
-  }
-  for(let k=0;k<vis.length;k++){const i=vis[k];if(i+1>=P.length)continue;
-   const a=P[i],b=P[i+1];const mm=L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{icon:mIcon,draggable:true,keyboard:false,zIndexOffset:-100}).addTo(eLayer);
-   let ni=-1;
-   mm.on('dragstart',ev=>{pushU();const ll=ev.target.getLatLng();P.splice(i+1,0,[ll.lat,ll.lng,NaN]);ni=i+1});
-   mm.on('drag',ev=>{const ll=ev.target.getLatLng();P[ni][0]=ll.lat;P[ni][1]=ll.lng;line.setLatLngs(P.map(q=>[q[0],q[1]]))});
-   mm.on('dragend',()=>{E.si=ni;renderEdit()});
-   mm.on('click',ev=>{L.DomEvent.stop(ev);pushU();P.splice(i+1,0,[(a[0]+b[0])/2,(a[1]+b[1])/2,NaN]);E.si=i+1;renderEdit()});
-  }
- }
- edProf();
- $('eUndo').disabled=!E.undo.length;$('eDelPt').disabled=E.si<0||E.si>=P.length;
- $('eAdd').setAttribute('aria-pressed',E.add);$('eAdd').lastChild.textContent=E.add?'Drawing':'Draw';
- let dk=0;for(let i=1;i<P.length;i++)dk+=hav(P[i-1],P[i]);$('eStats').textContent=P.length?`${(dk/1000).toFixed(2)} km · ${P.length} pts ·`:'';
- $('eHint').textContent=many?'Zoom in to move points, or Simplify.':(E.add?'Tap the map to add points.':(P.length<2?'Tap Draw, then tap the map.':'Drag points to move them, drag a small dot to insert one.'));
-}
-map.on('moveend',()=>{if(E)renderEdit()});
-map.on('click',ev=>{if(!E||!E.add)return;pushU();E.pts.push([ev.latlng.lat,ev.latlng.lng,NaN]);E.si=E.pts.length-1;renderEdit()});
-$('newRoute').addEventListener('click',()=>{sel=null;editStart(null)});
-$('eUndo').addEventListener('click',()=>{if(!E.undo.length)return;E.pts=E.undo.pop();E.si=-1;renderEdit()});
-$('eAdd').addEventListener('click',()=>{E.add=!E.add;renderEdit()});
-$('eDelPt').addEventListener('click',()=>{if(E.si<0)return;pushU();E.pts.splice(E.si,1);E.si=Math.min(E.si,E.pts.length-1);if(E.si>=0&&E.si!==E.pts.length-1)E.si=-1;renderEdit()});
-$('eRev').addEventListener('click',()=>{if(E.pts.length<2)return;pushU();E.pts.reverse();E.si=-1;renderEdit();toast('Direction reversed')});
-function simplify(P,tol){
- if(P.length<3)return P.slice();const lat0=P[0][0]*rad,k=R*rad;
- const xy=P.map(q=>[q[1]*k*Math.cos(lat0),q[0]*k]);const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;
- const st=[[0,P.length-1]];
- while(st.length){const[a,b]=st.pop();let md=0,mi=-1;const[ax,ay]=xy[a],[bx,by]=xy[b],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
-  for(let i=a+1;i<b;i++){const[px,py]=xy[i];let t=L2?((px-ax)*dx+(py-ay)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(px-ax-t*dx,py-ay-t*dy);if(d>md){md=d;mi=i}}
-  if(md>tol){keep[mi]=1;st.push([a,mi],[mi,b])}}
- return P.filter((q,i)=>keep[i]);
-}
-$('eSimp').addEventListener('click',()=>{const n=E.pts.length;const out=simplify(E.pts,4);if(out.length===n){toast('Already simple, nothing to remove');return}pushU();E.pts=out;E.si=-1;renderEdit();toast(`${n} → ${out.length} points (shape kept within 4 m)`)});
 async function fillEle(P){
- const miss=[];P.forEach((q,i)=>{if(!isFinite(q[2]))miss.push(i)});if(!miss.length)return 'ok';
+ const miss=[];P.forEach((q,i)=>{if(!isFinite(q[2])){const z=eleCache.get(ek(q[0],q[1]));if(z!=null)q[2]=z;else miss.push(i)}});if(!miss.length)return 'ok';
  let online=navigator.onLine;
  if(online){try{for(let s=0;s<miss.length;s+=100){const idx=miss.slice(s,s+100);
    const u=`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${idx.map(i=>P[i][1].toFixed(6)).join('|')}&lat=${idx.map(i=>P[i][0].toFixed(6)).join('|')}&resource=ign_rge_alti_wld&zonly=true`;
@@ -5056,24 +5126,27 @@ async function fillEle(P){
  return 'ok';
 }
 $('eSave').addEventListener('click',async()=>{
- const P=E.pts;if(P.length<2){toast('A route needs at least 2 points');return}
+ if(E.legs.some(l=>l&&l.mode==='pending')){toast('Still finding the trail, one moment…');return}
+ const P=joinPts().map(q=>q.slice());if(P.length<2){toast('A route needs at least 2 stops');return}
  const btn=$('eSave');btn.disabled=true;btn.textContent='Saving…';
- const how=await fillEle(P);
+ /* straight lines: add points every ~25 m so heights and slopes follow the ground */
+ const D=[P[0]];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],L_=hav(a,b),n=Math.min(200,Math.floor(L_/25));if(n>1&&!isFinite(b[2])){for(let k=1;k<n;k++){const f=k/n;D.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,NaN])}}D.push(b)}
+ const how=await fillEle(D);
  const name=$('eName').value.trim()||'Untitled route',folder=$('eFolder').value.trim(),now=Date.now();
- const gpx=toGPX(name,folder,P);
+ const gpx=toGPX(name,folder,D);
  let t=E.id?T.get(E.id):null;
- if(t){Object.assign(t,{name,folder,gpx,pts:P,a:analyse(P),updated:now,_b:null})}
- else{t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name,folder,gpx,added:now,updated:now,visible:true,owner:sync.uid(),pts:P,a:analyse(P)};T.set(t.id,t)}
+ if(t){Object.assign(t,{name,folder,gpx,pts:D,a:analyse(D),updated:now,_b:null})}
+ else{t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name,folder,gpx,added:now,updated:now,visible:true,owner:sync.uid(),pts:D,a:analyse(D)};T.set(t.id,t)}
  t.visible=true;E.id=t.id;sel=t.id;draw(t);await save(t);sync.push(t);
  btn.disabled=false;btn.textContent='Save';editEnd();list();select(t.id,false);
  toast(how==='estimated'?'Saved. Some heights were estimated (offline); edit and save again online for exact ones.':'Route saved'+(sync.uid()?' and synced':''),5000);
 });
 $('eCancel').addEventListener('click',()=>{editEnd();list()});
-$('eDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.innerHTML='<i>🗑</i>Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.innerHTML='<i>🗑</i>Delete route'}},3000);return}
+$('eDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Delete route'}},3000);return}
  const t=T.get(E.id);editEnd();if(t)delTrack(t);toast('Route deleted')});
 $('eExport').addEventListener('click',()=>{
- if(E.pts.length<2){toast('Nothing to export yet');return}
- const name=$('eName').value.trim()||'route';const blob=new Blob([toGPX(name,$('eFolder').value.trim(),E.pts)],{type:'application/gpx+xml'});
+ const P=joinPts();if(P.length<2){toast('Nothing to export yet');return}
+ const name=$('eName').value.trim()||'route';const blob=new Blob([toGPX(name,$('eFolder').value.trim(),P)],{type:'application/gpx+xml'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
 });
 

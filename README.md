@@ -49,3 +49,7 @@ Optional ("Flag dangerous slopes on the selected route"). For the selected route
 ## Send to Garmin (v26)
 
 Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmin Connect (Garmin Connect does not appear in the share sheet of a Home Screen web app, tested by Ben on iPhone). Save the course, then Send to Device. The GPX has no timestamps and no app extension.
+
+## Route planner (v32)
+
+"Draw a route" and Edit open a Komoot-style planner: tap the map to add stops, drag a stop to move it, drag the line to add a stop and reshape, undo/redo (also Ctrl/Cmd+Z), reverse, back to start, sport (Hike, Ski tour, MTB, Road bike). With "Follow trails" on, each leg between two stops is routed by [openrouteservice](https://openrouteservice.org) (free Standard plan: 2,000 routes a day, 40 a minute) with the user's own key from Profile (stored in their account, never in the repo). Without a key, offline, or with Follow trails off, stops are joined by straight lines. Editing an existing route puts a stop about every km and keeps the recorded line between stops; only the legs next to a moved or added stop are recalculated. Live stats (distance, time at your pace, climb, steepest), way types (from openrouteservice) and the elevation profile update as you edit.
