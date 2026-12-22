@@ -97,7 +97,7 @@ dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,
 .shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
 #pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns button i{font-style:normal;margin-right:4px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
 #beraFab{top:116px;font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:44px}
-#beraFab[data-r]{color:#111}
+#beraFab{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13.5px;font-weight:600;color:var(--ink)}#beraFab .ico{color:var(--acc);flex:none}#beraFab .lbL{display:none}@media(min-width:761px){#beraFab .lbS{display:none}#beraFab .lbL{display:inline}}#beraFab .rk{min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 5px;margin-right:-3px}#beraFab .rk[hidden]{display:none}
 dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mchips button{min-height:30px;padding:2px 10px;font-size:13px}.mchips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .rbig{display:flex;align-items:center;gap:12px;margin:6px 0}.rbig b{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;font-size:24px;color:#111;border:1px solid #0003}
@@ -541,7 +541,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
-  <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Mountain conditions: avalanche bulletin, snow, weather" title="Avalanche, snow and weather">BERA</button>
+  <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Weather and conditions: avalanche bulletin, snow, weather" title="Weather & conditions: avalanche, snow, weather"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="6" r="2.6"/><path d="M17 1.6v.9M21.4 6h-.9M20.1 2.9l-.6.6M13.9 2.9l.6.6"/><path d="M2 20.5 8.5 9.5l3.6 6 2.2-3.2 5.7 8.2z"/><path d="m6.6 12.8 1.9 1.4 1.7-1.6"/></svg><span class="lbS">Conditions</span><span class="lbL">Weather &amp; conditions</span><b class="rk" hidden></b></button>
   <div id="mc" class="mc">
    <button id="mcBtn" class="mcBtn" type="button" aria-expanded="false" aria-controls="mcPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg><span>Map content</span><span class="car" aria-hidden="true">▾</span></button>
    <div id="mcPanel" class="mcPanel" hidden role="dialog" aria-label="Map content">
@@ -665,7 +665,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <div id="pKeys">
  <h3 class="dh">Avalanche bulletins</h3>
  <div class="pace"><label>Météo-France API key<span><input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
- <p class="note">Needed for the BERA button. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
+ <p class="note">Needed for the avalanche bulletin in Weather &amp; conditions. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
  <h3 class="dh">Route planner</h3>
  <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div><div class="orsT"><button id="pOrsTest" type="button" class="ghost">Test key</button><span id="pOrsRes" class="note"></span></div>
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
@@ -703,7 +703,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <div class="goBtns"><button id="grpCancel" type="button">Cancel</button><button id="grpOk" type="button" class="primary">Move</button></div>
 </dialog>
 <dialog id="beraDlg" aria-labelledby="beraTitle">
- <div class="dlgHead"><h2 id="beraTitle">Mountain conditions</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><h2 id="beraTitle">Weather &amp; conditions</h2><button id="beraClose" type="button" aria-label="Close">✕</button></div>
  <div id="condTabs" class="seg" role="tablist"><button type="button" data-t="aval" class="on">Avalanche</button><button type="button" data-t="snow">Snow</button><button type="button" data-t="wx">Weather</button></div>
  <div id="beraMassifs" class="mchips"></div>
  <div id="beraBody" data-p="aval"></div>
@@ -771,7 +771,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-54';
+const APPV='2026.12.22-55';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1795,7 +1795,7 @@ async function beraShow(m,force){
  beraCur=m;for(const b of $('beraMassifs').children)b.classList.toggle('on',+b.dataset.id===m.id);
  const body=$('beraBody');body.innerHTML='<p class="note">Loading the bulletin…</p>';$('snowBra').innerHTML='';
  try{const c=await bulletin(m.id,force);if(beraCur!==m)return;body.innerHTML=beraHTML(c);$('snowBra').innerHTML=snowHTML(c)||'<p class="note">No snow data in this bulletin.</p>';if(c.b&&c.b.meteo)wxLoad();
-  const fab=$('beraFab');if(c.b&&c.b.max){fab.textContent='BERA '+c.b.max;fab.dataset.r=c.b.max;fab.style.background=RCOL[c.b.max];fab.style.color=c.b.max==5?'#fff':''}
+  const fab=$('beraFab');if(c.b&&c.b.max){const rk=fab.querySelector('.rk');rk.hidden=false;rk.textContent=c.b.max;rk.style.background=RCOL[c.b.max];rk.style.color=c.b.max==5?'#fff':'#111';rk.title='Avalanche risk '+c.b.max;fab.dataset.r=c.b.max;fab.setAttribute('aria-label','Weather and conditions, avalanche risk '+c.b.max)}
   const pdf=$('beraPdf');if(pdf)pdf.addEventListener('click',async()=>{pdf.disabled=true;pdf.textContent='Downloading…';try{const bl=await mfFetch(`/massif/BRA?id-massif=${m.id}&format=pdf`,'blob');if(!(bl instanceof Blob))throw new Error('not available');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`BERA ${m.name}.pdf`;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('PDF: '+e.message,5000)}pdf.disabled=false;pdf.textContent='Full bulletin (PDF)'});
   const rf=$('beraRefresh');if(rf)rf.addEventListener('click',()=>beraShow(m,true));
  }catch(e){if(beraCur!==m)return;$('snowBra').innerHTML=e.code==='nokey'?'<p class="note">Add your Météo-France API key in Profile for observed snow depth and fresh snow per massif.</p>':'';body.innerHTML=e.code==='nokey'?`<p class="txt">Add your free Météo-France API key in Profile to see bulletins here.</p><div class="pgBtns"><button id="beraKey" class="primary" type="button">Open Profile</button><a class="btn" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">meteofrance.com</a></div>`:`<p class="txt">${esc(e.message||'Could not load the bulletin.')}</p>`;
