@@ -868,7 +868,7 @@ input[type=checkbox]{accent-color:var(--acc)}
 .fab{position:absolute;right:12px;z-index:500;width:44px;height:44px;padding:0;border-radius:12px;background:var(--panel);box-shadow:0 1px 4px #0003;display:grid;place-items:center;font-size:18px}
 #locate{top:12px}
 #locate.on{color:#007d75;box-shadow:0 0 0 2px #007d75 inset,0 1px 4px #0003}
-#saveFrame{position:absolute;inset:max(70px,calc(env(safe-area-inset-top) + 64px)) 28px 120px 28px;z-index:640;border:3px dashed #007d75;border-radius:10px;box-shadow:0 0 0 9999px #0006;pointer-events:none}
+#saveFrame{position:absolute;z-index:640;border:3px dashed #007d75;border-radius:10px;box-shadow:0 0 0 9999px #0006;pointer-events:none}
 #saveBar{position:absolute;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:660;max-width:520px;margin:0 auto;background:var(--panel);border-radius:14px;box-shadow:0 4px 18px #0005;padding:10px 12px;display:grid;gap:8px}
 #saveBar[hidden],#saveFrame[hidden]{display:none}
 #sbInfo{font-size:14px;line-height:1.35}.sbBtns{display:flex;gap:8px;justify-content:flex-end}.sbBtns button{min-height:38px;padding:4px 16px}
@@ -1004,7 +1004,7 @@ body.rdOn #pbtns{display:none}
 }
 
 /* ---------- side panel design pass (Chamo): fewer boxes, clear hierarchy ---------- */
-#app{grid-template-columns:360px 1fr}
+@media(min-width:761px){#app{grid-template-columns:360px 1fr}}
 #side header{padding:16px 18px 6px}
 #side .sub{display:none}
 .brandH{gap:10px;min-width:0}.brandH>div{min-width:0}
@@ -1078,6 +1078,32 @@ label.sw.pfol small{font-size:12.5px;line-height:1.35}
 .pbtns{position:sticky;bottom:0;background:var(--panel);margin:6px -16px 0!important;padding:10px 16px 14px;border-top:1px solid var(--line);gap:8px;z-index:2}
 .pbtns button{min-height:42px;border-radius:12px;font-weight:600}
 @media(max-width:760px){.pbody{padding:12px 14px 0}.pbtns{margin:6px -14px 0!important;padding:10px 14px max(12px,env(safe-area-inset-bottom))}}
+
+/* ---------- offline save flow ---------- */
+#saveFrame{border:2.5px solid #fff;outline:2px dashed var(--acc);outline-offset:-2px;border-radius:12px;box-shadow:0 0 0 9999px #0007}
+#saveFrame .h{position:absolute;width:44px;height:44px;pointer-events:auto;touch-action:none;cursor:nwse-resize}
+#saveFrame .h::after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px #0006}
+#saveFrame .h[data-c=tl]{left:-22px;top:-22px}#saveFrame .h[data-c=tr]{right:-22px;top:-22px;cursor:nesw-resize}#saveFrame .h[data-c=bl]{left:-22px;bottom:-22px;cursor:nesw-resize}#saveFrame .h[data-c=br]{right:-22px;bottom:-22px}
+#saveBar{padding:14px 16px;gap:10px;border-radius:16px;max-width:440px}
+@media(min-width:761px){#saveBar{left:auto;right:16px;bottom:16px;width:380px}}
+.sbHead{display:flex;align-items:baseline;gap:10px}.sbHead b{flex:1;font:700 16px/1.25 var(--hfont);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sbSize{font-weight:700;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums}#sbSize.bad,.bad{color:#e3035b}
+#sbSetup{display:grid;gap:8px}#sbSetup[hidden],#sbRun[hidden]{display:none}
+#sbName{min-height:40px;border-radius:12px;font-size:16px;background:var(--bg);border:1px solid var(--line);padding:4px 12px;width:100%;box-sizing:border-box;color:var(--ink)}
+#sbDet{margin:0;background:var(--bg)}#sbDet button{font-size:14px}
+#sbHint,#sbRunTx{margin:0;font-size:13px;line-height:1.4;color:var(--mute)}
+.sbProg{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:8px}.sbProg div{height:100%;width:0;background:var(--acc);transition:width .25s}
+.sbBtns button{min-height:42px;border-radius:12px;font-weight:600;flex:1}.sbBtns button[hidden]{display:none}
+body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visibility:hidden}
+@media(max-width:760px){body.saving .leaflet-control-container .leaflet-top,body.saving #creditBtn,body.saving .credBtn{visibility:hidden}}
+.offActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.offActs button{min-height:42px;border-radius:12px;font-weight:600}
+#dlBox{margin:6px 0}#dlBox[hidden]{display:none}
+.offH{font:700 12px/1.2 var(--hfont);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.areaList{list-style:none;margin:0;padding:0}.areaList li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.areaList li.nt{color:var(--mute);font-size:14px;border:0;padding:6px 0}
+.areaList .aGo{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 0;display:grid;gap:2px;color:var(--ink)}.areaList .aGo b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.areaList .aGo small{color:var(--mute);font-size:12.5px}
+.areaList .aDel{min-height:34px;border-radius:10px;padding:2px 12px;font-size:13px}
+.offMore{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1106,22 +1132,18 @@ label.sw.pfol small{font-size:12.5px;line-height:1.35}
    <datalist id="groups"></datalist>
    </section>
    <section data-tab="offline" hidden>
-   <h2>Offline</h2>
-   <p class="note" style="margin-top:0">Saves IGN map and slope tiles (and IGN ski touring routes if shown) on this device so they show with no signal. Resort pistes stay online only. Tracks are always kept on this device too.</p>
-   <label class="ctl">Max zoom <select id="maxz" style="flex:1"><option value="15">15 (lighter)</option><option value="16" selected>16 (recommended)</option><option value="17">17 (map detail, heavy)</option></select></label>
-   <div class="row" style="margin-top:6px">
-    <button id="dlTrack" disabled>Save around selected track</button>
-   </div>
-   <div class="row" style="margin-top:8px">
-    <button id="dlView">Choose an area to save…</button>
-   </div>
-   <p class="note">Turn on “Saved offline areas” in Map content to see what is saved.</p>
-   <div id="prog"><div></div></div>
-   <p id="dlInfo" class="note"></p>
-   <div class="row" style="margin-top:8px">
-    <button id="clearTiles">Clear saved tiles</button>
-   </div>
+   <h2>Offline maps</h2>
+   <p class="note" style="margin-top:0">Save the map of an area so it works with no signal. Your routes are always kept on this device.</p>
+   <div class="offActs"><button id="dlView" type="button" class="primary">＋ Save an area</button><button id="dlTrack" type="button" disabled title="Select a route first">Around the open route</button></div>
+   <div id="dlBox" hidden><div id="prog"><div></div></div><p id="dlInfo" class="note"></p></div>
+   <h3 class="offH">Saved on this device</h3>
+   <ul id="areaList" class="areaList"></ul>
+   <details class="mcMore offMore"><summary>Storage</summary>
+    <select id="maxz" hidden><option value="15">15</option><option value="16" selected>16</option><option value="17">17</option></select>
+    <p class="note" style="margin-top:0">Saved maps include the IGN map, slopes, and IGN ski touring routes if shown. Resort pistes and other maps stay online only.</p>
+    <div class="row"><button id="clearTiles" type="button">Delete all saved maps</button></div>
    <p id="store" class="note"></p>
+   </details>
    <h2>App</h2>
    <p class="note" id="ver"></p>
    </section>
@@ -1246,8 +1268,17 @@ label.sw.pfol small{font-size:12.5px;line-height:1.35}
   </div>
   <button id="north" class="fab" type="button" aria-label="Map orientation: tap for north up, tap again to follow where you face" title="North up / follow my direction"><svg id="needle" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#e3035b"/><path d="M12 22l-4-10h8z" fill="currentColor" opacity=".55"/></svg></button>
   <div id="pickBar" hidden><span>Tap the map where the webcam is.</span><button id="pickCancel" type="button">Cancel</button></div>
-  <div id="saveFrame" hidden></div>
-  <div id="saveBar" hidden><div id="sbInfo"></div><div class="sbBtns"><button id="sbCancel" type="button">Cancel</button><button id="sbGo" type="button" class="primary">Save offline</button></div></div>
+  <div id="saveFrame" hidden><i class="h" data-c="tl"></i><i class="h" data-c="tr"></i><i class="h" data-c="bl"></i><i class="h" data-c="br"></i></div>
+  <div id="saveBar" hidden>
+   <div class="sbHead"><b id="sbTitle">Save this area offline</b><span id="sbSize"></span></div>
+   <div id="sbSetup">
+    <input id="sbName" placeholder="Name, e.g. Aravis" aria-label="Area name" maxlength="60">
+    <div id="sbDet" class="seg" role="radiogroup" aria-label="Map detail"><button type="button" data-z="15">Light</button><button type="button" data-z="16">Standard</button><button type="button" data-z="17">Detailed</button></div>
+    <p id="sbHint"></p>
+   </div>
+   <div id="sbRun" hidden><div class="sbProg"><div></div></div><p id="sbRunTx"></p></div>
+   <div class="sbBtns"><button id="sbCancel" type="button">Cancel</button><button id="sbGo" type="button" class="primary">Save</button></div>
+  </div>
   <div id="drop">Drop GPX files</div>
   <div id="toast" role="status"></div>
   <div id="shade"></div>
@@ -4212,7 +4243,7 @@ label.sw.pfol small{font-size:12.5px;line-height:1.35}
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-51';
+const APPV='2026.12.22-52';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4553,63 +4584,122 @@ const pro=new ResizeObserver(()=>prof());pro.observe(pc);
 
 /* ---------- offline tiles ---------- */
 const tileRange=(b,z)=>{const n=2**z,lx=l=>Math.floor((l+180)/360*n),ly=l=>{const r=l*rad;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};return{x0:lx(b.getWest()),x1:lx(b.getEast()),y0:ly(b.getNorth()),y1:ly(b.getSouth())}};
-function plan(boxes,maxz){
- const want=new Set();const srcs=[ $('base').value==='otm'?'plan':$('base').value,'slope'];if($('randoOn').checked)srcs.push('rando');
+const curSrcs=()=>{const a=[$('base').value==='otm'?'plan':$('base').value,'slope'];if($('randoOn').checked)a.push('rando');return a};
+function plan(boxes,maxz,srcs){
+ const want=new Set();srcs=srcs||curSrcs();
  for(const s of srcs){const top=Math.min(maxz,SRC[s].maxN);for(let z=10;z<=top;z++)for(const b of boxes){const r=tileRange(b,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)want.add(s+'/'+z+'/'+x+'/'+y)}}
  return[...want];
 }
-let busy=false;
-async function download(boxes,label){
- if(busy)return;const maxz=+$('maxz').value;let keys=plan(boxes,maxz);
- if(keys.length>15000){toast(`That is ${keys.length} tiles, too many at once. Zoom in or lower the max zoom.`,6000);return}
- busy=true;$('dlView').disabled=$('dlTrack').disabled=true;$('prog').style.display='block';
+let busy=false,dlStop=false;
+const DETAIL={15:['Light','Lighter. Trails and contour lines stay readable.'],16:['Standard','Recommended. Same detail as when you browse online.'],17:['Detailed','Sharpest map when zoomed right in. About 3× the size.']};
+const fmtMB=mb=>mb<1?mb.toFixed(1)+' MB':mb<1000?Math.round(mb)+' MB':(mb/1024).toFixed(1)+' GB';
+async function download(boxes,label,cb){
+ if(busy)return;const maxz=+$('maxz').value,srcs=curSrcs();let keys=plan(boxes,maxz,srcs);
+ if(keys.length>15000){toast('That area is too big. Make the frame smaller.',6000);return}
+ busy=true;dlStop=false;$('dlView').disabled=$('dlTrack').disabled=true;$('dlBox').hidden=false;$('prog').style.display='block';
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  let done=0,got=0,fail=0,bytes=0;const info=$('dlInfo');
  const todo=[];for(const k of keys){if(await tilesHas(k)===undefined)todo.push(k);else done++}
- const tick=()=>{$('prog').firstChild.style.width=(done/keys.length*100)+'%';info.textContent=`${label}: ${done} / ${keys.length} tiles${fail?`, ${fail} failed`:''} · ${(bytes/1048576).toFixed(1)} MB new`};
+ const tick=()=>{const f=done/keys.length;$('prog').firstChild.style.width=(f*100)+'%';info.textContent=`Saving ${label}… ${Math.round(f*100)}%`;cb&&cb({f,done,n:keys.length,bytes,fail})};
  tick();let i=0;
- const worker=async()=>{while(i<todo.length){const k=todo[i++];const[s,z,x,y]=k.split('/');try{const r=await fetch(SRC[s].url(+z,+x,+y));if(!r.ok)throw 0;const b=await r.blob();bytes+=b.size;await tilesPut(k,b);got++}catch(e){fail++}done++;if(done%10==0)tick()}};
+ const worker=async()=>{while(i<todo.length&&!dlStop){const k=todo[i++];const[s,z,x,y]=k.split('/');try{const r=await fetch(SRC[s].url(+z,+x,+y));if(!r.ok)throw 0;const b=await r.blob();bytes+=b.size;await tilesPut(k,b);got++}catch(e){fail++}done++;if(done%10==0)tick()}};
  await Promise.all(Array.from({length:6},worker));tick();
- info.textContent+=fail?' · Some tiles failed, run it again to retry.':' · Done, available offline.';
- busy=false;$('dlView').disabled=false;$('dlTrack').disabled=!sel;storeInfo();
+ const stopped=dlStop;busy=false;$('dlView').disabled=false;$('dlTrack').disabled=!sel;
+ const mb=keys.length*TILE_KB/1024;
+ if(!stopped){const A=await areasGet();A.unshift({id:Date.now().toString(36),name:label,b:boxes.map(b=>[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()]),z:maxz,srcs,t:Date.now(),mb,fail});await kvPut('areas',A)}
+ info.textContent=stopped?`Stopped. What was already saved is kept.`:fail?`${label}: saved, but ${fail} pieces failed. Save it again when the signal is better to fill the gaps.`:`${label}: saved, works with no signal.`;
+ $('prog').style.display='none';storeInfo();areaPaint();
+ const r={stopped,fail,mb,n:keys.length};cb&&cb({...r,f:1,end:true});return r;
 }
-/* choose what to save: a framed area you can pan/zoom, or the corridor around the selected track, previewed on the map */
-const TILE_KB=60;let SV=null;const svLayer=L.layerGroup();
+/* choose what to save: a frame with draggable corners, or the corridor around the selected route */
+const TILE_KB=60;let SV=null;const svLayer=L.layerGroup();let FR=null;
 function frameBounds(){const m=$('map').getBoundingClientRect(),f=$('saveFrame').getBoundingClientRect();
  return L.latLngBounds(map.containerPointToLatLng([f.left-m.left,f.bottom-m.top]),map.containerPointToLatLng([f.right-m.left,f.top-m.top]))}
-function svUpdate(){if(!SV)return;const boxes=SV.track?SV.boxes:[frameBounds()];SV.cur=boxes;const n=plan(boxes,+$('maxz').value).length;
- const mb=n*TILE_KB/1024;$('sbInfo').innerHTML=`<b>${esc(SV.label)}</b><br>${n.toLocaleString('fr-FR')} tiles, about ${mb<1?mb.toFixed(1):Math.round(mb)} MB, zoom 10 to ${$('maxz').value}.${SV.track?'':' Move and zoom the map to fit the frame.'}${n>15000?' <b style="color:#e3035b">Too big: zoom in.</b>':''}`;$('sbGo').disabled=n>15000||busy}
+function frameLimits(){const m=$('map').getBoundingClientRect(),bar=$('saveBar').getBoundingClientRect(),ph=innerWidth<=760;
+ let sat=0;try{const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;height:env(safe-area-inset-top)';document.body.appendChild(pr);sat=pr.offsetHeight;pr.remove()}catch(e){}
+ return{w:m.width,h:m.height,top:Math.max(16,sat+14),bottom:ph?Math.max(16,m.bottom-bar.top+16):16,side:ph?22:Math.max(22,m.right-bar.left+16)}}
+function framePlace(reset){const L0=frameLimits();
+ if(reset||!FR){if(innerWidth<=760)FR={l:L0.side,r:L0.side,t:L0.top,b:L0.bottom};else{const aw=L0.w-22-L0.side,ah=L0.h-L0.top-L0.bottom,sz=Math.min(aw,ah,560);const l=22+(aw-sz)/2,t=L0.top+(ah-sz)/2;FR={l,r:L0.w-l-sz,t,b:L0.h-t-sz}}}
+ FR.t=Math.max(L0.top,FR.t);FR.b=Math.max(L0.bottom,FR.b);FR.l=Math.max(8,FR.l);FR.r=Math.max(8,FR.r);
+ const f=$('saveFrame').style;f.left=FR.l+'px';f.right=FR.r+'px';f.top=FR.t+'px';f.bottom=FR.b+'px'}
+let svT=0;const svSoon=()=>{clearTimeout(svT);svT=setTimeout(svUpdate,60)};
+$('saveFrame').addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);
+ const c=h.dataset.c,x0=e.clientX,y0=e.clientY,F0={...FR},L0=frameLimits(),MIN=90;
+ const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;
+  if(c[1]==='l')FR.l=Math.min(Math.max(8,F0.l+dx),L0.w-FR.r-MIN);else FR.r=Math.min(Math.max(8,F0.r-dx),L0.w-FR.l-MIN);
+  if(c[0]==='t')FR.t=Math.min(Math.max(L0.top,F0.t+dy),L0.h-FR.b-MIN);else FR.b=Math.min(Math.max(L0.bottom,F0.b-dy),L0.h-FR.t-MIN);
+  framePlace();svSoon()};
+ const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};
+ h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+function detPaint(){const z=$('maxz').value;for(const b of $('sbDet').children)b.classList.toggle('on',b.dataset.z===z),b.setAttribute('aria-checked',b.dataset.z===z)}
+$('sbDet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('maxz').value=b.dataset.z;ls.set('maxz',b.dataset.z);detPaint();svUpdate()});
+{const z=ls.get('maxz','16');if(DETAIL[z])$('maxz').value=z}
+function svUpdate(){if(!SV||SV.run)return;const boxes=SV.track?SV.boxes:[frameBounds()];SV.cur=boxes;const n=plan(boxes,+$('maxz').value).length;
+ const mb=n*TILE_KB/1024,big=n>15000;$('sbSize').textContent='about '+fmtMB(mb);$('sbSize').classList.toggle('bad',big);
+ $('sbHint').innerHTML=big?'<b class="bad">Too big for one go.</b> Make the frame smaller or choose Light.':esc(DETAIL[$('maxz').value][1])+(SV.track?'':' Drag the corners or move the map to change the area.');
+ $('sbGo').disabled=big||busy}
 function svOpen(track){
- if(busy){toast('A download is already running');return}
+ if(busy){side(true);sideTab('offline');toast('A map is already being saved');return}
  if(innerWidth<=760)side(false);if(FOLLOW)followOff();if(map.getBearing())map.setBearing(0);document.body.classList.add('saving');$('saveBar').hidden=false;
- if(track){const t=T.get(sel);if(!t)return svClose();const boxes=corridor(t);SV={track:true,boxes,label:'Around '+t.name};svLayer.clearLayers();for(const b of boxes)L.rectangle(b,{color:'#007d75',weight:1,fillOpacity:.15,interactive:false}).addTo(svLayer);svLayer.addTo(map);map.fitBounds(L.latLngBounds(boxes.flatMap(b=>[b.getSouthWest(),b.getNorthEast()])),{padding:[30,30],paddingBottomRight:[30,130]})}
- else{SV={track:false,label:'Area in the frame'};$('saveFrame').hidden=false}
- map.invalidateSize();setTimeout(svUpdate,50);
+ $('sbSetup').hidden=false;$('sbRun').hidden=true;$('sbCancel').textContent='Cancel';$('sbGo').textContent='Save';$('sbGo').hidden=false;detPaint();
+ if(track){const t=T.get(sel);if(!t)return svClose();const boxes=corridor(t);SV={track:true,boxes,label:'Around '+t.name};$('sbTitle').textContent='Save the map around this route';$('sbName').value=t.name;svLayer.clearLayers();for(const b of boxes)L.rectangle(b,{color:'#007d75',weight:1,fillOpacity:.15,interactive:false}).addTo(svLayer);svLayer.addTo(map);map.invalidateSize();map.fitBounds(L.latLngBounds(boxes.flatMap(b=>[b.getSouthWest(),b.getNorthEast()])),{paddingTopLeft:[30,30],paddingBottomRight:[30,innerWidth<=760?$('saveBar').offsetHeight+40:30]})}
+ else{SV={track:false,label:''};$('sbTitle').textContent='Save this area offline';$('sbName').value='';$('saveFrame').hidden=false;map.invalidateSize();framePlace(true)}
+ setTimeout(svUpdate,50);
 }
-function svClose(){SV=null;$('saveFrame').hidden=true;$('saveBar').hidden=true;document.body.classList.remove('saving');map.removeLayer(svLayer);map.invalidateSize()}
-map.on('moveend',svUpdate);$('maxz').addEventListener('change',svUpdate);
-$('sbCancel').addEventListener('click',svClose);
-$('sbGo').addEventListener('click',()=>{if(!SV)return;const boxes=SV.cur,label=SV.label;svClose();if(innerWidth<=760)side(true);$('prog').scrollIntoView({block:'center'});download(boxes,label).then(()=>{$('showSaved').checked=true;ls.set('showSaved',true);savedShow()})});
+function svClose(){if(SV&&SV.run&&busy){$('saveBar').hidden=true;$('saveFrame').hidden=true;document.body.classList.remove('saving');map.removeLayer(svLayer);SV.hiddenRun=true;return}
+ SV=null;$('saveFrame').hidden=true;$('saveBar').hidden=true;document.body.classList.remove('saving');map.removeLayer(svLayer);map.invalidateSize()}
+map.on('moveend',()=>{if(SV&&!SV.run)svUpdate()});addEventListener('resize',()=>{if(SV&&!SV.track&&!SV.run){framePlace();svSoon()}});
+$('sbCancel').addEventListener('click',()=>{if(SV&&SV.run&&busy){dlStop=true;return}svClose()});
+$('sbGo').addEventListener('click',async()=>{if(!SV)return;
+ if(SV.done){svClose();return}
+ if(SV.run){svClose();return}
+ const boxes=SV.cur,name=($('sbName').value.trim()||(SV.track?SV.label:'Area saved '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'})));
+ SV.run=true;$('saveFrame').hidden=true;$('sbSetup').hidden=true;$('sbRun').hidden=false;$('sbTitle').textContent=name;$('sbCancel').textContent='Stop';$('sbGo').textContent='Hide';
+ if(!SV.track){svLayer.clearLayers();for(const b of boxes)L.rectangle(b,{color:'#007d75',weight:2,dashArray:'6 6',fillOpacity:.08,interactive:false}).addTo(svLayer);svLayer.addTo(map)}
+ const bar=$('sbRun').querySelector('.sbProg>div');
+ const r=await download(boxes,name,p=>{bar.style.width=(p.f*100)+'%';if(!p.end){$('sbSize').textContent=Math.round(p.f*100)+'%';$('sbRunTx').textContent=`Saving the map… keep the app open. ${fmtMB(p.bytes/1048576)} so far.`}});
+ if(!r){svClose();return}
+ if(SV&&SV.hiddenRun){toast(r.stopped?'Map saving stopped':`${name} saved offline`,4000);SV=null;$('showSaved').checked=true;ls.set('showSaved',true);savedShow();return}
+ if(!SV)return;SV.done=true;$('sbCancel').hidden=true;$('sbGo').textContent='Done';
+ $('sbSize').textContent=r.stopped?'stopped':'✓ saved';$('sbRunTx').textContent=r.stopped?'Stopped. What was already saved is kept.':r.fail?`Saved, but ${r.fail} pieces failed. Save it again with a better signal to fill the gaps.`:'This area now works with no signal. Find it in Offline.';
+ $('showSaved').checked=true;ls.set('showSaved',true);savedShow();
+ const fin=()=>{$('sbCancel').hidden=false};$('sbGo').addEventListener('click',fin,{once:true});
+});
+/* saved areas list */
+const areasGet=async()=>(await kvGet('areas'))||[];
+async function areaPaint(){const A=await areasGet();const ul=$('areaList');
+ ul.innerHTML=A.length?A.map(a=>`<li data-id="${esc(a.id)}"><button type="button" class="aGo"><b>${esc(a.name)}</b><small>${fmtMB(a.mb)} · ${esc(DETAIL[a.z]?DETAIL[a.z][0]:'')} · ${new Date(a.t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}${a.fail?' · incomplete':''}</small></button><button type="button" class="aDel" aria-label="Delete ${esc(a.name)}">Delete</button></li>`).join(''):'<li class="nt">Nothing saved yet. Use “Save an area”, or open a route and tap ⤓ Offline.</li>'}
+$('areaList').addEventListener('click',async e=>{const li=e.target.closest('li[data-id]');if(!li)return;const A=await areasGet();const a=A.find(x=>x.id===li.dataset.id);if(!a)return;
+ if(e.target.closest('.aGo')){const bb=L.latLngBounds(a.b.flatMap(q=>[[q[0],q[1]],[q[2],q[3]]]));if(innerWidth<=760)side(false);$('showSaved').checked=true;ls.set('showSaved',true);savedShow(true);map.fitBounds(bb,{padding:[30,30]});return}
+ const d=e.target.closest('.aDel');if(!d)return;if(busy){toast('Wait until the current save is finished');return}
+ if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Sure?';d.classList.add('danger');setTimeout(()=>{d.dataset.sure='';d.textContent='Delete';d.classList.remove('danger')},3000);return}
+ d.disabled=true;d.textContent='…';
+ const keep=new Set();for(const o of A)if(o!==a)for(const k of plan(o.b.map(q=>L.latLngBounds([q[0],q[1]],[q[2],q[3]])),o.z,o.srcs))keep.add(k);
+ const del=plan(a.b.map(q=>L.latLngBounds([q[0],q[1]],[q[2],q[3]])),a.z,a.srcs).filter(k=>!keep.has(k));
+ for(let i=0;i<del.length;i+=500){const part=del.slice(i,i+500);await tx('tiles','readwrite',st=>{for(const k of part)st.delete(k)}).catch(()=>{})}
+ await kvPut('areas',A.filter(x=>x!==a));toast(a.name+' deleted');areaPaint();storeInfo();savedShow(true)});
+setTimeout(areaPaint,0);
 function corridor(t){/* boxes of ~1 km around each 500 m stretch */
  const boxes=[];const p=t.pts,a=t.a;let s=0;for(let i=1;i<p.length;i++){if(a.d[i]-a.d[s]>=500||i===p.length-1){const b=L.latLngBounds(p.slice(s,i+1).map(q=>[q[0],q[1]]));boxes.push(b.pad(0).extend(L.latLng(b.getNorth()+.008,b.getEast()+.012)).extend(L.latLng(b.getSouth()-.008,b.getWest()-.012)));s=i}}
  return boxes}
 $('dlView').addEventListener('click',()=>svOpen(false));
-$('dlTrack').addEventListener('click',()=>svOpen(true));
+$('dlTrack').addEventListener('click',()=>{if(!sel){toast('Open a route first');return}svOpen(true)});
 /* saved areas: drawn from the tiles actually stored (zoom-13 slope tiles, merged per row) */
 const savedLayer=L.layerGroup();
-async function savedShow(){
+async function savedShow(quiet){
  savedLayer.clearLayers();if(!$('showSaved').checked){map.removeLayer(savedLayer);return}
  const keys=await tx('tiles','readonly',st=>st.getAllKeys()).catch(()=>[])||[];const Z=13,rows=new Map();
  for(const k of keys){const[sv,z,x,y]=String(k).split('/');if(sv!=='slope'||+z!==Z)continue;if(!rows.has(+y))rows.set(+y,[]);rows.get(+y).push(+x)}
  const n=2**Z,lon=x=>x/n*360-180,lat=y=>{const r=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(.5*(Math.exp(r)-Math.exp(-r)))};
  let cnt=0;for(const[y,xs]of rows){xs.sort((a,b)=>a-b);let s0=xs[0],pr=xs[0];for(let i=1;i<=xs.length;i++){if(i<xs.length&&xs[i]===pr+1){pr=xs[i];continue}
    L.rectangle([[lat(y+1),lon(s0)],[lat(y),lon(pr+1)]],{stroke:false,fillColor:'#22a36b',fillOpacity:.28,interactive:false}).addTo(savedLayer);cnt++;if(i<xs.length){s0=pr=xs[i]}}}
- savedLayer.addTo(map);if(!cnt)toast('No saved areas yet on this device');
+ savedLayer.addTo(map);if(!cnt&&!quiet)toast('No saved areas yet on this device');
 }
 $('showSaved').checked=ls.get('showSaved',false);if($('showSaved').checked)savedShow();
 $('showSaved').addEventListener('change',e=>{ls.set('showSaved',e.target.checked);savedShow()});
-$('clearTiles').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete all saved tiles';setTimeout(()=>{b.dataset.sure='';b.textContent='Clear saved tiles'},3000);return}
- tx('tiles','readwrite',s=>s.clear()).then(()=>{b.dataset.sure='';b.textContent='Clear saved tiles';toast('Saved tiles deleted');storeInfo();savedShow()})});
-async function storeInfo(){let n=await tx('tiles','readonly',s=>s.count()).catch(()=>0)||0;let t='';try{const e=await navigator.storage.estimate();t=` · ${(e.usage/1048576).toFixed(0)} MB used on this device`}catch(e){}$('store').textContent=`${n} tiles saved${t}`}
+$('clearTiles').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete all saved maps';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete all saved maps'},3000);return}
+ tx('tiles','readwrite',s=>s.clear()).then(async()=>{await kvPut('areas',[]);b.dataset.sure='';b.textContent='Delete all saved maps';toast('All saved maps deleted');storeInfo();areaPaint();savedShow(true)})});
+async function storeInfo(){let n=await tx('tiles','readonly',s=>s.count()).catch(()=>0)||0;let t='';try{const e=await navigator.storage.estimate();t=` · ${(e.usage/1048576).toFixed(0)} MB used on this device`}catch(e){}$('store').textContent=`${n.toLocaleString('fr-FR')} map pieces saved${t}`}
 
 /* ---------- locate ---------- */
 let me=null,wid=null,acc=null,hdg=null,hdgSrc='';
@@ -4664,14 +4754,14 @@ map.scrollWheelZoom.disable();map.scrollWheelZoom.enable=function(){return this}
   this._raf=requestAnimationFrame(()=>{this._raf=0;const tt=this._pend;if(!this._gesture||!tt)return;const fake={touches:tt,preventDefault(){},stopPropagation(){}};
    const rot=this._rotating;
    if(rot&&this._rotLock){const v=vec(tt),a=Math.atan2(v.y,v.x)-Math.atan2(this._v0.y,this._v0.x),d=Math.abs(((a*180/Math.PI)+540)%360-180);
-    if(d<TW){this._rotating=false;oM.call(this,fake);this._rotating=true;return}
+    if(d<TW||document.body.classList.contains('saving')){this._rotating=false;oM.call(this,fake);this._rotating=true;return}
     this._rotLock=false;this._startTheta=Math.atan(v.x/v.y);this._startBearing=map.getBearing()+(v.y<0?180:0)}
    oM.call(this,fake)})};
  tg._onTouchEnd=function(e){if(this._raf){cancelAnimationFrame(this._raf);this._raf=0}this._rotLock=false;oE.call(this,e)};
  if(was)tg.enable();
 }}
 let rT=0;map.on('rotate',()=>{clearTimeout(rT);rT=setTimeout(()=>map.eachLayer(l=>{if(l instanceof L.GridLayer&&l._map)l._update()}),120)});/* fill the corners after a rotation */
-map.on('rotate',()=>{const b=map.getBearing();if(FOLLOW&&setB!=null&&Math.abs(((b-setB+540)%360)-180)>3)FOLLOW=false;northUI()});
+map.on('rotate',()=>{if(document.body.classList.contains('saving')&&map.getBearing()){map.setBearing(0);return}const b=map.getBearing();if(FOLLOW&&setB!=null&&Math.abs(((b-setB+540)%360)-180)>3)FOLLOW=false;northUI()});
 $('north').addEventListener('click',()=>{
  if(FOLLOW){followOff();map.setBearing(0);toast('North up');return}
  if(map.getBearing()!==0){map.setBearing(0);return}
