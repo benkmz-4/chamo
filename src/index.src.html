@@ -95,7 +95,7 @@ dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,
 .est{font-size:15px;margin:10px 0 0;font-weight:600}
 .shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .shBtns a[aria-disabled=true]{opacity:.5;pointer-events:none}
-#pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns button i{font-style:normal;margin-right:4px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
+#pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns [hidden]{display:none}#pdet{background:var(--acc);color:#fff;border-color:var(--acc)}#pbtns button i{font-style:normal;margin-right:4px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
 #beraFab{top:116px;font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:44px}
 #beraFab{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13.5px;font-weight:600;color:var(--ink)}#beraFab .ico{color:var(--acc);flex:none}#beraFab .lbL{display:none}@media(min-width:761px){#beraFab .lbS{display:none}#beraFab .lbL{display:inline}}#beraFab .rk{min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 5px;margin-right:-3px}#beraFab .rk[hidden]{display:none}
 dialog#beraDlg,dialog#pageDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
@@ -537,7 +537,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
     <div class="pbtns"><button id="pnToggle" type="button">Stops</button><button id="eCancel" type="button">Cancel</button><button id="eSave" type="button" class="primary">Save</button></div>
    </div>
   </div>
-  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="pgo" type="button">Directions</button><button id="pshare" type="button">Share</button><button id="pedit" type="button">Edit</button><button id="pmore" type="button" aria-label="More actions">⋯</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
+  <div id="profile"><canvas id="pc"></canvas><div id="ptip"></div><div id="pbtns"><button id="pdet" type="button" class="primary">Route details ›</button><button id="pgo" type="button">Directions</button><button id="pshare" type="button" hidden>Share</button><button id="pedit" type="button" hidden>Edit</button><button id="pmore" type="button" aria-label="More actions">⋯</button></div><button id="pclose" aria-label="Close profile">✕</button></div>
   <button id="menu" class="fab" aria-label="Open panel">☰</button>
   <button id="locate" class="fab" aria-label="Show my position">◎</button>
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
@@ -714,9 +714,11 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <dialog id="moreDlg" aria-labelledby="moreTitle">
  <div class="dlgHead"><h2 id="moreTitle">Route</h2><button id="moreClose" type="button" aria-label="Close">✕</button></div>
  <div class="moreList">
-  <button id="mPage" type="button"><i>🔗</i>Route page and Copy for Claude</button>
-  <button id="mOffline" type="button"><i>⤓</i>Save the map around this route</button>
-  <button id="mAsp" type="button"><i>⚠</i><span>Flag BERA dangerous slopes</span></button>
+  <button id="mEdit" type="button" data-bar="1"><i>✎</i>Edit route</button>
+  <button id="mShare" type="button" data-bar="1"><i>↗</i>Share tour (times and safety contact)</button>
+  <button id="mOffline" type="button" data-bar="1"><i>⤓</i>Save the map around this route</button>
+  <button id="mPage" type="button"><i>🌐</i>Public web page and Copy for Claude</button>
+  <button id="mAsp" type="button"><i>⚠</i><span>Flag dangerous slopes (BERA)</span></button>
   <button id="mGarmin" type="button"><i>⤓</i>Export GPX / Send to Garmin</button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
  </div>
@@ -744,11 +746,11 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  </div>
 </dialog>
 <dialog id="pageDlg" aria-labelledby="pgTitle">
- <div class="dlgHead"><h2 id="pgTitle">Route page</h2><button id="pgClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><h2 id="pgTitle">Public web page</h2><button id="pgClose" type="button" aria-label="Close">✕</button></div>
  <p id="pgName" class="who"></p>
- <input id="pgLink" readonly aria-label="Route page link">
+ <input id="pgLink" readonly aria-label="Public web page link">
  <p id="pgStatus" class="note"></p>
- <div class="pgBtns"><a id="pgOpen" class="btn primary" target="_blank" rel="noopener">Open page</a><button id="pgCopy" type="button">Copy link</button></div>
+ <div class="pgBtns"><a id="pgOpen" class="btn primary" target="_blank" rel="noopener">Open web page</a><button id="pgCopy" type="button">Copy link</button></div>
  <h3 class="dh">Ask Claude about this route</h3>
  <p class="note">Copies a text summary (distance, heights, slope breakdown, points every ~200 m, time estimate, and the last avalanche bulletin you opened for its massif). Paste it in a Claude chat.</p>
  <div class="pgBtns"><button id="pgClaude" type="button" class="primary">Copy for Claude</button><button id="pgClaudeShare" type="button">Share to app…</button></div>
@@ -771,7 +773,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-55';
+const APPV='2026.12.22-56';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1608,11 +1610,14 @@ function goOpen(t){
 }
 $('pgo').addEventListener('click',()=>{const t=T.get(sel);if(t)goOpen(t)});
 $('pedit').addEventListener('click',()=>{if(sel&&T.get(sel))editStart(sel)});
-$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging BERA dangerous slopes':'Flag BERA dangerous slopes';const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
+$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging dangerous slopes':'Flag dangerous slopes (BERA)';{const bar=!RD;for(const b of $('moreDlg').querySelectorAll('[data-bar]'))b.hidden=!bar}const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
 $('moreClose').addEventListener('click',()=>$('moreDlg').close());
 $('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))$('moreDlg').close()});
 $('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
 $('mOffline').addEventListener('click',()=>{$('moreDlg').close();svOpen(true)});
+$('mEdit').addEventListener('click',()=>{$('moreDlg').close();$('pedit').click()});
+$('mShare').addEventListener('click',()=>{$('moreDlg').close();$('pshare').click()});
+$('pdet').addEventListener('click',()=>{const t=T.get(sel);if(t)rdOpen(t)});
 $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=!$('aspOn').checked;ls.set('aspOn',$('aspOn').checked);aspUpdate();if(!$('aspOn').checked)toast('Dangerous-slope flags off')});
 /* Send to Garmin: a clean GPX (no times, no app extension) to open in Garmin Connect and save as a course.
    Garmin Connect does not show up in the share sheet of a Home Screen web app, so the main path is Files. */
@@ -1946,7 +1951,7 @@ async function claudeText(t){
   if(b.fresh&&b.fresh.days.length)L.push(`Fresh snow per 24 h at ${b.fresh.alt} m: `+b.fresh.days.map(d=>`${d.date.slice(5,10)} ${d.max??'?'} cm`).join(', '));
   if(b.meteo&&b.meteo.com)L.push('Météo-France weather: '+b.meteo.com+' Freezing level: '+b.meteo.ech.map(e=>`${e.date.slice(5,13)}h ${e.iso0} m`).join(', '));}
  else if(bt)L.push(`Avalanche bulletin massif: ${bt.m.name} (no bulletin saved on this device).`);
- if(PG&&PG.url)L.push(`Route page (view only): ${PG.url}`);
+ if(PG&&PG.url)L.push(`Public web page (view only): ${PG.url}`);
  L.push('','Points about every 200 m (km, lat, lon, elevation m, slope ° of the track):');
  let last=-1e9;for(let i=0;i<n;i++){if(a.d[i]-last>=200||i===n-1){last=a.d[i];L.push(`${(a.d[i]/1000).toFixed(2)}, ${P[i][0].toFixed(5)}, ${P[i][1].toFixed(5)}, ${isFinite(a.ele[i])?r(a.ele[i]):'-'}, ${isFinite(a.slope[i])?r(a.slope[i]):'-'}`)}}
  let s=L.join('\n');if(s.length>12000)s=s.slice(0,12000)+'\n…(cut)';
