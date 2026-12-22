@@ -459,6 +459,17 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 .areaList .aGo{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px 0;display:grid;gap:2px;color:var(--ink)}.areaList .aGo b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.areaList .aGo small{color:var(--mute);font-size:12.5px}
 .areaList .aDel{min-height:34px;border-radius:10px;padding:2px 12px;font-size:13px}
 .offMore{margin-top:14px}
+
+/* ---------- planner drag feel ---------- */
+.leaflet-marker-icon.spw .sp{position:relative;transition:transform .12s,box-shadow .12s;cursor:grab}
+.leaflet-marker-icon.spw .sp::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+.leaflet-marker-icon.spw.lift .sp{transform:scale(1.35) translateY(-4px);box-shadow:0 8px 16px #0006;cursor:grabbing}
+.sp.gh.big{width:22px;height:22px;margin:-11px 0 0 -11px;border-width:3px;background:#fff;box-shadow:0 4px 10px #0005}
+.lineDrag{cursor:grabbing}
+#pnStops li{transition:background .12s}
+#pnStops li.drag{transform:scale(1.02);box-shadow:0 8px 20px #0003!important;background:var(--panel)!important;position:relative;z-index:3;outline:2px solid var(--acc);outline-offset:-2px;border-radius:10px}
+#pnStops .hd{min-width:28px;min-height:36px;display:grid;place-items:center;border-radius:8px}
+#pnStops .hd:hover{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -798,7 +809,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.22-62';
+const APPV='2026.12.22-63';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -2424,21 +2435,29 @@ const stopLbl=(i,n)=>i===0?'A':i===n-1&&n>1?'B':String(i);
 const stopIcon=(i,n)=>L.divIcon({className:'spw',html:`<div class="sp${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</div>`,iconSize:[0,0]});
 let ghost=null,ins=null,noClick=0;
 function nearestOn(pts,ll){const p=map.latLngToContainerPoint(ll);let best=1e18,bi=0;for(let i=0;i<pts.length;i++){const c=map.latLngToContainerPoint([pts[i][0],pts[i][1]]);const d=(c.x-p.x)**2+(c.y-p.y)**2;if(d<best){best=d;bi=i}}return bi}
+let LEGL=[];const legDim=(ks,on)=>{for(const k of ks)for(const l of LEGL[k]||[])l.setStyle({opacity:on?.18:l.options.op0})};
 function renderPlan(){
- if(!E)return;eLayer.clearLayers();const n=E.stops.length;
+ if(!E)return;eLayer.clearLayers();LEGL=[];const n=E.stops.length;
  E.legs.forEach((lg,li)=>{if(!lg)return;const ll=lg.pts.map(q=>[q[0],q[1]]);
-  L.polyline(ll,{color:'#13202b',weight:8,opacity:.85,interactive:false}).addTo(eLayer);
-  L.polyline(ll,{color:lg.mode==='pending'?'#9aa5ad':'#007d75',weight:5,opacity:1,dashArray:lg.mode==='line'||lg.mode==='pending'?'8 8':null,interactive:false}).addTo(eLayer);
+  LEGL[li]=[L.polyline(ll,{color:'#13202b',weight:8,opacity:.85,op0:.85,interactive:false}).addTo(eLayer),
+  L.polyline(ll,{color:lg.mode==='pending'?'#9aa5ad':'#007d75',weight:5,opacity:1,op0:1,dashArray:lg.mode==='line'||lg.mode==='pending'?'8 8':null,interactive:false}).addTo(eLayer)];
   const hit=L.polyline(ll,{color:'#000',weight:24,opacity:.001,interactive:true,bubblingMouseEvents:false}).addTo(eLayer);
   hit.on('click',ev=>L.DomEvent.stop(ev));
   hit.on('mousemove',ev=>{if(ins)return;const k=nearestOn(lg.pts,ev.latlng);const q=lg.pts[k];if(!ghost)ghost=L.marker([q[0],q[1]],{icon:L.divIcon({className:'spw',html:'<div class="sp gh"></div>',iconSize:[0,0]}),interactive:false}).addTo(map);else ghost.setLatLng([q[0],q[1]])});
   hit.on('mouseout',()=>{if(ghost&&!ins){map.removeLayer(ghost);ghost=null}});
-  const el=hit.getElement();if(el)el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.stopPropagation();e.preventDefault();map.dragging.disable();ins={li,x:e.clientX,y:e.clientY,ll:map.mouseEventToLatLng(e),moved:false,pid:e.pointerId};
-   if(!ghost)ghost=L.marker(ins.ll,{icon:L.divIcon({className:'spw',html:'<div class="sp gh"></div>',iconSize:[0,0]}),interactive:false}).addTo(map)});
+  const el=hit.getElement();if(el)el.addEventListener('pointerdown',e=>{if(e.button>0)return;
+   const start=()=>{map.dragging.disable();ins={li,x:e.clientX,y:e.clientY,ll:map.mouseEventToLatLng(e),moved:e.pointerType==='touch',pid:e.pointerId,touch:e.pointerType==='touch'};legDim([li],true);
+    if(!ghost)ghost=L.marker(ins.ll,{icon:L.divIcon({className:'spw',html:'<div class="sp gh big"></div>',iconSize:[0,0]}),interactive:false}).addTo(map);else ghost.setLatLng(ins.ll);if(ins.touch)map.getContainer().classList.add('lineDrag')};
+   if(e.pointerType!=='touch'){e.stopPropagation();e.preventDefault();start();return}
+   /* touch: hold ~0.3 s on the line to grab it; moving first pans the map as usual */
+   const x0=e.clientX,y0=e.clientY;let tm=setTimeout(()=>{tm=0;start()},300);
+   const cancel=ev=>{if(ev.pointerId!==e.pointerId)return;if(tm&&(ev.type!=='pointermove'||Math.hypot(ev.clientX-x0,ev.clientY-y0)>8)){clearTimeout(tm);tm=0}if(!tm||ev.type!=='pointermove'){removeEventListener('pointermove',cancel);removeEventListener('pointerup',cancel);removeEventListener('pointercancel',cancel)}};
+   addEventListener('pointermove',cancel);addEventListener('pointerup',cancel);addEventListener('pointercancel',cancel)});
  });
- E.stops.forEach((s,i)=>{const m=L.marker([s.lat,s.lng],{icon:stopIcon(i,n),draggable:true,keyboard:false,zIndexOffset:1000+i,bubblingMouseEvents:false}).addTo(eLayer);let pv=null;
+ E.stops.forEach((s,i)=>{const m=L.marker([s.lat,s.lng],{icon:stopIcon(i,n),draggable:true,autoPan:true,autoPanPadding:[60,60],autoPanSpeed:8,keyboard:false,zIndexOffset:1000+i,bubblingMouseEvents:false}).addTo(eLayer);let pv=null;
+  m.on('dragstart',()=>{map.closePopup();const el=m.getElement();el&&el.classList.add('lift');legDim([i-1,i],true)});
   m.on('drag',ev=>{const ll=ev.target.getLatLng();const pts=[];if(i>0)pts.push([E.stops[i-1].lat,E.stops[i-1].lng]);pts.push([ll.lat,ll.lng]);if(i<n-1)pts.push([E.stops[i+1].lat,E.stops[i+1].lng]);if(!pv)pv=L.polyline(pts,{color:'#007d75',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else pv.setLatLngs(pts)});
-  m.on('dragend',ev=>{noClick=Date.now();moveStop(i,ev.target.getLatLng())});
+  m.on('dragend',ev=>{noClick=Date.now();const el=m.getElement();el&&el.classList.remove('lift');moveStop(i,ev.target.getLatLng())});
   m.on('click',ev=>{L.DomEvent.stop(ev);noClick=Date.now();L.popup({closeButton:false,offset:[0,-12],className:'spPop'}).setLatLng([s.lat,s.lng]).setContent(`<b>${i===0?'Start':i===n-1?'End':'Stop '+i}</b>${i<n-1&&E.legs[i]?`<button type="button" data-leg="${i}">${legTrail(E.legs[i])?'Next section: straight line':'Next section: follow trails'}</button>`:''}<button type="button" data-rm="${i}">Remove</button>`).openOn(map)});
  });
  /* list + stats */
@@ -2465,13 +2484,15 @@ function planStats(){if(!E||!E.ta)return;const a=E.ta.a;const has=E.pts&&E.pts.l
 /* map gestures */
 map.on('click',ev=>{if(!E||Date.now()-noClick<400||ins)return;if(map._popup&&map._popup.isOpen()){map.closePopup();return}addStop(ev.latlng)});
 addEventListener('pointermove',e=>{if(!ins||e.pointerId!==ins.pid)return;if(!ins.moved&&Math.hypot(e.clientX-ins.x,e.clientY-ins.y)>6)ins.moved=true;if(!ins.moved)return;ins.ll=map.mouseEventToLatLng(e);if(ghost)ghost.setLatLng(ins.ll);
- const a=E.stops[ins.li],b=E.stops[ins.li+1];const pts=[[a.lat,a.lng],[ins.ll.lat,ins.ll.lng],[b.lat,b.lng]];if(!ins.pv)ins.pv=L.polyline(pts,{color:'#007d75',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else ins.pv.setLatLngs(pts)});
-addEventListener('pointerup',e=>{if(!ins||e.pointerId!==ins.pid)return;const d=ins;ins=null;map.dragging.enable();noClick=Date.now();if(ghost){map.removeLayer(ghost);ghost=null}if(d.moved&&E)insertStop(d.li,d.ll);else if(d.pv)eLayer.removeLayer(d.pv)});
+ const a=E.stops[ins.li],b=E.stops[ins.li+1];const pts=[[a.lat,a.lng],[ins.ll.lat,ins.ll.lng],[b.lat,b.lng]];if(!ins.pv)ins.pv=L.polyline(pts,{color:'#007d75',weight:4,dashArray:'6 6',interactive:false}).addTo(eLayer);else ins.pv.setLatLngs(pts)});
+addEventListener('touchmove',e=>{if(ins&&ins.touch)e.preventDefault()},{passive:false});
+addEventListener('pointercancel',e=>{if(!ins||e.pointerId!==ins.pid)return;ins=null;map.dragging.enable();map.getContainer().classList.remove('lineDrag');if(ghost){map.removeLayer(ghost);ghost=null}renderPlan()});
+addEventListener('pointerup',e=>{if(!ins||e.pointerId!==ins.pid)return;const d=ins;ins=null;map.dragging.enable();map.getContainer().classList.remove('lineDrag');if(d.touch&&!(Math.hypot(e.clientX-d.x,e.clientY-d.y)>6)){if(ghost){map.removeLayer(ghost);ghost=null}legDim([d.li],false);if(d.pv)eLayer.removeLayer(d.pv);noClick=Date.now();return}noClick=Date.now();if(ghost){map.removeLayer(ghost);ghost=null}if(d.moved&&E)insertStop(d.li,d.ll);else{legDim([d.li],false);if(d.pv)eLayer.removeLayer(d.pv)}});
 map.getContainer().addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.spPop [data-leg]');if(g&&E){map.closePopup();legToggle(+g.dataset.leg);return}const b=e.target.closest&&e.target.closest('.spPop [data-rm]');if(b&&E){map.closePopup();removeStop(+b.dataset.rm)}});
 /* reorder stops by dragging the handle in the list */
 {let R=null;const ul=$('pnStops');
  ul.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h||!E)return;e.preventDefault();const li=h.closest('li');R={li,pid:e.pointerId};li.classList.add('drag');h.setPointerCapture&&h.setPointerCapture(e.pointerId)});
- ul.addEventListener('pointermove',e=>{if(!R||e.pointerId!==R.pid)return;e.preventDefault();const rows=[...ul.children].filter(x=>x!==R.li);let before=null;for(const r of rows){const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){before=r;break}}ul.insertBefore(R.li,before)});
+ ul.addEventListener('pointermove',e=>{if(!R||e.pointerId!==R.pid)return;e.preventDefault();{const sc=ul.closest('.pbody');if(sc){const b=sc.getBoundingClientRect();if(e.clientY<b.top+40)sc.scrollTop-=10;else if(e.clientY>b.bottom-90)sc.scrollTop+=10}}const rows=[...ul.children].filter(x=>x!==R.li);let before=null;for(const r of rows){const b=r.getBoundingClientRect();if(e.clientY<b.top+b.height/2){before=r;break}}ul.insertBefore(R.li,before)});
  const end=e=>{if(!R||e.pointerId!==R.pid)return;R.li.classList.remove('drag');R=null;const order=[...ul.children].map(x=>+x.dataset.i);if(order.every((v,i)=>v===i))return;reorder(order)};
  ul.addEventListener('pointerup',end);ul.addEventListener('pointercancel',end);
  ul.addEventListener('touchmove',e=>{if(R)e.preventDefault()},{passive:false});}
