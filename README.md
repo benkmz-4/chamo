@@ -68,11 +68,11 @@ Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmi
 - `firestore.rules` has an `OWNER_UID` placeholder. Profile > "Copy database rules" fills in the signed-in user's ID.
 - Planner: each section has its own Trails / Straight button (stop list, or tap a stop). Map content and Layers stay available while editing.
 
-## MTB trails (v37, v38)
+## MTB trails (v37, v39)
 
 Map content > Bike > "MTB trails" shows trails from [OpenStreetMap](https://www.openstreetmap.org/copyright): paths and tracks that have an `mtb:scale` grade or belong to an MTB route with a difficulty colour. The route colour wins; otherwise grades 0, 1, 2 and 3+ are shown as green, blue, red and black (this app's own mapping). Ways closed to bikes are left out. There is no live open/closed status.
 
-- Areas (v38): 27 areas cover the French Alps. "Choose areas" lists them; the ones you switch on are downloaded, kept on the device (`slope-mtb` cache) and work offline. The choice is per device. Annecy and the Aravis is on by default. Trails are drawn from zoom 10.
+- Areas (v39): 27 areas cover the French Alps. "Choose areas" lists them; the ones you switch on are downloaded, kept on the device (`slope-mtb` cache) and work offline. The choice is per device. Annecy and the Aravis is on by default. Trails are drawn from zoom 10.
 - Data: one file per area in `mtb/`, listed in `mtb/index.json`.
 - Add an area: add it to `mtb/areas.json`, run `python3 tools/mtb_extract.py <id>`, commit `mtb/`. Refresh everything: run it without an id. No new app version is needed for data changes: phones pick up a changed area the next time they are online.
 - `.github/workflows/mtb-refresh.yml` does that refresh on GitHub. It only runs by hand (Actions > Refresh MTB trails > Run workflow) until its monthly `schedule` lines are uncommented.
