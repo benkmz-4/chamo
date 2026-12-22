@@ -91,10 +91,10 @@ Map content > Bike > "MTB trails" shows trails from [OpenStreetMap](https://www.
   - way types for planned routes
 - Profile: pace per sport. Time estimates use the route's sport. The planner's trail type follows the sport (MTB trails for bikes, paths otherwise, straight lines by default for ski).
 
-## 3D view (v52)
+## 3D view (v53)
 
 The "3D" button under the compass shows the same map on real terrain; tap "2D" to go back. The flat map stays the default. Drag to move, two fingers (or right-drag / Ctrl+drag on a laptop) to turn and tilt. The base map, slope map, ski routes, pistes, heatmap, MTB trails, routes, webcams and position all show in 3D. Planning a route, saving an area and placing a webcam switch back to the flat map.
 
 - Library: [MapLibre GL JS](https://maplibre.org) 6.23.1 (BSD-3-Clause) in `vendor/maplibre/`, about 430 KB compressed. It isn't part of the first load: it is fetched when 3D is opened, or quietly in the background 12 s after the app starts, and kept in its own cache (`GL` in `sw.js`; change that name when the library is updated).
 - Terrain: IGN RGE ALTI heights (WMS-Raster, no key, Licence Ouverte 2.0) at true scale, up to zoom 14 (about 7 m per pixel in the Alps). Where IGN has no heights (Switzerland, Italy away from the border), [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), about 25 m in Europe, [sources and credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
-- Offline: "Save offline" now also stores the heights (zoom 10 to 14). For an area saved before v52, save it again: only the missing files are downloaded.
+- Offline: "Save offline" now also stores the heights (zoom 10 to 14). For an area saved before v53, save it again: only the missing files are downloaded.
