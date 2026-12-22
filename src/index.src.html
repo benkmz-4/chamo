@@ -422,6 +422,7 @@ body.editing.noProf #profile{display:none}
 .pmore .erow input,.pmore .erow select{flex:1 1 0;min-width:0;min-height:40px;border-radius:12px;font-size:15px;background:var(--bg);border:1px solid var(--line);padding:4px 12px}
 .pmore .erow select{width:100%;font-weight:600}
 .pstats{gap:8px}.pstats div{border-radius:12px;padding:8px 10px}
+label.sw.own{grid-template-columns:1fr auto}
 label.sw.pfol{padding:2px 0;gap:12px}
 label.sw.pfol small{font-size:12.5px;line-height:1.35}
 #pnSportBox .seg{background:var(--bg)}
@@ -652,7 +653,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <p class="note">Signing out removes your synced tracks from this device. They stay in your account.</p>
   <p id="memState" class="note memst" hidden></p>
   <div id="ownBox" hidden><h3 class="dh">Users</h3><p class="note">New accounts wait for your approval before they can sync routes, plan with trails or read bulletins.</p><ul id="memList" class="memlist"></ul>
-   <h3 class="dh">Route companion</h3><label class="sw"><span class="tx"><b>Companion on for everyone</b><small id="aiSwSub">Off hides "Ask about this route" for all users, you included. Only you see this switch.</small></span><input id="aiSw" type="checkbox"></label></div>
+   <h3 class="dh">Route companion</h3><label class="sw own"><span class="tx"><b>Companion on for everyone</b><small id="aiSwSub">Off hides "Ask about this route" for all users, you included. Only you see this switch.</small></span><input id="aiSw" type="checkbox"></label></div>
   <div id="setupBox" hidden><h3 class="dh">Site owner setup</h3><p class="note">The database rules for user approval are not published yet. If you own this site: copy the rules (your user ID is filled in), open the <a href="https://console.firebase.google.com/project/slope-tracks/firestore/rules" target="_blank" rel="noopener">Firestore rules</a>, replace everything, then Publish.</p><button id="copyRules" type="button" class="ghost">Copy database rules</button></div>
  </div>
  <p id="authMsg" class="note" role="status"></p>
