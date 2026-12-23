@@ -905,7 +905,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <p id="shEst" class="est"></p>
  <label class="wa">Message<textarea id="shMsg" rows="7"></textarea></label>
  <p id="shStatus" class="note"></p>
- <div class="shBtns"><a id="shWa" class="btn primary" target="_blank" rel="noopener">Send on WhatsApp</a><button id="shOther" type="button">Other apps</button><button id="shCopy" type="button">Copy</button></div>
+ <div class="shBtns"><a id="shWa" class="btn primary" target="_blank" rel="noopener">Send on WhatsApp</a><button id="shLink" type="button">Copy link</button><button id="shCopy" type="button">Copy message</button></div>
 </dialog>
 <script>/*LEAFLET_JS*/</script>
 <script>/*ROTATE_JS*/</script>
@@ -916,7 +916,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-83';
+const APPV='2026.12.23-85';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1430,7 +1430,7 @@ $('showSaved').checked=ls.get('showSaved',false);if($('showSaved').checked)saved
 $('showSaved').addEventListener('change',e=>{ls.set('showSaved',e.target.checked);savedShow()});
 $('clearTiles').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete all saved maps';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete all saved maps'},3000);return}
  tx('tiles','readwrite',s=>s.clear()).then(async()=>{await kvPut('areas',[]);b.dataset.sure='';b.textContent='Delete all saved maps';toast('All saved maps deleted');storeInfo();areaPaint();savedShow(true)})});
-async function storeInfo(){let n=await tx('tiles','readonly',s=>s.count()).catch(()=>0)||0;let t='';try{const e=await navigator.storage.estimate();t=` · ${(e.usage/1048576).toFixed(0)} MB used on this device`}catch(e){}$('store').textContent=`${n.toLocaleString('fr-FR')} map pieces saved${t}`}
+async function storeInfo(){let n=await tx('tiles','readonly',s=>s.count()).catch(()=>0)||0;let t='';try{const e=await navigator.storage.estimate();t=` · ${(e.usage/1048576).toFixed(0)} MB used on this device`}catch(e){}$('store').textContent=`${n.toLocaleString('en-GB')} map pieces saved${t}`}
 
 /* ---------- locate ---------- */
 let me=null,wid=null,acc=null,hdg=null,hdgSrc='';
@@ -1613,8 +1613,8 @@ function estimate(t,sport,own){
  return{h:h+PROF.breaks/60};
 }
 const fmtDur=h=>{const m=Math.round(h*60);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
-const fmtTime=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-const fmtDay=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const fmtTime=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const fmtDay=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 const localInput=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
 
 /* ---------- Strava link: marks the routes you have done. Strava data stays on this device, is replaced at least daily,
@@ -1755,7 +1755,7 @@ addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'
 let RD=null;
 const phone=()=>innerWidth<=760;
 const DIRS=['N','NE','E','SE','S','SW','W','NW'],dirOf=d=>d==null?'':DIRS[Math.round(d/45)%8];
-const nfmt=n=>Math.round(n).toLocaleString('fr-FR');
+const nfmt=n=>Math.round(n).toLocaleString('en-GB');
 function climbStats(t){
  const a=t.a;if(a._cl)return a._cl;const r={gain:0,dist:0,pct:0};if(!a.hasEle)return a._cl=r;
  const E_=a.ele,D=a.d,n=E_.length;let s=-1,p=-1;
@@ -1937,21 +1937,21 @@ function shareOpen(set){
  const st=new Date();st.setSeconds(0,0);st.setMinutes(Math.ceil((st.getMinutes()+1)/15)*15);
  SH={t,set,id:crypto.getRandomValues(new Uint32Array(4)).reduce((s,n)=>s+n.toString(36),''),sent:false,saved:false,edited:false};
  $('shTitle').textContent=set?`Share ${set.length} routes`:'Share tour';$('shName').hidden=$('shDep').hidden=$('shEst').hidden=!!set;$('shList').hidden=!set;
- if(set)$('shList').innerHTML=set.map(r=>`<li>${esc(r.name)} <span>${shFig(r,'.')}</span></li>`).join('');
+ if(set)$('shList').innerHTML=set.map(r=>`<li>${esc(r.name)} <span>${shFig(r)}</span></li>`).join('');
  $('shName').textContent=t.name;$('shStart').value=localInput(st);$('shStatus').textContent='';
  shareCalc(true);try{$('shareDlg').showModal()}catch(e){$('shareDlg').setAttribute('open','')}
 }
 function shareURL(){return new URL('view.html#'+SH.id,location.href).href}
-const shFig=(t,c)=>`${km(t.a.len).replace('.',c)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''}`;
+const shFig=t=>`${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''}`;
 function shareCalc(resetMsg){
- if(SH.set){SH.start=SH.end=null;$('shMsg').value=`Voici ${SH.set.length} idées d'itinéraires :\n${SH.set.map((r,i)=>`${i+1}. ${r.name} (${shFig(r,',')})`).join('\n')}\n\nPour les comparer sur la carte : ${shareURL()}`;shareLinks();shareSave();return}
+ if(SH.set){SH.start=SH.end=null;$('shMsg').value=`Here are ${SH.set.length} route ideas:\n${SH.set.map((r,i)=>`${i+1}. ${r.name} (${shFig(r)})`).join('\n')}\n\nCompare them on the map: ${shareURL()}`;shareLinks();shareSave();return}
  const t=SH.t,e=estimate(t);const st=new Date($('shStart').value);if(isNaN(st))return;
  const end=new Date(st.getTime()+e.h*3600000);SH.start=st.getTime();SH.end=end.getTime();
  const sameDay=st.toDateString()===end.toDateString();
  $('shEst').textContent=`Back around ${fmtTime(end)}${sameDay?'':' ('+fmtDay(end)+')'} · ${fmtDur(e.h)} with ${PROF.breaks} min of breaks`+(e.noEle?' (no heights in this GPX: distance only)':'');
  if(resetMsg||!SH.edited){
   const who=PROF.waName?PROF.waName+', ':'';
-  $('shMsg').value=`${who}je pars en sortie : ${t.name}\nDépart : ${fmtDay(st)} à ${fmtTime(st)}\nRetour prévu : vers ${fmtTime(end)}${sameDay?'':' ('+fmtDay(end)+')'} (≈ ${fmtDur(e.h)})\n${(t.a.len/1000).toFixed(1)} km · +${Math.round(t.a.up)} m / −${Math.round(t.a.dn)} m\nItinéraire : ${shareURL()}`;
+  $('shMsg').value=`${who}I'm heading out: ${t.name}\nDeparture: ${fmtDay(st)} at ${fmtTime(st)}\nExpected back: around ${fmtTime(end)}${sameDay?'':' ('+fmtDay(end)+')'} (≈ ${fmtDur(e.h)})\n${(t.a.len/1000).toFixed(1)} km · +${Math.round(t.a.up)} m / −${Math.round(t.a.dn)} m\nRoute: ${shareURL()}`;
  }
  shareLinks();shareSave();
 }
@@ -1962,7 +1962,7 @@ function shareLinks(){
 }
 let shTimer=null;
 /* the send buttons only unlock once the link is confirmed on the server, so the person at home can always open it */
-const shBtns=on=>{for(const id of['shWa','shOther','shCopy']){const b=$(id);if(on){b.removeAttribute('aria-disabled');b.disabled=false}else{b.setAttribute('aria-disabled','true');if(b.tagName==='BUTTON')b.disabled=true}}};
+const shBtns=on=>{for(const id of['shWa','shLink','shCopy']){const b=$(id);if(on){b.removeAttribute('aria-disabled');b.disabled=false}else{b.setAttribute('aria-disabled','true');if(b.tagName==='BUTTON')b.disabled=true}}};
 function shareSave(retry){
  clearTimeout(shTimer);if(!retry){shBtns(false);$('shStatus').className='note';$('shStatus').textContent=`Putting the ${SH.set?'':'tour '}link online…`}
  shTimer=setTimeout(async()=>{
@@ -1986,7 +1986,7 @@ $('pshare').addEventListener('click',()=>shareOpen());
 $('shStart').addEventListener('change',()=>shareCalc(false));
 $('shMsg').addEventListener('input',()=>{SH.edited=true;shareLinks()});
 $('shWa').addEventListener('click',()=>{shMark()});
-$('shOther').addEventListener('click',async()=>{shMark();const text=$('shMsg').value;if(navigator.share){try{await navigator.share({text})}catch(e){}}else{try{await navigator.clipboard.writeText(text);toast('Message copied')}catch(e){toast('Sharing is not available here; use Copy')}}});
+$('shLink').addEventListener('click',async()=>{shMark();try{await navigator.clipboard.writeText(shareURL());toast('Link copied')}catch(e){toast('Copy failed: select the link in the message and copy it')}});
 $('shCopy').addEventListener('click',async()=>{shMark();try{await navigator.clipboard.writeText($('shMsg').value);toast('Message copied')}catch(e){toast('Copy failed: select the text and copy it')}});
 const shClose=()=>{clearTimeout(shTimer);SH=null;$('shareDlg').close()};
 $('shClose').addEventListener('click',shClose);
@@ -1997,7 +1997,7 @@ const MF='https://public-api.meteofrance.fr/public/DPBRA/v1';
 const kvGet=k=>tx('kv','readonly',s=>s.get(k)).catch(()=>undefined);
 const kvPut=(k,v)=>tx('kv','readwrite',s=>s.put(v,k)).catch(()=>{});
 const RCOL={1:'#ccff66',2:'#ffff00',3:'#ff9900',4:'#ff0000',5:'#9e1b1b'};
-const RTXT={1:'faible',2:'limité',3:'marqué',4:'fort',5:'très fort'};
+const RTXT={1:'low',2:'moderate',3:'considerable',4:'high',5:'very high'};
 let MASSIFS=null,beraCur=null;const beraMem=new Map();
 function beraReset(){beraMem.clear()}
 /* site backend (Cloudflare Worker): holds the keys, serves approved users only */
@@ -2060,7 +2060,7 @@ function snowHTML(c){
  const b=c&&c.b;if(!b||b.off||!b.enn&&!b.fresh)return '';
  let h=`<div class="who">${esc(b.massif)} (Météo-France bulletin)</div>`;
  if(b.fresh&&b.fresh.days.length){const D=b.fresh.days,mx=Math.max(10,...D.map(d=>d.max||0));
-  h+=`<h3 class="dh">Fresh snow per 24 h at ${esc(b.fresh.alt)} m</h3><div class="bars">${D.map(d=>`<div style="height:${(d.max||0)/mx*100}%"><span>${d.max==null?'–':d.min!==d.max&&d.min!=null?d.min+'-'+d.max:d.max}</span></div>`).join('')}</div><div class="barl">${D.map(d=>`<span>${esc(new Date(d.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))}</span>`).join('')}</div><p class="note">cm of new snow, observed then forecast.</p>`}
+  h+=`<h3 class="dh">Fresh snow per 24 h at ${esc(b.fresh.alt)} m</h3><div class="bars">${D.map(d=>`<div style="height:${(d.max||0)/mx*100}%"><span>${d.max==null?'–':d.min!==d.max&&d.min!=null?d.min+'-'+d.max:d.max}</span></div>`).join('')}</div><div class="barl">${D.map(d=>`<span>${esc(new Date(d.date).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'}))}</span>`).join('')}</div><p class="note">cm of new snow, observed then forecast.</p>`}
  if(b.enn&&b.enn.lv.length)h+=`<h3 class="dh">Snow depth</h3><table class="cond"><tr><th>Altitude</th><th class="n">North</th><th class="n">South</th></tr>${b.enn.lv.map(l=>`<tr><td>${l.alt} m</td><td class="n">${l.N??'–'} cm</td><td class="n">${l.S??'–'} cm</td></tr>`).join('')}</table><p class="note">Snow starts around ${b.enn.limN??'?'} m on north faces and ${b.enn.limS??'?'} m on south faces.</p>`;
  if(b.qual)h+=`<details open><summary>Snow quality</summary><p class="txt">${esc(b.qual)}</p></details>`;
  return h;
@@ -2093,14 +2093,14 @@ async function bulletin(id,force){
   c={t:Date.now(),b,img};beraMem.set(id,c);kvPut(key,c);return c}
  catch(e){if(c&&e.code!=='nokey'){c.stale=e.message;return c}throw e}
 }
-const fDT=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+const fDT=s=>{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 function rose(sl){const pos={NW:0,N:1,NE:2,W:3,E:5,SW:6,S:7,SE:8};const cells=Array(9).fill('');for(const k in pos)cells[pos[k]]=`<span class="${sl.includes(k)?'on':''}">${k}</span>`;cells[4]='<span style="background:none"></span>';return `<span class="rose" aria-label="Dangerous slopes: ${sl.join(', ')||'none given'}">${cells.join('')}</span>`}
 function beraHTML(c){
  const b=c.b;if(b.off)return `<p class="txt">${esc(b.off)}</p>`;
  const rk=v=>v?`<b style="background:${RCOL[v]||'#ccc'};${v==5?'color:#fff':''}">${esc(v)}</b>`:'';
  const split=b.r2&&b.alt?`<p class="note">Below ${esc(b.alt)} m: risk ${esc(b.r1)}${b.loc1?' ('+esc(b.loc1)+')':''} · above: risk ${esc(b.r2)}${b.loc2?' ('+esc(b.loc2)+')':''}</p>`:(b.loc1?`<p class="note">${esc(b.loc1)}</p>`:'');
  return `${c.stale?`<p class="note" style="color:#e3035b">Offline or error (${esc(c.stale)}). Showing the copy saved ${esc(fDT(c.t))}.</p>`:''}
- <div class="rbig">${rk(b.max)}<div><div class="who">${esc(b.massif)} · risque ${esc(b.max)} (${esc(RTXT[b.max]||'')})</div><div class="note">Valid until ${esc(fDT(b.valid))} · issued ${esc(fDT(b.date))}</div></div></div>
+ <div class="rbig">${rk(b.max)}<div><div class="who">${esc(b.massif)} · risk ${esc(b.max)} (${esc(RTXT[b.max]||'')})</div><div class="note">Valid until ${esc(fDT(b.valid))} · issued ${esc(fDT(b.date))}</div></div></div>
  ${split}${b.com?`<p class="txt">${esc(b.com)}</p>`:''}
  <p>${rose(b.slopes)} <span class="note">Most dangerous slopes${b.slopeCom?': '+esc(b.slopeCom):''}</span></p>
  ${b.title?`<h3 class="dh">${esc(b.title)}</h3>`:''}${b.resume?`<p class="txt">${esc(b.resume)}</p>`:''}
@@ -2142,19 +2142,19 @@ async function wxLoad(force){
   let h=`<div class="who">${esc(P.label)} · ${Math.round(j.elevation)} m</div>${v.stale?`<p class="note" style="color:#e3035b">Offline (${esc(v.stale)}). Forecast saved ${esc(fDT(v.t))}.</p>`:''}`;
   const days=[...new Set(H.time.map(t=>t.slice(0,10)))].filter(d=>d>=today).slice(0,4);
   for(const d of days){const di=Dy.time.indexOf(d);
-   h+=`<div class="wxday">${esc(new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}))}${di>=0?` <span class="note">${Math.round(Dy.temperature_2m_min[di])}° / ${Math.round(Dy.temperature_2m_max[di])}°${Dy.snowfall_sum[di]>0?` · ❄️ ${Dy.snowfall_sum[di].toFixed(1)} cm`:''}</span>`:''}</div><table class="cond"><tr><th>Hour</th><th></th><th class="n">Temp</th><th class="n">Precip.</th><th class="n">Wind (gusts)</th></tr>`;
+   h+=`<div class="wxday">${esc(new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'}))}${di>=0?` <span class="note">${Math.round(Dy.temperature_2m_min[di])}° / ${Math.round(Dy.temperature_2m_max[di])}°${Dy.snowfall_sum[di]>0?` · ❄️ ${Dy.snowfall_sum[di].toFixed(1)} cm`:''}</span>`:''}</div><table class="cond"><tr><th>Hour</th><th></th><th class="n">Temp</th><th class="n">Precip.</th><th class="n">Wind (gusts)</th></tr>`;
    H.time.forEach((t,i)=>{if(t.slice(0,10)!==d)return;const hr=+t.slice(11,13);if(hr%3||hr<6||hr>21)return;if(new Date(t).getTime()<now-3*3600e3)return;
     const w=WMO(H.weather_code[i]),sn=H.snowfall[i],pr=H.precipitation[i];
     h+=`<tr><td>${hr} h</td><td title="${w[1]||''}">${w[0]||''}</td><td class="n">${H.temperature_2m[i]==null?'–':Math.round(H.temperature_2m[i])+'°'}</td><td class="n">${sn>0?sn.toFixed(1)+' cm ❄️':pr>0?pr.toFixed(1)+' mm':'–'}</td><td class="n">${Math.round(H.wind_speed_10m[i])} (${Math.round(H.wind_gusts_10m[i])}) km/h</td></tr>`});
    h+='</table>'}
   const bm=beraCur&&(beraMem.get(beraCur.id)||null);
-  if(bm&&bm.b&&bm.b.meteo){const m=bm.b.meteo;h+=`<h3 class="dh">Météo-France, ${esc(bm.b.massif)}</h3>${m.com?`<p class="txt">${esc(m.com)}</p>`:''}<table class="cond"><tr><th>When</th><th class="n">0 °C at</th><th class="n">Rain/snow</th><th class="n">Wind ${esc(m.alt1)} m</th><th class="n">${esc(m.alt2)} m</th></tr>${m.ech.map(e=>`<tr><td>${esc(new Date(e.date).toLocaleDateString('fr-FR',{weekday:'short'}))} ${new Date(e.date).getHours()} h</td><td class="n">${e.iso0??'–'} m</td><td class="n">${e.pn==null||e.pn<0?'–':e.pn+' m'}</td><td class="n">${esc(e.dd1)} ${esc(e.ff1)}</td><td class="n">${esc(e.dd2)} ${esc(e.ff2)}</td></tr>`).join('')}</table>`}
+  if(bm&&bm.b&&bm.b.meteo){const m=bm.b.meteo;h+=`<h3 class="dh">Météo-France, ${esc(bm.b.massif)}</h3>${m.com?`<p class="txt">${esc(m.com)}</p>`:''}<table class="cond"><tr><th>When</th><th class="n">0 °C at</th><th class="n">Rain/snow</th><th class="n">Wind ${esc(m.alt1)} m</th><th class="n">${esc(m.alt2)} m</th></tr>${m.ech.map(e=>`<tr><td>${esc(new Date(e.date).toLocaleDateString('en-GB',{weekday:'short'}))} ${new Date(e.date).getHours()} h</td><td class="n">${e.iso0??'–'} m</td><td class="n">${e.pn==null||e.pn<0?'–':e.pn+' m'}</td><td class="n">${esc(e.dd1)} ${esc(e.ff1)}</td><td class="n">${esc(e.dd2)} ${esc(e.ff2)}</td></tr>`).join('')}</table>`}
   h+=`<div class="pgBtns"><button id="wxRefresh" type="button">Refresh</button><span></span></div>`;
   B.innerHTML=h;$('wxRefresh').addEventListener('click',()=>wxLoad(true));
   // model snowfall, last 7 days + next days
   const D=Dy.time.map((d,i)=>({d,s:Dy.snowfall_sum[i]||0})),mx=Math.max(10,...D.map(x=>x.s));
   const past=D.filter(x=>x.d<today).reduce((a,x)=>a+x.s,0);
-  $('snowModel').innerHTML=`<h3 class="dh">Model snowfall at ${esc(P.label.toLowerCase())} (${Math.round(j.elevation)} m)</h3><div class="bars">${D.map(x=>`<div style="height:${x.s/mx*100}%;${x.d>=today?'background:#9cc3ef':''}"><span>${x.s>=0.5?Math.round(x.s):''}</span></div>`).join('')}</div><div class="barl">${D.map(x=>`<span>${esc(new Date(x.d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric'}))}</span>`).join('')}</div><p class="note">${past.toFixed(0)} cm over the last 7 days (model estimate, not a measurement). Lighter bars are the forecast.</p>`;
+  $('snowModel').innerHTML=`<h3 class="dh">Model snowfall at ${esc(P.label.toLowerCase())} (${Math.round(j.elevation)} m)</h3><div class="bars">${D.map(x=>`<div style="height:${x.s/mx*100}%;${x.d>=today?'background:#9cc3ef':''}"><span>${x.s>=0.5?Math.round(x.s):''}</span></div>`).join('')}</div><div class="barl">${D.map(x=>`<span>${esc(new Date(x.d+'T12:00').toLocaleDateString('en-GB',{day:'numeric'}))}</span>`).join('')}</div><p class="note">${past.toFixed(0)} cm over the last 7 days (model estimate, not a measurement). Lighter bars are the forecast.</p>`;
  }catch(e){B.innerHTML=`<p class="txt">Could not load the forecast: ${esc(e.message)}</p>`}
 }
 function condTab(t){for(const b of $('condTabs').children)b.classList.toggle('on',b.dataset.t===t);for(const id of['beraBody','snowBody','wxBody'])$(id).hidden=$(id).dataset.p!==t;
@@ -2326,7 +2326,7 @@ Rules:
 function sunTimes(lat,lon,day){
  const d0=Date.parse(day+'T00:00:00Z'),n=d0/864e5+2440587.5-2451545+.5-lon/360,M=(357.5291+.98560028*n)%360,C=1.9148*Math.sin(M*rad)+.02*Math.sin(2*M*rad)+.0003*Math.sin(3*M*rad),l=(M+C+282.9372)%360;
  const tr=n+.0053*Math.sin(M*rad)-.0069*Math.sin(2*l*rad),dec=Math.asin(Math.sin(l*rad)*Math.sin(23.4397*rad)),w=Math.acos((Math.sin(-.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec)))/rad;
- if(!isFinite(w))return null;const at=j=>new Date((j+2451545-2440587.5)*864e5).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+ if(!isFinite(w))return null;const at=j=>new Date((j+2451545-2440587.5)*864e5).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
  return[at(tr-w/360),at(tr+w/360)];
 }
 const parisDay=(o=0)=>new Date(Date.now()+o*864e5).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
@@ -2501,7 +2501,7 @@ async function aiBuiltIn(msgs,signal){
  if(!API())throw aiE('off','The built-in assistant is not available on this site.');
  const r=await apiFetch('/ai/chat',{method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:AI_SYS},...msgs]})});
  const j=await r.json().catch(()=>({}));if(r.ok&&j.text)return{text:j.text,cut:j.cut,by:`Built-in assistant (${j.model})`};
- const at=new Date(new Date().setUTCHours(24,0,0,0)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ const at=new Date(new Date().setUTCHours(24,0,0,0)).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
  if(j.code==='owneroff'){aiSetOn(false);throw aiE('owneroff','The site owner has turned the companion off.')}
  throw r.status===404||j.code==='off'?aiE('off','The built-in assistant is not switched on yet. The site owner has to add it in Cloudflare.')
   :j.code==='quota'?aiE('quota',`The free daily allowance, shared by everyone on Chamo, is used up. It starts again at ${at}.`)
