@@ -392,6 +392,7 @@ body.rdOn #pbtns{display:none}
 #sideTabs{background:none;padding:0 18px;margin:6px 0 0;gap:18px;border-bottom:1px solid var(--line);border-radius:0}
 #sideTabs button{flex:none;min-height:40px;padding:0 2px;border-radius:0;background:none!important;box-shadow:none!important;color:var(--mute);font-weight:600;border-bottom:2.5px solid transparent;margin-bottom:-1px}
 #sideTabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+#helpA{margin-left:auto;display:flex;align-items:center;min-height:40px;padding:0 2px;color:var(--link);font-weight:600;font-size:14px;text-decoration:none}
 #scroll{padding:0 18px 18px}
 #scroll>section[data-tab=routes]>.row:first-child{margin-top:14px!important;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #scroll>section[data-tab=routes]>.row:first-child>*{min-height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600}
@@ -501,7 +502,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
    <div class="hrow"><div class="brandH"><img src="logo-96.png" alt=""><div><h1>CHAMO</h1><small>Mountain trails &amp; navigation</small></div></div><button id="acctBtn" class="acctBtn" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span><span class="acctLbl">Sign in</span></button></div>
    <p class="sub">Load GPX files, see them over the IGN slope map, keep them offline.</p>
   </header>
-  <div id="sideTabs" class="seg" role="tablist"><button type="button" data-tab="routes" class="on">Routes</button><button type="button" data-tab="offline">Offline</button></div>
+  <div id="sideTabs" class="seg" role="tablist"><button type="button" data-tab="routes" class="on">Routes</button><button type="button" data-tab="offline">Offline</button><a id="helpA" href="faq.html">Help</a></div>
   <div id="scroll">
    <section data-tab="routes">
    <div class="row" style="margin-top:4px">
@@ -830,7 +831,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-72';
+const APPV='2026.12.23-73';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
