@@ -125,3 +125,12 @@ The pictures come from the real app with sample routes, a made-up account, bulle
 ## Claude connector (in `connector/`, not live yet)
 
 Lets a user ask Claude about their own saved routes ("Which of my tours suits Thursday?"). Read-only, one sign-in per user, a separate Cloudflare Worker from `worker/`. See [connector/README.md](connector/README.md).
+
+## Place and peak search (v72)
+The magnifier button next to "Map content" finds peaks, passes, huts, lakes, villages and other named places, and puts a pin on the one you pick. Tap the pin to remove it; while planning a route, tapping it adds the place as a stop.
+
+- Source: the IGN Géoplateforme [geocoding service](https://data.geopf.fr/geocodage/getCapabilities) (`poi` index), no key. It covers France only.
+- Sent to IGN: the text typed and the centre of the map (rounded to about 100 m), so nearby places come first.
+- Two requests per search: everything, then only peaks, passes, huts, lakes, glaciers and towns. `psRank` puts them in order.
+- A town's own point at IGN is the middle of its territory, so the app uses the village of the same name when there is one.
+- Needs a connection. The last 6 places you picked are kept on the device and work offline.

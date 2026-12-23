@@ -876,6 +876,25 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 .mc{position:relative}
 .mcBtn,.lyrBtn{background:var(--panel);border:0;box-shadow:0 1px 5px #0003;border-radius:12px}
 .mcBtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:600}
+.mcRow{display:flex;gap:8px}
+#psBtn svg{flex:none}#psBtn[aria-expanded=true]{color:var(--link)}
+.mcPanel.psPanel{padding:10px 12px 12px;display:flex;flex-direction:column;overflow:hidden}.mcPanel.psPanel[hidden]{display:none}
+.psForm{display:flex;gap:6px;align-items:center}.psForm input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+.psForm input::-webkit-search-cancel-button{display:none}
+.psForm button{border:0;background:none;font-size:18px;min-width:40px;min-height:44px;padding:0}
+#psMsg{margin:8px 2px 0;font-size:13.5px;color:var(--mute)}#psMsg:empty{display:none}
+#psList{list-style:none;margin:6px -4px 0;padding:0;overflow-y:auto;overscroll-behavior:contain;min-height:0}#psList:empty{display:none}
+#psList button{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 4px;min-height:50px;border-radius:10px}
+#psList button:hover,#psList button:focus-visible{background:var(--bg)}
+#psList button:focus-visible{outline-offset:-2px}
+body.editing .leaflet-top.leaflet-left{z-index:1001}
+#psList .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px}
+#psList b{display:block;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#psList small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.plPin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.plPin span{display:flex;gap:8px;align-items:center;white-space:nowrap;max-width:240px;background:var(--panel);color:var(--ink);font-size:13.5px;font-weight:650;line-height:1.2;border-radius:10px;padding:7px 10px;box-shadow:0 1px 6px #0005}
+.plPin span b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis}.plPin i{font-style:normal;color:var(--mute);font-weight:500}
+.plPin svg{display:block;margin-top:3px;filter:drop-shadow(0 1px 2px #0006)}
+body.editing .plPin i.x,body:not(.editing) .plPin i.add{display:none}
 .mcBtn .car{font-size:12px;color:var(--mute);transition:transform .15s}.mcBtn[aria-expanded=true] .car{transform:rotate(180deg)}
 .mcPanel{margin-top:8px;width:min(360px,calc(100vw - 24px));max-height:var(--mch,70vh);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0004;padding:0 16px 14px;font-size:15px;cursor:auto}
 .mcPanel[hidden],.lyrPop[hidden]{display:none}
@@ -897,7 +916,7 @@ label.sw{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap
 .lyrPop button{display:grid;gap:4px;justify-items:center;border:0;background:none;padding:0;min-height:0;font-size:12.5px;width:76px}
 .lyrPop button img{width:72px;height:72px;border-radius:10px;border:2px solid transparent}
 .lyrPop button.on img{border-color:var(--acc)}.lyrPop button.on span{color:var(--link);font-weight:700}
-body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
+body.saving .plPin,body.picking .plPin,body.saving .mc,body.saving .lyr,body.picking .mc,body.picking .lyr{display:none!important}
 .mtbCard{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));z-index:1100;max-width:420px;margin:0 auto;max-height:calc(100% - 90px);overflow-y:auto;background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:0 6px 24px #0005;padding:12px 16px 14px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:auto}
 .mtbCard[hidden],body.editing .mtbCard,body.saving .mtbCard,body.picking .mtbCard{display:none}
 .mtbCard header{display:flex;gap:10px;align-items:flex-start}.mtbCard header b{flex:1;font-size:18px;line-height:1.25;padding-top:5px;overflow-wrap:anywhere}.mtbCard header button{border:0;background:none;min-width:40px;padding:0;font-size:17px;margin-right:-8px}
@@ -1231,7 +1250,15 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="acctFab" class="fab" type="button" hidden aria-haspopup="dialog" aria-label="Account"><span class="av"></span></button>
   <button id="beraFab" class="fab" type="button" aria-haspopup="dialog" aria-label="Weather and conditions: avalanche bulletin, snow, weather" title="Weather & conditions: avalanche, snow, weather"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="6" r="2.6"/><path d="M17 1.6v.9M21.4 6h-.9M20.1 2.9l-.6.6M13.9 2.9l.6.6"/><path d="M2 20.5 8.5 9.5l3.6 6 2.2-3.2 5.7 8.2z"/><path d="m6.6 12.8 1.9 1.4 1.7-1.6"/></svg><span class="lbS">Conditions</span><span class="lbL">Weather &amp; conditions</span><b class="rk" hidden></b></button>
   <div id="mc" class="mc">
-   <button id="mcBtn" class="mcBtn" type="button" aria-expanded="false" aria-controls="mcPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg><span>Map content</span><span class="car" aria-hidden="true">▾</span></button>
+   <div class="mcRow">
+    <button id="mcBtn" class="mcBtn" type="button" aria-expanded="false" aria-controls="mcPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg><span>Map content</span><span class="car" aria-hidden="true">▾</span></button>
+    <button id="psBtn" class="mcBtn" type="button" aria-expanded="false" aria-controls="psPanel" aria-label="Search a place or peak" title="Search a place or peak"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+   </div>
+   <div id="psPanel" class="mcPanel psPanel" hidden role="dialog" aria-label="Search a place or peak">
+    <form id="psForm" class="psForm" role="search"><input id="psQ" type="search" placeholder="Peak, pass, hut, village…" aria-label="Peak, pass, hut or village" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="100"><button id="psClose" type="button" aria-label="Close search">✕</button></form>
+    <p id="psMsg" role="status"></p>
+    <ul id="psList"></ul>
+   </div>
    <div id="mcPanel" class="mcPanel" hidden role="dialog" aria-label="Map content">
     <div class="mcHead"><b>Map content</b><button id="mcClose" type="button" aria-label="Close">✕</button></div>
     <h3>Slopes</h3>
@@ -4364,18 +4391,18 @@ for(const k of ['pistes','rando']){const cb=$(k+'On');cb.checked=ls.get(k,false)
 const MapCtl=L.Control.extend({onAdd(){const el=this.options.el;L.DomEvent.disableClickPropagation(el);L.DomEvent.disableScrollPropagation(el);return el}});
 new MapCtl({position:'topleft',el:$('mc')}).addTo(map);
 new MapCtl({position:'bottomleft',el:$('lyr')}).addTo(map);
-function mcOpen(on){$('mcPanel').hidden=!on;$('mcBtn').setAttribute('aria-expanded',on);if(on){lyrOpen(false);$('mcPanel').style.setProperty('--mch',Math.max(200,map.getSize().y-150)+'px')}}
+function mcOpen(on){$('mcPanel').hidden=!on;$('mcBtn').setAttribute('aria-expanded',on);if(on){lyrOpen(false);psOpen(false);$('mcPanel').style.setProperty('--mch',Math.max(200,map.getSize().y-150)+'px')}}
 $('mcBtn').addEventListener('click',()=>mcOpen($('mcPanel').hidden));
 $('mcClose').addEventListener('click',()=>mcOpen(false));
 function thumb(img,v){const z=Math.min(13,SRC[v].maxN||13),c=map.getCenter(),n=2**z,x=Math.floor((c.lng+180)/360*n),r=c.lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);
  img.onerror=()=>{img.style.visibility='hidden'};img.onload=()=>{img.style.visibility=''};const net=()=>{img.src=SRC[v].url(z,x,y)};if(!SRC[v].offline)return net();tilesGet(v+'/'+z+'/'+x+'/'+y).then(b=>b?img.src=URL.createObjectURL(b):net()).catch(net)}
 function lyrSync(){const v=$('base').value;thumb($('lyrImg'),v);for(const b of $('lyrPop').children)b.classList.toggle('on',b.dataset.v===v)}
-function lyrOpen(on){$('lyrPop').hidden=!on;$('lyrBtn').setAttribute('aria-expanded',on);if(on){mcOpen(false);for(const b of $('lyrPop').children)thumb(b.querySelector('img'),b.dataset.v);lyrSync()}}
+function lyrOpen(on){$('lyrPop').hidden=!on;$('lyrBtn').setAttribute('aria-expanded',on);if(on){mcOpen(false);psOpen(false);for(const b of $('lyrPop').children)thumb(b.querySelector('img'),b.dataset.v);lyrSync()}}
 $('lyrBtn').addEventListener('click',()=>lyrOpen($('lyrPop').hidden));
 $('lyrPop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('base').value=b.dataset.v;$('base').dispatchEvent(new Event('change'));lyrSync();lyrOpen(false)});
-map.on('click',()=>{mcOpen(false);lyrOpen(false)});
+map.on('click',()=>{mcOpen(false);lyrOpen(false);psOpen(false)});
 map.on('moveend',()=>{if($('lyrPop').hidden)thumb($('lyrImg'),$('base').value)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){mcOpen(false);lyrOpen(false)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){mcOpen(false);lyrOpen(false);psOpen(false)}});
 lyrSync();
 {const a=map.attributionControl.getContainer();a.classList.add('attc');a.title='Map credits';a.addEventListener('click',e=>{if(innerWidth>760||e.target.closest('a'))return;a.classList.toggle('open')});map.on('click',()=>a.classList.remove('open'))}
 map.on('moveend',()=>ls.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
@@ -5934,6 +5961,68 @@ $('camList').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('camOn').checked=ls.get('camOn',false);
 $('camOn').addEventListener('change',e=>{ls.set('camOn',e.target.checked);camRender()});
 camRender();
+
+/* ---------- place and peak search (IGN Géoplateforme geocoding, "poi" index: France only, needs a connection) ---------- */
+const PSK={sommet:['⛰️','Summit',5],pic:['⛰️','Peak',5],montagne:['⛰️','Mountain',5],col:['🏔️','Pass',5],crête:['⛰️','Ridge',4],rochers:['🪨','Rocks',3],escarpement:['🪨','Cliff',3],vallée:['🏞️','Valley',3],cirque:['🏞️','Cirque',3],gorge:['🏞️','Gorge',3],glacier:['🧊','Glacier',5],refuge:['🛖','Hut',5],lac:['💧','Lake',5],cascade:['💧','Waterfall',4],commune:['🏘️','Town',5],"lieu-dit habité":['🏠','Village or hamlet',3],quartier:['🏠','Neighbourhood',2],"lieu-dit non habité":['📍','Locality',2],bois:['🌲','Forest',2],"cours d'eau":['💧','Stream',2],"domaine skiable":['⛷️','Ski area',4],"télécabine, téléphérique":['🚡','Cable car',2],parking:['🅿️','Car park',1],"site d'escalade":['🧗','Climbing area',1],camping:['⛺','Campsite',1],"arrêt voyageurs":['🚌','Bus or train stop',1],"office de tourisme":['ℹ️','Tourist office',1],mairie:['🏛️','Town hall',1]};
+const PSM="sommet,pic,montagne,col,glacier,refuge,lac,commune"; /* second request, so peaks are not pushed out by campsites and bus stops */
+const psNorm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+const psBare=v=>psNorm(v).replace(/^(le|la|les|l) /,'');
+function psParse(f){const p=f.properties||{},g=f.geometry&&f.geometry.coordinates,cat=[].concat(p.category||[]),name=p.toponym||[].concat(p.name||[])[0];
+ if(!name||!g||!isFinite(g[0])||!isFinite(g[1])||/^détail /i.test(name))return null;
+ const k=cat.find(c=>PSK[c])||cat[0]||'',city=[].concat(p.city||[])[0]||'',post=[].concat(p.postcode||[])[0]||'';
+ return{name:String(name),k:String(k),city:String(city),dep:String([].concat(p.depcode||[])[0]||post.slice(0,2)),cc:String([].concat(p.citycode||[])[0]||''),lat:+g[1],lon:+g[0],imp:+p.classification||9,s:+p.score||0}}
+/* our own order: how well the name matches, then peaks, passes, huts and towns first, then IGN's importance and nearness */
+function psRank(list,q){
+ const n=psBare(q),words=psNorm(q).split(' ');let out=list.map(p=>{const a=psBare(p.name),t=a.split(' '),all=(a+' '+psNorm(p.city)).split(' '),hit=w=>v=>v.startsWith(w);
+  p.fit=a===n?1:a.startsWith(n)?.8:words.every(w=>psNorm(p.name).split(' ').some(hit(w)))?.65:words.every(w=>all.some(hit(w)))?.3:0;
+  p.r=p.fit+(PSK[p.k]?PSK[p.k][2]:1)*.1+(9-p.imp)*.04+p.s*.6;return p});
+ if(out.some(p=>p.fit))out=out.filter(p=>p.fit); /* near misses only when nothing fits, e.g. a typing mistake */
+ out.sort((a,b)=>b.r-a.r);const keep=[];
+ for(const p of out){
+  /* a commune's own point is the middle of its territory (Chamonix: up on a mountainside): use the village with the same name */
+  if(p.k==='commune'){const v=out.find(o=>o.k==='lieu-dit habité'&&o.cc===p.cc&&psBare(o.name)===psBare(p.name));if(v){p.lat=v.lat;p.lon=v.lon;p.ok=1}}
+  if(keep.some(o=>psBare(o.name)===psBare(p.name)&&(o.k===p.k||o.k==='commune'&&p.k==='lieu-dit habité'&&o.cc===p.cc)&&hav([o.lat,o.lon],[p.lat,p.lon])<(o.k===p.k?1000:1e5)))continue;
+  keep.push(p);if(keep.length>=8)break}
+ return keep}
+let psTok=0,psT=0,psRes=[],psAc=null,psPin=null;
+async function psGet(q,extra,signal){const c=map.getCenter(),u=new URLSearchParams({q,index:'poi',limit:'20',lat:c.lat.toFixed(3),lon:c.lng.toFixed(3),...extra});
+ const r=await fetch('https://data.geopf.fr/geocodage/search?'+u,{signal});if(!r.ok)throw new Error('HTTP '+r.status);return(await r.json()).features||[]}
+const psRecent=()=>ls.get('places',[]);
+function psDraw(list){psRes=list;$('psList').innerHTML=list.map((p,i)=>{const k=PSK[p.k]||['📍',p.k?p.k[0].toUpperCase()+p.k.slice(1):'Place'],w=p.city&&p.k!=='commune'?p.city+(p.dep?` (${p.dep})`:''):p.dep?`(${p.dep})`:'';
+ return`<li><button type="button" data-i="${i}"><span class="ic" aria-hidden="true">${k[0]}</span><span><b>${esc(p.name)}</b><small>${esc(k[1]+(w?(p.k==='commune'?' ':' · ')+w:''))}</small></span></button></li>`}).join('')}
+function psIdle(){const r=psRecent();psDraw(r);$('psMsg').textContent=!navigator.onLine?'Offline: search needs a connection.'+(r.length?' Your last places still work:':''):r.length?'Last places':'Places in France, from IGN.'}
+async function psRun(){
+ clearTimeout(psT);const q=$('psQ').value.trim().replace(/^[^\p{L}\p{N}]+/u,''),t=++psTok;if(psAc)psAc.abort();
+ if(q.length<3||!navigator.onLine)return psIdle();
+ const ac=psAc=new AbortController(),stop=setTimeout(()=>ac.abort(),12000);if($('psMsg').textContent)psDraw([]);$('psMsg').textContent='Searching…';
+ const got=await Promise.allSettled([psGet(q,{},ac.signal),psGet(q,{category:PSM},ac.signal)]);clearTimeout(stop);if(t!==psTok)return;
+ if(got.every(g=>g.status==='rejected')){psDraw([]);$('psMsg').textContent=navigator.onLine?'The IGN search did not answer. Try again.':'Offline: search needs a connection.';return}
+ const seen=new Set(),all=got.flatMap(g=>g.status==='fulfilled'?g.value:[]).map(psParse).filter(p=>{if(!p)return false;const k=p.name+p.k+p.lat+p.lon;return!seen.has(k)&&seen.add(k)});
+ const res=psRank(all,q);psDraw(res);$('psMsg').textContent=res.length?'':'Nothing found in France with this name.'}
+function psFit(){const v=visualViewport,b=$('psPanel').getBoundingClientRect(),h=Math.min(v?v.height+v.offsetTop:innerHeight,$('map').getBoundingClientRect().bottom);$('psPanel').style.setProperty('--mch',Math.max(150,Math.min(520,h-b.top-10))+'px')}
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!$('psPanel').hidden)psFit()});
+function psOpen(on){if($('psPanel').hidden===!on)return;$('psPanel').hidden=!on;$('psBtn').setAttribute('aria-expanded',on);
+ if(on){mcOpen(false);lyrOpen(false);psFit();$('psQ').focus();$('psQ').select();psRun()} /* focus inside the tap, or the iPhone keyboard stays closed */
+ else{clearTimeout(psT);psTok++;if(psAc)psAc.abort();$('psQ').blur()}}
+function psClear(){if(psPin){map.removeLayer(psPin);psPin=null}}
+function psShow(p){
+ psClear();const ll=L.latLng(p.lat,p.lon);
+ psPin=L.marker(ll,{keyboard:false,zIndexOffset:1500,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="plPin"><span><b>${esc(p.name)}</b><i class="x">✕</i><i class="add">＋ stop</i></span><svg width="26" height="34" viewBox="0 0 26 34"><path d="M13 33S24.5 20.6 24.5 12.8a11.5 11.5 0 0 0-23 0C1.5 20.6 13 33 13 33z" fill="#007d75" stroke="#fff" stroke-width="2"/><circle cx="13" cy="12.8" r="4.2" fill="#fff"/></svg></div>`})})
+  .on('click',()=>{psClear();if(E)addStop(ll)}).addTo(map);
+ const ph=innerWidth<=760,ed=document.body.classList.contains('editing'),rd=document.body.classList.contains('rdOn');
+ if(ph&&rd)$('side').classList.remove('full');
+ map.fitBounds(L.latLngBounds([ll,ll]),{maxZoom:p.k==='commune'?14:15,animate:false,paddingTopLeft:[!ph&&ed?380:0,60],paddingBottomRight:[0,ph&&rd?innerHeight*.45:ph&&ed?160:0]})}
+async function psGo(p){
+ psOpen(false);const t=psTok;
+ if(p.k==='commune'&&!p.ok&&navigator.onLine)try{const v=(await psGet(p.name,{category:'lieu-dit habité',citycode:p.cc},AbortSignal.timeout(4000))).map(psParse).find(o=>o&&psBare(o.name)===psBare(p.name));if(v)p={...p,lat:v.lat,lon:v.lon,ok:1}}catch(e){}
+ if(t!==psTok)return;
+ const{name,k,city,dep,cc,lat,lon,ok}=p;ls.set('places',[{name,k,city,dep,cc,lat,lon,ok},...psRecent().filter(o=>o.name!==name||o.k!==k||o.cc!==cc)].slice(0,6));psShow(p)}
+$('psBtn').addEventListener('click',()=>psOpen($('psPanel').hidden));
+$('psClose').addEventListener('click',()=>psOpen(false));
+$('psQ').addEventListener('input',()=>{clearTimeout(psT);psT=setTimeout(psRun,300)});
+$('psForm').addEventListener('submit',async e=>{e.preventDefault();const q=$('psQ').value.trim();if(q.length<3)return;await psRun();if(!$('psPanel').hidden&&psRes.length&&navigator.onLine)$('psList').querySelector('button').focus()});
+$('psList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)psGo(psRes[+b.dataset.i])});
+$('psPanel').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const f=[$('psQ'),...$('psList').querySelectorAll('button')],i=f.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);if(f[i]){e.preventDefault();f[i].focus()}});
 
 /* ---------- route planner (Komoot-style): stops, drag the line to reshape, trail snapping via openrouteservice ---------- */
 let E=null;const eLayer=L.layerGroup().addTo(map);
