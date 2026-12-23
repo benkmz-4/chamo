@@ -731,8 +731,26 @@ button:disabled{opacity:.5;cursor:default}
 .av.big{width:44px;height:44px;font-size:18px}
 #acctFab{top:64px}
 @media(min-width:761px){#acctFab{display:none!important}#beraFab{top:64px!important}}
-/* no padding below: the sticky Cancel/Save bar sits on the bottom edge, or the form shows under it */
-dialog#acctDlg{border:0;border-radius:16px;padding:0 18px;max-height:calc(100dvh - 24px);overflow-y:auto;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+/* Profile: a menu plus one page per subject. Header and Save bar stay put, only .pfBody scrolls. */
+dialog#acctDlg{border:0;border-radius:16px;padding:0;height:min(660px,calc(100dvh - 24px));max-height:none;overflow:hidden;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+dialog#acctDlg[open]{display:flex;flex-direction:column}
+#acctDlg .dlgHead{padding:12px 8px 8px 18px;gap:4px;flex:none}#acctDlg .dlgHead h2{flex:1}#acctDlg .dlgHead button{width:44px;min-height:44px;padding:0;flex:none}
+#pfBack{font-size:26px!important;line-height:1;margin-left:-12px;color:var(--link)}
+#authTabs[hidden]{display:none}#pfp_contact .pace{grid-template-columns:1fr}#pfp_pace .ptab{margin-top:14px}#pfp_strava>div:not([hidden]):first-child .dh,#pfp_strava>[hidden]+div .dh{margin-top:0}#pHeat .row{margin-top:10px}
+.pfBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 18px 18px}
+.pfPage>.note:first-child{margin-top:0}
+.pfMenu{list-style:none;margin:14px 0 0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pfMenu li+li{border-top:1px solid var(--line)}
+.pfMenu button{display:grid;grid-template-columns:36px 1fr auto auto;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 12px;border:0;border-radius:0;background:none;text-align:left}
+.pfMenu button:hover{background:var(--bg)}.pfMenu button:focus-visible{outline-offset:-2px}
+.pfMenu svg{width:36px;height:36px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--link);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pfMenu b{display:block;font-size:15px;font-weight:600}.pfMenu small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfMenu .go{grid-column:4}.pfMenu .go::before{content:"›";color:var(--mute);font-size:20px}
+.pfMenu .cnt{background:#fff3cd;color:#7a5a00;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px}
+.pfOut{width:100%;margin-top:14px;min-height:44px}
+.pfInfo{margin:0;border:1px solid var(--line);border-radius:14px;padding:2px 14px;font-size:14px}.pfInfo div{display:flex;justify-content:space-between;gap:16px;padding:10px 0}.pfInfo div+div{border-top:1px solid var(--line)}.pfInfo dt{color:var(--mute);flex:none}.pfInfo dd{margin:0;overflow-wrap:anywhere;text-align:right}
+.note.ok{color:light-dark(#1d6b33,#7fd59a)}.note.bad{color:light-dark(#b3261e,#ff9d94)}
+.pfMore{margin-top:10px;font-size:13px;color:var(--mute)}.pfMore summary{cursor:pointer;padding:6px 0;color:var(--link)}
 dialog::backdrop{background:#0008}
 .dlgHead{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
 .dlgHead h2{margin:0;font-size:18px;color:var(--ink)}
@@ -741,10 +759,9 @@ dialog::backdrop{background:#0008}
 .tabs button{border:0;background:none;min-height:38px;border-radius:8px}
 .tabs button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 3px #0002;font-weight:600}
 .meRow{display:flex;gap:12px;align-items:center;margin:6px 0 14px}
-#signOut{width:100%}
-#authForm{display:grid;gap:8px}
+#authForm,#pwForm{display:grid;gap:8px}
 .dh{font-size:15px;margin:18px 0 8px}
-.profBtns{display:flex;gap:8px;justify-content:flex-end;margin:14px -18px 0;position:sticky;bottom:0;background:var(--panel);padding:10px 18px 14px;border-top:1px solid var(--line);z-index:1}.profBtns button{min-width:100px}
+.profBtns{flex:none;padding:10px 18px 14px;border-top:1px solid var(--line)}.profBtns .row{justify-content:flex-end}.profBtns .row button{flex:none;min-width:100px;min-height:42px}#pMsg{margin:0 0 8px}
 #pMsg:empty{display:none}
 .ptab{width:100%;border-collapse:collapse;font-size:13px}.ptab th{font-weight:500;color:var(--mute);text-align:center;padding:0 2px 4px;line-height:1.1}.ptab td{padding:3px 2px;white-space:nowrap}.ptab input{font:inherit;font-size:16px;width:100%;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:6px;text-align:center}
 .ptab .stvTag{display:block;font-size:11px;line-height:1.2;color:var(--mute);padding-left:22px}
@@ -786,7 +803,7 @@ dialog#moreDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,c
 dialog#garDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}#garDlg .goBtns button{flex:1}.garTypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.garTypes button{min-height:40px;font-size:13.5px}.garTypes button.ok{border-color:#22a36b;box-shadow:0 0 0 1px #22a36b inset}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
-#authForm input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+#authForm input,#pwForm input[type=password]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
 button.link{background:none;border:0;color:var(--link);padding:4px 0;min-height:32px;justify-self:start}
 .who{margin:0 0 8px;overflow-wrap:anywhere;font-weight:600}
 #authMsg:empty{display:none}
@@ -1340,41 +1357,78 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 </div>
 <div id="upd" role="status"><span>New version ready</span><button id="updGo" type="button">Reload</button></div>
 <dialog id="acctDlg" aria-labelledby="dlgTitle">
- <div class="dlgHead"><h2 id="dlgTitle">Profile</h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><button id="pfBack" type="button" aria-label="Back to Profile" hidden>‹</button><h2 id="dlgTitle" tabindex="-1">Profile</h2><button id="dlgClose" type="button" aria-label="Close">✕</button></div>
+ <div class="pfBody" id="pfBody">
+ <div class="pfPage" id="pfp_home">
  <div id="outView">
-  <div class="tabs" role="tablist"><button id="tabIn" role="tab" type="button" aria-selected="true">Sign in</button><button id="tabUp" role="tab" type="button" aria-selected="false">Create account</button></div>
+  <div class="tabs" id="authTabs" role="tablist"><button id="tabIn" role="tab" type="button" aria-selected="true">Sign in</button><button id="tabUp" role="tab" type="button" aria-selected="false">Create account</button></div>
+  <div id="resetHead" hidden><h3 class="dh" style="margin-top:4px">Reset your password</h3><p class="note" style="margin:0 0 10px">Type the email of your account. We send you a link to choose a new password.</p></div>
   <form id="authForm" autocomplete="on">
    <input id="email" type="email" autocomplete="username" placeholder="Email" required aria-label="Email">
    <input id="pass" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required aria-label="Password">
    <button class="primary" id="authGo" type="submit">Sign in</button>
    <button id="forgot" type="button" class="link">Forgot password?</button>
   </form>
-  <p class="note">Your tracks sync between your phone and laptop. Saved maps stay on each device.</p>
  </div>
  <div id="inView" hidden>
   <div class="meRow"><span class="av big"></span><div><div id="meEmail" class="who"></div><div id="syncState" class="note"></div></div></div>
-  <button id="signOut" type="button">Sign out</button>
-  <p class="note">Signing out removes your synced tracks from this device. They stay in your account.</p>
   <p id="memState" class="note memst" hidden></p>
-  <div id="ownBox" hidden><h3 class="dh">Users</h3><p class="note">New accounts wait for your approval before they can sync routes, plan with trails or read bulletins.</p><ul id="memList" class="memlist"></ul>
-   <h3 class="dh">Route companion</h3><label class="sw own"><span class="tx"><b>Companion on for everyone</b><small id="aiSwSub">Off hides "Ask about this route" for all users, you included. Only you see this switch.</small></span><input id="aiSw" type="checkbox"></label></div>
   <div id="setupBox" hidden><h3 class="dh">Site owner setup</h3><p class="note">The database rules for user approval are not published yet. If you own this site: copy the rules (your user ID is filled in), open the <a href="https://console.firebase.google.com/project/slope-tracks/firestore/rules" target="_blank" rel="noopener">Firestore rules</a>, replace everything, then Publish.</p><button id="copyRules" type="button" class="ghost">Copy database rules</button></div>
  </div>
  <p id="authMsg" class="note" role="status"></p>
- <h3 class="dh">Your pace</h3>
- <table class="ptab"><tr><th></th><th>Uphill<br><small>m/h</small></th><th>Downhill<br><small>m/h</small></th><th>Flat<br><small>km/h</small></th></tr>
+ <p id="outNote" class="note">Your tracks sync between your phone and laptop. Saved maps stay on each device.</p>
+ <ul class="pfMenu">
+  <li id="pfSecRow" hidden><button type="button" data-pf="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Account and password</b><small id="pf_sec">Email, password</small></span><span></span><i class="go"></i></button></li>
+  <li><button type="button" data-pf="pace"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5"/></svg><span><b>Your pace</b><small id="pf_pace"></small></span><span></span><i class="go"></i></button></li>
+  <li><button type="button" data-pf="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-7-10V5.5L12 3l7 2.5V11c0 5.4-7 10-7 10z"/><path d="M9 11.5l2.2 2.2L15.2 9.6"/></svg><span><b>Safety contact</b><small id="pf_contact"></small></span><span></span><i class="go"></i></button></li>
+  <li><button type="button" data-pf="strava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4l3-8 4 14 3-6h4"/></svg><span><b>Strava and heatmap</b><small id="pf_strava"></small></span><span></span><i class="go"></i></button></li>
+  <li id="pfKeysRow"><button type="button" data-pf="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><span><b>API keys</b><small id="pf_keys">Avalanche bulletins, route planner</small></span><span></span><i class="go"></i></button></li>
+  <li id="ownBox" hidden><button type="button" data-pf="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.9c1.7.9 2.7 2.6 3 5.1"/></svg><span><b>Site admin</b><small id="pf_admin">Users, companion</small></span><span id="pfWait" class="cnt" hidden></span><i class="go"></i></button></li>
+ </ul>
+ <button id="signOut" type="button" class="pfOut" hidden>Sign out</button>
+ <p id="outWarn" class="note" hidden>Signing out removes your synced tracks from this device. They stay in your account.</p>
+ </div>
+ <div class="pfPage" id="pfp_sec" hidden>
+  <dl class="pfInfo"><div><dt>Email</dt><dd id="secMail"></dd></div><div><dt>Member since</dt><dd id="secSince"></dd></div><div><dt>Access</dt><dd id="secAcc"></dd></div></dl>
+  <h3 class="dh">Change password</h3>
+  <form id="pwForm" autocomplete="on">
+   <input id="pwUser" type="text" autocomplete="username" hidden>
+   <input id="pwOld" type="password" autocomplete="current-password" placeholder="Current password" required aria-label="Current password">
+   <input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" minlength="6" required aria-label="New password">
+   <input id="pwNew2" type="password" autocomplete="new-password" placeholder="New password again" minlength="6" required aria-label="New password again">
+   <button id="pwGo" class="primary" type="submit">Change password</button>
+  </form>
+  <p id="pwMsg" class="note" role="status"></p>
+  <p class="note">Your other devices, and Claude if you connected it to Chamo, will ask you to sign in again.</p>
+  <h3 class="dh">Forgot your current password?</h3>
+  <p class="note" style="margin-top:0">Get a link by email to choose a new one.</p>
+  <button id="pwMail" type="button" class="pfOut" style="margin-top:8px">Email me a reset link</button>
+  <p id="pwMailMsg" class="note" role="status"></p>
+ </div>
+ <div class="pfPage" id="pfp_pace" data-save hidden>
+  <p class="note">Used to work out how long each route takes you.</p>
+  <table class="ptab"><tr><th></th><th>Uphill<br><small>m/h</small></th><th>Downhill<br><small>m/h</small></th><th>Flat<br><small>km/h</small></th></tr>
   <tr><td>⛷️ Ski touring</td><td><input id="pUp" type="number" inputmode="numeric" min="100" max="2000" step="10" aria-label="Ski touring uphill"></td><td><input id="pDown" type="number" inputmode="numeric" min="100" max="6000" step="50" aria-label="Ski touring downhill"></td><td><input id="pFlat" type="number" inputmode="decimal" min="1" max="30" step="0.5" aria-label="Ski touring flat"></td></tr>
   <tbody id="ppRows"></tbody></table>
- <div id="stvPaceBox" hidden><div class="row" style="margin-top:8px"><button id="stvPaceGo" type="button">Use my Strava averages</button></div><p id="stvPaceMsg" class="note" role="status"></p></div>
- <div class="pace" style="margin-top:8px"><label>Breaks<span><input id="pBreak" type="number" inputmode="numeric" min="0" max="300" step="5"> min</span></label></div>
- <p class="note">Each route uses the pace of its sport. Uphill sections: the longer of climb time (D+ ÷ uphill pace) and distance time (km ÷ flat speed), plus half the shorter one (DIN 33466 rule). Downhill sections: drop ÷ downhill pace (for sports other than ski touring, at least the distance at 1.3 × flat speed). Breaks are added once.</p>
- <h3 class="dh">Safety contact</h3>
- <div class="pace">
+  <div id="stvPaceBox" hidden><div class="row" style="margin-top:8px"><button id="stvPaceGo" type="button">Use my Strava averages</button></div><p id="stvPaceMsg" class="note" role="status"></p></div>
+  <div class="pace" style="margin-top:8px"><label>Breaks<span><input id="pBreak" type="number" inputmode="numeric" min="0" max="300" step="5"> min</span></label></div>
+  <details class="pfMore"><summary>How times are worked out</summary>Each route uses the pace of its sport. Uphill sections: the longer of climb time (D+ ÷ uphill pace) and distance time (km ÷ flat speed), plus half the shorter one (DIN 33466 rule). Downhill sections: drop ÷ downhill pace (for sports other than ski touring, at least the distance at 1.3 × flat speed). Breaks are added once.</details>
+ </div>
+ <div class="pfPage" id="pfp_contact" data-save hidden>
+  <div class="pace">
   <label>Name<span><input id="pWaName" type="text" placeholder="e.g. Marion" autocomplete="off"></span></label>
   <label>WhatsApp number<span><input id="pWa" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" autocomplete="off"></span></label>
  </div>
  <p class="note">"Share tour" sends your plan straight to this person on WhatsApp. Leave empty to choose the contact each time.</p>
- <div id="pKeys">
+ </div>
+ <div class="pfPage" id="pfp_strava" hidden>
+ <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown. Pace averages you save are kept in your account until you change them or disconnect.</p></div>
+ <div id="pHeat"><h3 class="dh">My heatmap</h3><p class="note" style="margin-top:0">The heatmap in Map content draws your Strava rides when Strava is connected, and follows the sport picked in the route list. For full GPS detail and your whole history, import your Strava export (strava.com: Settings → My Account → Download your account). It stays on this device.</p>
+  <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete imported export</button></div>
+  <div id="heatProg" class="prog2"><div></div></div>
+  <p id="heatInfo" class="note"></p></div>
+ </div>
+ <div class="pfPage" id="pfp_keys" data-save hidden>
  <h3 class="dh">Avalanche bulletins</h3>
  <div class="pace"><label>Météo-France API key<span><input id="pMf" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div>
  <p class="note">Needed for the avalanche bulletin in Weather &amp; conditions. Free: create an account on <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener">portail-api.meteofrance.fr</a>, subscribe to the "Bulletins Avalanche" API, then generate an API key. It is kept in your account only.</p>
@@ -1382,14 +1436,13 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div><div class="orsT"><button id="pOrsTest" type="button" class="ghost">Test key</button><span id="pOrsRes" class="note"></span></div>
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
  </div>
- <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown. Pace averages you save are kept in your account until you change them or disconnect.</p></div>
- <div id="pHeat"><h3 class="dh">My heatmap</h3><p class="note" style="margin-top:0">The heatmap in Map content draws your Strava rides when Strava is connected, and follows the sport picked in the route list. For full GPS detail and your whole history, import your Strava export (strava.com: Settings → My Account → Download your account). It stays on this device.</p>
-  <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete imported export</button></div>
-  <div id="heatProg" class="prog2"><div></div></div>
-  <p id="heatInfo" class="note"></p></div>
- <div id="pApi" hidden><h3 class="dh">Bulletins and route planner</h3><p class="note">This site provides the Météo-France and openrouteservice access for approved users. No key needed.</p><div class="orsT"><button id="apiTest" type="button" class="ghost">Test</button><span id="apiRes" class="note"></span></div></div>
- <div class="profBtns"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div>
- <p id="pMsg" class="note" role="status"></p>
+ <div class="pfPage" id="pfp_admin" hidden>
+  <h3 class="dh" style="margin-top:0">Users</h3><p class="note">New accounts wait for your approval before they can sync routes, plan with trails or read bulletins.</p><ul id="memList" class="memlist"></ul>
+  <h3 class="dh">Route companion</h3><label class="sw own"><span class="tx"><b>Companion on for everyone</b><small id="aiSwSub">Off hides "Ask about this route" for all users, you included. Only you see this switch.</small></span><input id="aiSw" type="checkbox"></label>
+  <div id="pApi" hidden><h3 class="dh">Bulletins and route planner</h3><p class="note">Checks that the site's Météo-France and openrouteservice access works.</p><div class="orsT"><button id="apiTest" type="button" class="ghost">Test</button><span id="apiRes" class="note"></span></div></div>
+ </div>
+ </div>
+ <div class="profBtns" id="profBtns" hidden><p id="pMsg" class="note" role="status"></p><div class="row"><button id="pCancel" type="button">Cancel</button><button id="pSave" type="button" class="primary" disabled>Save</button></div></div>
 </dialog>
 <dialog id="goDlg" aria-labelledby="goTitle">
  <div class="dlgHead"><h2 id="goTitle">Directions to the start</h2><button id="goClose" type="button" aria-label="Close">✕</button></div>
@@ -4311,7 +4364,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-73';
+const APPV='2026.12.23-77';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4905,6 +4958,22 @@ const stvTag=el=>{el.title=isStv(el)?'Average from Strava':'';const tr=el.closes
 const markStv=(el,v)=>{if(v==null)delete el.dataset.stv;else el.dataset.stv=v;stvTag(el)};
 const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k];eachPace((el,k,j)=>{el.value=paceOf(k)[j];markStv(el,stvPaceOf(k)[j])})};
 paintProf();
+/* the pages of the Profile window */
+const PFT={home:'Profile',sec:'Account and password',pace:'Your pace',contact:'Safety contact',strava:'Strava and heatmap',keys:'API keys',admin:'Site admin'};
+let pfAt='home',pfWarn=0;
+function pfSum(){$('pf_pace').textContent=`Ski touring ${paceOf('ski')[0]} m/h uphill`;$('pf_contact').textContent=PROF.waName||PROF.wa||'Not set'}
+function pfGo(id){const from=pfAt;pfAt=id;pfWarn=0;for(const k in PFT)$('pfp_'+k).hidden=k!==id;$('dlgTitle').textContent=PFT[id];$('pfBack').hidden=id==='home';$('profBtns').hidden=!('save'in $('pfp_'+id).dataset);$('pMsg').textContent='';$('pfBody').scrollTop=0;pfSum();
+ if(!$('acctDlg').open)return;const b=id==='home'&&document.querySelector(`[data-pf="${from}"]`);(b&&from!==id?b:$('dlgTitle')).focus({preventScroll:true})}
+/* throws away what was typed and not saved */
+const pfReset=()=>{stvPaceReset();paintProf();$('pSave').disabled=true;$('pMsg').textContent=''};
+/* leaving with unsaved changes takes a second tap */
+function pfLeave(go){if(!$('profBtns').hidden&&profDirty()&&Date.now()-pfWarn>6000){pfWarn=Date.now();$('pMsg').textContent='Not saved yet. Tap Save, or tap again to leave without saving.';return}pfWarn=0;pfReset();go()}
+/* a field that failed the check may be on another page */
+const pfFocus=el=>{const id=el.closest('.pfPage').id.slice(4),m=$('pMsg').textContent;if(id!==pfAt)pfGo(id);$('pMsg').textContent=m;el.focus()};
+function pfOpen(id){pfGo(id||'home');dlgOpen($('acctDlg'))}
+document.querySelector('.pfMenu').addEventListener('click',e=>{const b=e.target.closest('[data-pf]');if(b)pfGo(b.dataset.pf)});
+$('pfBack').addEventListener('click',()=>pfLeave(()=>pfGo('home')));
+$('acctDlg').addEventListener('cancel',e=>{if(e.target!==$('acctDlg'))return;e.preventDefault();pfLeave(()=>pfAt==='home'?$('acctDlg').close():pfGo('home'))});
 const profDirty=()=>{let d=Object.entries(PF).some(([id,k])=>!['up','down','flat'].includes(k)&&String($(id).value).trim()!==String(PROF[k]));
  eachPace((el,k,j)=>{if(String(el.value).trim()!==String(paceOf(k)[j])||isStv(el)!==(stvPaceOf(k)[j]!=null))d=true});return d};
 for(const id of new Set([...Object.keys(PF),...PSPORTS.flatMap(k=>[0,1,2].map(j=>paceId(k,j)))]))$(id).addEventListener('input',()=>{const el=$(id);if(el.dataset.stv!==undefined)stvTag(el);$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
@@ -4913,7 +4982,7 @@ $('pOrsTest').addEventListener('click',async()=>{const k=$('pOrs').value.trim(),
  catch(e){o.textContent=e.status===401||e.status===403?'✕ Key refused ('+e.status+'). Copy it again from account.heigit.org.':e instanceof TypeError?'✕ Could not reach openrouteservice (blocked or offline): '+e.message:'✕ '+String(e.message).slice(0,120)}});
 const API=()=>window.ST_API||'';
 const hasMf=()=>!!(API()||PROF.mfKey),hasOrs=()=>!!(API()||PROF.orsKey);
-if(API()){$('pKeys').hidden=true;$('pApi').hidden=false}
+if(API()){$('pfKeysRow').hidden=true;$('pApi').hidden=false}
 $('apiTest').addEventListener('click',async()=>{const o=$('apiRes');o.textContent='Testing…';
  try{const r=await apiFetch('/status');const j=await r.json();if(!j.ors||!j.mf){o.textContent='✕ Missing on the backend: '+[!j.ors&&'openrouteservice key',!j.mf&&'Météo-France key'].filter(Boolean).join(', ');return}
   await orsRoute({lat:45.9046,lng:6.4239},{lat:45.9070,lng:6.4300},'hike');routeCache.clear();o.textContent='✓ Works: trails and bulletins are available.'}
@@ -4921,20 +4990,20 @@ $('apiTest').addEventListener('click',async()=>{const o=$('apiRes');o.textConten
 $('pSave').addEventListener('click',()=>{
  const next={...PROF};
  for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
-  if(!['wa','waName','mfKey','orsKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${($(id).closest('label')?.firstChild.textContent||$(id).ariaLabel).trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
+  if(!['wa','waName','mfKey','orsKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${($(id).closest('label')?.firstChild.textContent||$(id).ariaLabel).trim()} must be between ${lim[0]} and ${lim[1]}.`;pfFocus($(id));return}}
   next[k]=v}
- {const pc={};for(const k in PACED){pc[k]=[0,1,2].map(j=>+$(`pp_${k}_${j}`).value);const lim=[[100,3000],[100,6000],[1,40]];const bad=pc[k].findIndex((v,j)=>!isFinite(v)||v<lim[j][0]||v>lim[j][1]);if(bad>=0){$('pMsg').textContent=`${SPORT[k].l} ${['uphill','downhill','flat'][bad]} must be between ${[[100,3000],[100,6000],[1,40]][bad].join(' and ')}.`;$(`pp_${k}_${bad}`).focus();return}}next.paces=pc}
+ {const pc={};for(const k in PACED){pc[k]=[0,1,2].map(j=>+$(`pp_${k}_${j}`).value);const lim=[[100,3000],[100,6000],[1,40]];const bad=pc[k].findIndex((v,j)=>!isFinite(v)||v<lim[j][0]||v>lim[j][1]);if(bad>=0){$('pMsg').textContent=`${SPORT[k].l} ${['uphill','downhill','flat'][bad]} must be between ${[[100,3000],[100,6000],[1,40]][bad].join(' and ')}.`;pfFocus($(`pp_${k}_${bad}`));return}}next.paces=pc}
  /* numbers from Strava go to stvPace; the user's own number under them stays as it was */
  {const f={};let any=false;eachPace((el,k,j)=>{(f[k]=f[k]||[null,null,null]);if(!isStv(el))return;any=true;f[k][j]=+el.value;
    if(k==='ski'){const q=['up','down','flat'][j];next[q]=PROF[q]}else next.paces[k][j]=ownPace(k)[j]});next.stvPace=any?f:null}
- if(next.wa&&next.wa.replace(/[^0-9]/g,'').length<8){$('pMsg').textContent='The WhatsApp number looks too short. Use the international format, e.g. +33 6 12 34 56 78.';$('pWa').focus();return}
+ if(next.wa&&next.wa.replace(/[^0-9]/g,'').length<8){$('pMsg').textContent='The WhatsApp number looks too short. Use the international format, e.g. +33 6 12 34 56 78.';pfFocus($('pWa'));return}
  if(next.mfKey!==PROF.mfKey)beraReset();
  next.updated=Date.now();PROF=next;ls.set('profile',PROF);sync.saveProfile(PROF);
- $('pSave').disabled=true;$('acctDlg').close();toast('Profile saved');
+ pfReset();pfGo('home');$('authMsg').className='note ok';$('authMsg').textContent='✓ Saved';clearTimeout(pfGo.t);pfGo.t=setTimeout(()=>{if($('authMsg').textContent==='✓ Saved')$('authMsg').textContent=''},4000);
 });
-$('pCancel').addEventListener('click',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent='';$('acctDlg').close()});
-$('acctDlg').addEventListener('close',()=>{stvPaceReset();paintProf();$('pSave').disabled=true;$('pMsg').textContent=''});
-function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();if(window.camRender)camRender()}
+$('pCancel').addEventListener('click',()=>{pfReset();pfGo('home')});
+$('acctDlg').addEventListener('close',()=>{pfReset();pfGo('home')});
+function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();pfSum();if(window.camRender)camRender()}
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
 function estimate(t,sport,own){
  const sp_=sport||spOf(t),sk=sp_==='ski',[pUp,pDn,pFl]=(own?ownPace:paceOf)(sp_);
@@ -5009,7 +5078,7 @@ function stvDoneHTML(t){
  return r.n?`<div class="rdone on">✓ Done ${r.n===1?'once':r.n+' times'}, last on ${esc(day(r.last.d))} · <a href="https://www.strava.com/activities/${encodeURIComponent(r.last.id)}" target="_blank" rel="noopener">View on Strava</a></div>`:`<div class="rdone">Not done yet, checked against ${STV.acts.length} Strava activities.</div>`}
 function stvPaint(){typeof heatStv==='function'&&heatStv();
  $('stvPaceBox').hidden=!(stvOn()&&sync.uid()&&sync.stravaCached());
- const box=$('stvBox');if(!box)return;$('pStrava').hidden=!stvOn();if(!stvOn())return;
+ const box=$('stvBox');if(!box)return;$('pStrava').hidden=!stvOn();$('pf_strava').textContent=!stvOn()?'Import your Strava export':sync.stravaCached()?'Strava connected':'Strava not connected';if(!stvOn())return;
  if(!sync.uid()){box.innerHTML='<p class="note">Sign in first, then connect Strava.</p>';return}
  const s=sync.stravaCached();
  if(!s){box.innerHTML='<button id="stvGo" type="button" class="stvBtn">Connect with Strava</button>';$('stvGo').addEventListener('click',stvConnect);return}
@@ -5449,7 +5518,7 @@ async function beraShow(m,force){
   const pdf=$('beraPdf');if(pdf)pdf.addEventListener('click',async()=>{pdf.disabled=true;pdf.textContent='Downloading…';try{const bl=await mfFetch(`/massif/BRA?id-massif=${m.id}&format=pdf`,'blob');if(!(bl instanceof Blob))throw new Error('not available');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`BERA ${m.name}.pdf`;a.target='_blank';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('PDF: '+e.message,5000)}pdf.disabled=false;pdf.textContent='Full bulletin (PDF)'});
   const rf=$('beraRefresh');if(rf)rf.addEventListener('click',()=>beraShow(m,true));
  }catch(e){if(beraCur!==m)return;$('snowBra').innerHTML=e.code==='nokey'?'<p class="note">Add your Météo-France API key in Profile for observed snow depth and fresh snow per massif.</p>':'';body.innerHTML=e.code==='nokey'?`<p class="txt">Add your free Météo-France API key in Profile to see bulletins here.</p><div class="pgBtns"><button id="beraKey" class="primary" type="button">Open Profile</button><a class="btn" href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">meteofrance.com</a></div>`:`<p class="txt">${esc(e.message||'Could not load the bulletin.')}</p>`;
-  const k=$('beraKey');if(k)k.addEventListener('click',()=>{$('beraDlg').close();$('acctDlg').showModal();setTimeout(()=>$('pMf').focus(),100)})}
+  const k=$('beraKey');if(k)k.addEventListener('click',()=>{$('beraDlg').close();pfOpen('keys');setTimeout(()=>$('pMf').focus(),100)})}
 }
 /* ---------- point weather: Open-Meteo (free, non-commercial, CC BY 4.0), Météo-France models ---------- */
 const WMO=c=>c==null?'':c===0?['☀️','Clear']:c<=2?['🌤️','Partly cloudy']:c===3?['☁️','Overcast']:c<=48?['🌫️','Fog']:c<=57?['🌦️','Drizzle']:c<=67?['🌧️','Rain']:c<=77?['🌨️','Snow']:c<=82?['🌦️','Showers']:c<=86?['🌨️','Snow showers']:['⛈️','Thunderstorm'];
@@ -5880,7 +5949,7 @@ async function aiOpen(){
  if(!AIC||AIC.id!==t.id){if(AIC&&AIC.run)AIC.run.ac.abort();const C=AIC={id:t.id,log:[],run:null,err:null};const c=await kvGet('ai.'+t.id);if(AIC!==C)return;if(c&&Array.isArray(c.log))C.log=c.log}
  $('aiIn').value='';aiPaint();dlgOpen($('aiDlg'));aiDown();if(!phone())$('aiIn').focus();
 }
-const aiProf=()=>{$('aiDlg').close();dlgOpen($('acctDlg'))};
+const aiProf=()=>{$('aiDlg').close();pfOpen()};
 $('rdAsk').addEventListener('click',aiOpen);$('mAsk').addEventListener('click',aiOpen);
 $('aiClose').addEventListener('click',()=>$('aiDlg').close());
 $('aiDlg').addEventListener('click',e=>{if(e.target===$('aiDlg'))$('aiDlg').close()});
@@ -6120,7 +6189,7 @@ async function orsRoute(a,b,sport,key){
  const f=j.features&&j.features[0];if(!f)throw new Error('No route');
  const pts=f.geometry.coordinates.map(c=>[c[1],c[0],c.length>2?c[2]:NaN]);pts[0]=[a.lat,a.lng,pts[0][2]];pts[pts.length-1]=[b.lat,b.lng,pts[pts.length-1][2]];
  const wt=f.properties&&f.properties.extras&&f.properties.extras.waytypes;const res={pts,ways:wt?wt.values:null};routeCache.set(k,res);return res}
-let pmSticky=false;function planMsg(t,act){pmSticky=!!t;const m=$('pnMsg');m.innerHTML=t||'';m.hidden=!t;if(act==='key'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{$('acctDlg').showModal();setTimeout(()=>$('pOrs').focus(),100)})}if(act==='snap'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{planMsg('');snapAll()})}}
+let pmSticky=false;function planMsg(t,act){pmSticky=!!t;const m=$('pnMsg');m.innerHTML=t||'';m.hidden=!t;if(act==='key'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{pfOpen('keys');setTimeout(()=>$('pOrs').focus(),100)})}if(act==='snap'){const b=m.querySelector('button');if(b)b.addEventListener('click',()=>{planMsg('');snapAll()})}}
 function calcLeg(i,want){
  const a=E.stops[i],b=E.stops[i+1],prev=E.legs[i];const w=want!==undefined?want:prev&&prev.want;const lg=lineLeg(a,b);lg.want=w;E.legs[i]=lg;
  if(!(w?w==='route':E.follow))return;
@@ -6333,15 +6402,18 @@ const sync=(()=>{
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
- const openDlg=()=>{if(!user)setMode('in');$('authMsg').textContent='';try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}};
+ const say=(id,t,cls)=>{$(id).className='note'+(cls?' '+cls:'');$(id).textContent=t};
+ const openDlg=()=>{if(!user)setMode('in');say('authMsg','');pfOpen()};
  for(const b of [$('acctBtn'),$('acctFab')]){b.hidden=false;b.addEventListener('click',openDlg)}
- $('dlgClose').addEventListener('click',()=>dlg.close());
- dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
- const setMode=m=>{mode=m;$('tabIn').setAttribute('aria-selected',m==='in');$('tabUp').setAttribute('aria-selected',m==='up');$('authGo').textContent=m==='in'?'Sign in':'Create account';$('pass').autocomplete=m==='in'?'current-password':'new-password';$('pass').placeholder=m==='in'?'Password':'Password (6+ characters)';$('forgot').hidden=m!=='in';$('authMsg').textContent=''};
+ $('dlgClose').addEventListener('click',()=>pfLeave(()=>dlg.close()));
+ dlg.addEventListener('click',e=>{if(e.target===dlg)pfLeave(()=>dlg.close())});
+ /* in = sign in, up = create account, reset = ask for a reset link */
+ const setMode=m=>{mode=m;const rs=m==='reset';$('tabIn').setAttribute('aria-selected',m==='in');$('tabUp').setAttribute('aria-selected',m==='up');$('authTabs').hidden=rs;$('resetHead').hidden=!rs;$('pass').hidden=$('pass').disabled=rs;
+  $('authGo').disabled=false;$('authGo').textContent=rs?'Send reset link':m==='in'?'Sign in':'Create account';$('pass').autocomplete=m==='in'?'current-password':'new-password';$('pass').placeholder=m==='in'?'Password':'Password (6+ characters)';$('forgot').hidden=m==='up';$('forgot').textContent=rs?'‹ Back to sign in':'Forgot password?';say('authMsg','')};
  $('tabIn').addEventListener('click',()=>setMode('in'));$('tabUp').addEventListener('click',()=>setMode('up'));
  const paint=()=>{const av=document.querySelectorAll('.av');const init=user?((user.email||'?')[0]||'?').toUpperCase():'';av.forEach(a=>{a.textContent=init;a.classList.toggle('in',!!user);a.classList.toggle('pending',!!user&&!!pending);a.classList.toggle('offline',!!user&&!navigator.onLine)});$('acctBtn').querySelector('.acctLbl').textContent=user?(pending?'Syncing…':(!navigator.onLine?'Offline':'Synced')):'Sign in';$('acctBtn').setAttribute('aria-label',user?'Account, '+(user.email||''):'Sign in');$('acctBtn').classList.toggle('in',!!user);$('acctBtn').title=user?(user.email||'')+' · '+$('acctBtn').querySelector('.acctLbl').textContent:'Sign in'};
  let fs,auth;
- try{fb.initializeApp(cfg);fs=fb.firestore();auth=fb.auth();if(window.FIREBASE_EMULATOR){fs.useEmulator('127.0.0.1',8080);auth.useEmulator('http://127.0.0.1:9099')}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){$('authMsg').textContent='Account service failed to start: '+e.message;return off}
+ try{fb.initializeApp(cfg);fs=fb.firestore();auth=fb.auth();auth.useDeviceLanguage&&auth.useDeviceLanguage();if(window.FIREBASE_EMULATOR){fs.useEmulator('127.0.0.1',8080);auth.useEmulator('http://127.0.0.1:9099')}fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){$('authMsg').textContent='Account service failed to start: '+e.message;return off}
  let user=null,unsub=null,pending=0,cached=true,syncErr='';
  const col=()=>fs.collection('users').doc(user.uid).collection('tracks');
  const canGz=typeof CompressionStream!=='undefined';
@@ -6379,11 +6451,13 @@ const sync=(()=>{
    if(changed)list();
   },e=>{const f=()=>{syncErr=MEM==='blocked'?'Sync is off: the site owner blocked this account. Your routes stay on this device.':MEM==='pending'?'Sync starts once the site owner approves your account. Your routes stay on this device.':'Sync stopped: '+(e.code==='permission-denied'?'Firebase refused access (check the database rules).':e.message);state()};memberP.then(f,f)});
  }
+ const inOut=on=>{$('outView').hidden=$('outNote').hidden=on;$('inView').hidden=$('pfSecRow').hidden=$('signOut').hidden=$('outWarn').hidden=!on;for(const id of['pwOld','pwNew','pwNew2'])$(id).value='';say('pwMsg','');say('pwMailMsg','');$('pwMail').disabled=false;
+  if(on){$('secMail').textContent=$('pwUser').value=$('pf_sec').textContent=user.email||'';const c=user.metadata&&user.metadata.creationTime;$('secSince').textContent=c?new Date(c).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'–'}};
  const start=()=>auth.onAuthStateChanged(u=>{
   const prev=user;if(unsub){unsub();unsub=null}syncErr='';
   user=u;
   if(u){
-   $('outView').hidden=true;$('inView').hidden=false;$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';$('pass').value='';if(dlg.open&&prev===null&&signingIn){dlg.close();toast('Signed in as '+(u.email||''))}signingIn=false;
+   inOut(true);$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';$('pass').value='';if(dlg.open&&prev===null&&signingIn){dlg.close();toast('Signed in as '+(u.email||''))}signingIn=false;
    try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
    let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
@@ -6391,20 +6465,35 @@ const sync=(()=>{
    setTimeout(()=>{try{shareHeal()}catch(e){}},4000);
    fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists){STVC=d.data().strava||null;setProfile(d.data())}else if(PROF.updated)saveProfile(PROF);stvLoad().then(()=>{stvPaint();list_();window.rdRefresh&&rdRefresh();if(STVC)stvRefresh()})}).catch(()=>{});
   }else{
-   $('outView').hidden=false;$('inView').hidden=true;if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
+   inOut(false);if(['sec','admin'].includes(pfAt))pfGo('home');if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
   }
   list();state();
  });
- const msg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Use Create account.','auth/email-already-in-use':'An account already exists with this email. Use Sign in.','auth/weak-password':'Password too short (6 characters minimum).','auth/invalid-email':'That email address does not look right.','auth/network-request-failed':'No connection. Sign in needs the internet once, then works offline.','auth/too-many-requests':'Too many tries. Wait a few minutes.'}[e.code]||e.message);
+ const msg=(e,pw)=>(pw&&e.code==='auth/network-request-failed'?'No connection. You need the internet for this.':'')||({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email. Use Create account.','auth/email-already-in-use':'An account already exists with this email. Use Sign in.','auth/weak-password':'Password too short (6 characters minimum).','auth/invalid-email':'That email address does not look right.','auth/network-request-failed':'No connection. Sign in needs the internet once, then works offline.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/quota-exceeded':'Too many reset emails today. Try again tomorrow.','auth/user-token-expired':'Please sign in again first.'}[e.code]||e.message);
  const creds=()=>[$('email').value.trim(),$('pass').value];
  let signingIn=false;
- $('authForm').addEventListener('submit',e=>{e.preventDefault();const[m,p]=creds();signingIn=true;$('authMsg').textContent=mode==='in'?'Signing in…':'Creating account…';(mode==='in'?auth.signInWithEmailAndPassword(m,p):auth.createUserWithEmailAndPassword(m,p)).catch(er=>{signingIn=false;$('authMsg').textContent=msg(er)})});
- $('forgot').addEventListener('click',()=>{const m=$('email').value.trim();if(!m){$('authMsg').textContent='Type your email first, then tap Forgot password.';return}auth.sendPasswordResetEmail(m).then(()=>$('authMsg').textContent='Reset email sent to '+m+'. Check your inbox and spam folder.').catch(er=>$('authMsg').textContent=msg(er))});
+ /* Firebase does not say whether an account exists for the email, so neither do we */
+ const sendReset=m=>auth.sendPasswordResetEmail(m).catch(e=>{if(e.code!=='auth/user-not-found')throw e});
+ const RESET_NOTE='It can take a few minutes: check your spam folder too. Open the link, choose a new password, then come back here and sign in.';
+ $('authForm').addEventListener('submit',e=>{e.preventDefault();const[m,p]=creds();
+  if(mode==='reset'){$('authGo').disabled=true;say('authMsg','Sending…');sendReset(m).then(()=>{if(mode!=='reset')return;say('authMsg',`If ${m} has a Chamo account, a reset link is on its way. ${RESET_NOTE}`,'ok');$('authGo').textContent='Send again';setTimeout(()=>{$('authGo').disabled=false},20000)}).catch(er=>{$('authGo').disabled=false;say('authMsg',msg(er,1),'bad')});return}
+  signingIn=true;say('authMsg',mode==='in'?'Signing in…':'Creating account…');(mode==='in'?auth.signInWithEmailAndPassword(m,p):auth.createUserWithEmailAndPassword(m,p)).catch(er=>{signingIn=false;say('authMsg',msg(er),'bad')})});
+ $('forgot').addEventListener('click',()=>{setMode(mode==='reset'?'in':'reset');$('email').focus()});
+ $('pwForm').addEventListener('submit',async e=>{e.preventDefault();if(!user)return;const o=$('pwOld').value,n=$('pwNew').value,bad=(t,id)=>{say('pwMsg',t,'bad');if(id)$(id).focus()};
+  if(n!==$('pwNew2').value)return bad('The two new passwords are not the same.','pwNew2');
+  if(n===o)return bad('The new password is the same as the current one.','pwNew');
+  $('pwGo').disabled=true;say('pwMsg','Changing…');let step='old';
+  try{await user.reauthenticateWithCredential(fb.auth.EmailAuthProvider.credential(user.email,o));step='new';await user.updatePassword(n);
+   for(const id of['pwOld','pwNew','pwNew2'])$(id).value='';say('pwMsg','✓ Password changed.','ok')}
+  catch(er){if(step==='old'&&['auth/invalid-credential','auth/wrong-password'].includes(er.code))bad('The current password is not right.','pwOld');else bad(msg(er,1))}
+  $('pwGo').disabled=false});
+ $('pwMail').addEventListener('click',async()=>{if(!user)return;const m=user.email;$('pwMail').disabled=true;say('pwMailMsg','Sending…');
+  try{await sendReset(m);say('pwMailMsg',`Reset link sent to ${m}. ${RESET_NOTE}`,'ok');setTimeout(()=>{$('pwMail').disabled=false},20000)}catch(er){$('pwMail').disabled=false;say('pwMailMsg',msg(er,1),'bad')}});
  $('signOut').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to sign out';setTimeout(()=>{b.dataset.sure='';b.textContent='Sign out'},4000);return}b.dataset.sure='';b.textContent='Sign out';auth.signOut().then(()=>{dlg.close();toast('Signed out')})});
  addEventListener('online',state);addEventListener('offline',state);
- /* membership: each account asks to join; the owner approves in Profile > Users */
+ /* membership: each account asks to join; the owner approves in Profile > Site admin */
  let MEM=null,OWN=false,memberP=Promise.resolve(),aiUn=null;
  const aiKnown=(uid,on)=>{aiSetOn(on);ls.set('aiOn',{uid,on})};
  /* follows this account's members document, so the owner's switch and an approval show without reopening the app */
@@ -6421,12 +6510,13 @@ const sync=(()=>{
  function memPaint(){
   const st=$('memState');st.hidden=!MEM||MEM==='norules'||MEM==='approved'&&!OWN;
   st.textContent=OWN?'You are the site owner.':MEM==='pending'?'Waiting for approval by the site owner.':MEM==='blocked'?'The site owner has blocked this account.':'';
+  $('secAcc').textContent=OWN?'Site owner':MEM==='approved'?'Approved':MEM==='blocked'?'Blocked':MEM==='pending'?'Waiting for approval':'–';if(!OWN&&pfAt==='admin')pfGo('home');
   $('ownBox').hidden=!OWN;$('setupBox').hidden=!user||OWN||['approved','pending','blocked'].includes(MEM);
  }
  function memRender(q){
   const rows=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.created||0)-(a.created||0));
   $('memList').innerHTML=rows.map(r=>`<li><span class="em">${esc(r.email||r.id)}${r.id===user.uid?' (you)':''}</span><span class="ch ${esc(r.status)}">${r.status==='approved'?'Approved':r.status==='blocked'?'Blocked':'Waiting'}</span>${r.id===user.uid?'':r.status==='approved'?`<button type="button" data-mb="${r.id}">Block</button>`:`<button type="button" class="primary" data-ma="${r.id}">Approve</button>`}</li>`).join('');
-  const n=rows.filter(r=>r.status==='pending').length;if(n&&!memRender.told){memRender.told=1;toast(`${n} account${n>1?'s':''} waiting for your approval (Profile > Users)`,5000)}
+  const n=rows.filter(r=>r.status==='pending').length;$('pf_admin').textContent=`${rows.length} user${rows.length>1?'s':''}, companion`;$('pfWait').hidden=!n;$('pfWait').textContent=n+' waiting';if(n&&!memRender.told){memRender.told=1;toast(`${n} account${n>1?'s':''} waiting for your approval (Profile > Site admin)`,5000)}
  }
  $('memList').addEventListener('click',async e=>{const b=e.target.closest('[data-ma],[data-mb]');if(!b||!OWN)return;b.disabled=true;
   try{await fs.collection('members').doc(b.dataset.ma||b.dataset.mb).update({status:b.dataset.ma?'approved':'blocked',ai:$('aiSw').checked});memRender(await fs.collection('members').get())}catch(err){toast('Could not change it: '+err.message);b.disabled=false}});

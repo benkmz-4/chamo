@@ -62,7 +62,7 @@ Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmi
 - Profile: "Test key" checks the openrouteservice key and shows the exact error.
 
 ### Site backend, owner and user approval (v35)
-- New accounts are "pending" until the owner approves them in Profile > Users. Pending or blocked accounts keep their routes on the device but don't sync, plan with trails or read bulletins.
+- New accounts are "pending" until the owner approves them in Profile > Site admin. Pending or blocked accounts keep their routes on the device but don't sync, plan with trails or read bulletins.
 - `worker/worker.js` is a Cloudflare Worker that holds the openrouteservice and Météo-France keys (secrets `ORS_KEY`, `MF_KEY`) and serves approved users only. It checks the Firebase ID token by reading `members/{uid}` through the Firestore REST API with that token. Bulletins are cached 15 min (massif list 1 day).
 - `config.js` `window.ST_API` = the worker address. Empty = old behaviour, where each user pastes their own keys.
 - `firestore.rules` has an `OWNER_UID` placeholder. Profile > "Copy database rules" fills in the signed-in user's ID.
@@ -106,7 +106,7 @@ Strava types map to the route list filters: Backcountry Ski = Ski; Mountain Bike
 
 "Ask about this route" in Route details answers questions to prepare a route ("What should I watch for tomorrow?").
 
-- Owner's switch (v62): Profile > Users > "Companion on for everyone". It writes `ai` on every `members/{uid}` document, which only the owner can change under the existing rules; new users get the current setting when they are approved. The Worker reads it for each question and refuses when it is off. Only approved, signed-in users see it.
+- Owner's switch (v62): Profile > Site admin > "Companion on for everyone". It writes `ai` on every `members/{uid}` document, which only the owner can change under the existing rules; new users get the current setting when they are approved. The Worker reads it for each question and refuses when it is off. Only approved, signed-in users see it.
 - Who answers: the free built-in assistant, for everyone. v61 to v65 also let users plug in their own Claude API key; that was removed in v66 because it is billed per question, and the app now deletes any key left in the browser.
 - What is sent: route, description, slope of the track, terrain of 30° or more under the route (IGN heights), pace, Météo-France bulletin, Open-Meteo forecast, sunrise and sunset. Loaded again for each question; anything missing or old is written under the answer. Never sent: safety contact and Strava data ([Strava's API policy](https://www.strava.com/legal/api_policy) forbids using it with AI).
 - Built-in assistant: `POST /ai/chat` on the Worker, for approved users, through a Workers AI binding named `AI`. Models are in `AI_MODELS` (gpt-oss-120b, then Mistral Small 3.1). The [free allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/) is 10,000 neurons a day for the whole site, roughly 50 questions; on the Workers Free plan it then stops until 00:00 UTC. `AI_PER_DAY` limits each user to about 15 questions (counted in memory, so approximate).
@@ -143,3 +143,10 @@ The magnifier button next to "Map content" finds peaks, passes, huts, lakes, vil
 - Two requests per search: everything, then only peaks, passes, huts, lakes, glaciers and towns. `psRank` puts them in order.
 - A town's own point at IGN is the middle of its territory, so the app uses the village of the same name when there is one.
 - Needs a connection. The last 6 places you picked are kept on the device and work offline.
+
+## Profile pages and passwords (v77)
+
+- Profile is a menu with one page per subject: Account and password, Your pace, Safety contact, Strava and heatmap, and Site admin (owner only: users, companion switch, backend test). "API keys" only shows when `ST_API` is empty. The Save bar is only on pages with something to save. Leaving with unsaved changes takes a second tap.
+- "Forgot password?" on the sign-in page and "Email me a reset link" in Profile use Firebase's own [password reset email](https://firebase.google.com/docs/auth/web/manage-users). No email service is needed. Limit on the free Spark plan: [150 reset emails a day](https://firebase.google.com/docs/auth/limits). The email and its page follow the browser's language. Sender name and text: Firebase console > Authentication > Templates.
+- The sign-in page never says whether an account exists for an email: with [email enumeration protection](https://docs.cloud.google.com/identity-platform/docs/admin/email-enumeration-protection), Firebase does not tell the app.
+- Changing or resetting a password [ends the sessions on other devices](https://firebase.google.com/docs/auth/admin/manage-sessions), including the Claude connector's.
