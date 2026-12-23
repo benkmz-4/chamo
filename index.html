@@ -1172,6 +1172,20 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 #pnStops li.drag{transform:scale(1.02);box-shadow:0 8px 20px #0003!important;background:var(--panel)!important;position:relative;z-index:3;outline:2px solid var(--acc);outline-offset:-2px;border-radius:10px}
 #pnStops .hd{min-width:28px;min-height:36px;display:grid;place-items:center;border-radius:8px}
 #pnStops .hd:hover{background:var(--bg)}
+
+/* ---------- planner: remove a section ---------- */
+#toast{pointer-events:none}
+#pnCutBtn{min-height:40px;border-radius:12px;font-weight:600;font-size:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:8px}
+#pnCut{display:grid;gap:10px;padding-bottom:14px}#pnCut p{margin:0;font-size:14.5px;line-height:1.4}#pnCut p small{display:block;color:var(--mute);font-size:12.5px;margin-top:3px}
+.cutB{display:flex;gap:8px}.cutB button{flex:1;min-height:42px;border-radius:12px;font-weight:600}
+#pnCutGo{background:#c62828;border-color:#c62828;color:#fff}#pnCutGo:disabled{opacity:.4}
+#plan.cut .pbody>*:not(#pnCut){display:none!important}
+#pnFill{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35}#pnFill span{flex:1}#pnFill button{flex:none;min-height:34px;border-radius:10px;font-weight:600;padding:2px 12px}
+.sp.off{opacity:.45;cursor:default!important}
+.sp.fill{outline:3px solid #007d75;outline-offset:1px}
+.sp.cuth{width:28px;height:28px;margin:-14px 0 0 -14px;border:7px solid #c62828;background:#fff}
+/* phone: chart visible while choosing the section, small sheet while drawing the new part */
+@media(max-width:760px){#pnCut{padding-bottom:12px}#plan.cut{bottom:158px}#plan.cut .pbody{border-radius:18px!important;margin:0 8px}#plan.filling:not(.open) .pmeta,#plan.filling:not(.open) #pnSportBox,#plan.filling:not(.open) #pnFolSub{display:none}}
 </style>
 </head>
 <body>
@@ -1249,6 +1263,9 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
      <div class="erow"><input id="eName" placeholder="Route name" aria-label="Route name"><input id="eFolder" list="groups" placeholder="Group" aria-label="Group"></div>
     </div>
     <div id="pnStats" class="pstats" hidden></div>
+    <div id="pnCut" hidden><p id="pnCutTx" aria-live="polite"></p><div class="cutB"><button id="pnCutNo" type="button">Cancel</button><button id="pnCutGo" type="button">Remove</button></div></div>
+    <div id="pnFill" hidden><span></span><button type="button">Done</button></div>
+    <button id="pnCutBtn" type="button" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>Remove a section</button>
     <label class="sw pfol"><span class="tx"><b>Follow trails</b><small id="pnFolSub">New sections are straight lines.</small></span><input id="pnFollow" type="checkbox"></label>
     <div id="pnSportBox"><div class="psl">Which trails to follow</div><div id="pnSport" class="seg" role="tablist"><button type="button" data-s="hike">Hiking paths</button><button type="button" data-s="mtb">MTB</button><button type="button" data-s="road">Road bike</button></div></div>
     <p id="pnMsg" class="note" hidden></p>
@@ -4695,6 +4712,8 @@ function prof(){
  const g=ctx.createLinearGradient(0,T0,0,base);g.addColorStop(0,acc+(dark?'55':'40'));g.addColorStop(1,acc+'08');ctx.fillStyle=g;ctx.fill();
  /* BERA danger zones: soft red veil inside the area */
  if(!E&&t.flags&&t.flags.length){ctx.save();path();ctx.lineTo(X(a.len),base);ctx.lineTo(X(0),base);ctx.closePath();ctx.clip();ctx.fillStyle='rgba(208,2,27,.16)';for(const[d0,d1]of t.flags)ctx.fillRect(X(d0),T0,Math.max(2,X(d1)-X(d0)),hA);ctx.restore()}
+ /* planner: the section about to be removed */
+ if(E&&E.cut&&E.cut.a!=null){const f=a.len/(cutLen()||1),x0=X(Math.min(E.cut.a,E.cut.b??E.cut.a)*f),x1=X(Math.max(E.cut.a,E.cut.b??E.cut.a)*f);ctx.fillStyle='rgba(198,40,40,.25)';ctx.fillRect(x0,T0,x1-x0,hA);ctx.fillStyle='#c62828';ctx.fillRect(x0-1,T0,2,hA);ctx.fillRect(x1-1,T0,2,hA)}
  /* slope strip */
  const sy=base+3;ctx.fillStyle=dark?'#26313b':'#eef1f3';ctx.beginPath();ctx.roundRect?ctx.roundRect(L0,sy,w,SB,3.5):ctx.rect(L0,sy,w,SB);ctx.fill();
  ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(L0,sy,w,SB,3.5):ctx.rect(L0,sy,w,SB);ctx.clip();
@@ -4723,6 +4742,7 @@ function hover(i){
 }
 const pmove=e=>{const t=curT();if(!t||!pc._w)return;const r=pc.getBoundingClientRect();const dd=Math.max(0,Math.min(1,(e.clientX-r.left-pc._L0)/pc._w))*t.a.len;let b=0;const D=t.a.d;let lo=0,hi=D.length-1;while(lo<hi){const m=(lo+hi)>>1;D[m]<dd?lo=m+1:hi=m}b=lo;hover(b)};
 pc.addEventListener('pointermove',pmove);pc.addEventListener('pointerdown',pmove);pc.addEventListener('pointerleave',()=>hover(-1));
+pc.addEventListener('click',e=>{if(!E||!E.cut||!pc._w)return;const r=pc.getBoundingClientRect();cutPick([Math.max(0,Math.min(1,(e.clientX-r.left-pc._L0)/pc._w))*cutLen()],true)});
 $('pclose').addEventListener('click',()=>{if(RD){rdClose('x');return}$('profile').classList.remove('on');hover(-1);sel=null;list();map.invalidateSize();aspUpdate()});
 const pro=new ResizeObserver(()=>prof());pro.observe(pc);
 
@@ -6180,7 +6200,7 @@ const routeCache=new Map();let legTok=0;
 const llk=p=>p.lat.toFixed(5)+','+p.lng.toFixed(5);
 const lineLeg=(a,b)=>({mode:'line',pts:[[a.lat,a.lng,NaN],[b.lat,b.lng,NaN]],ways:null,tok:++legTok});
 function joinPts(){const out=[];for(const lg of E.legs){const p=lg.pts;for(let i=out.length?1:0;i<p.length;i++)out.push(p[i])}if(!E.legs.length&&E.stops.length)out.push([E.stops[0].lat,E.stops[0].lng,NaN]);return out}
-const snap=()=>({stops:E.stops.map(s=>({...s})),legs:E.legs.map(l=>({...l,pts:l.pts.map(q=>q.slice()),ways:l.ways&&l.ways.map(w=>w.slice())}))});
+const snap=()=>({fill:E.fill,stops:E.stops.map(s=>({...s})),legs:E.legs.map(l=>({...l,pts:l.pts.map(q=>q.slice()),ways:l.ways&&l.ways.map(w=>w.slice())}))});
 function pushU(){E.undo.push(snap());if(E.undo.length>60)E.undo.shift();E.redo=[]}
 async function orsRoute(a,b,sport,key){
  const k=SPORTS[sport].ors+'|'+llk(a)+'|'+llk(b);if(routeCache.has(k))return routeCache.get(k);
@@ -6201,12 +6221,13 @@ function calcLeg(i,want){
  orsRoute(a,b,sport).then(r=>{if(!E||!E.legs.includes(lg)||lg.tok!==tok)return;Object.assign(lg,{mode:'route',pts:r.pts,ways:r.ways});planMsg('');renderPlan()})
   .catch(e=>{if(!E||!E.legs.includes(lg))return;lg.mode='line';
    planMsg(e.code==='signin'||e.code==='pending'||e.code==='blocked'?esc(e.message):e.status===401||e.status===403?'openrouteservice refused the key. Check it in Profile: <button type="button">Profile</button>':e.code===2010||e.code===2009?'No trail found near that point: straight line used.':e instanceof TypeError?'Could not reach openrouteservice (no signal?): straight line used.':'Routing failed ('+esc(e.message).slice(0,80)+'): straight line used.',e.status===401||e.status===403?'key':'');renderPlan()})}
-function addStop(ll){pushU();const s={lat:ll.lat,lng:ll.lng};E.stops.push(s);if(E.stops.length>1){E.legs.push(null);calcLeg(E.stops.length-2)}renderPlan()}
+function addStop(ll){if(E.cut)return;if(E.fill!=null){insertStop(E.fill,ll);return}pushU();const s={lat:ll.lat,lng:ll.lng};E.stops.push(s);if(E.stops.length>1){E.legs.push(null);calcLeg(E.stops.length-2)}renderPlan()}
 function moveStop(i,ll){pushU();E.stops[i]={lat:ll.lat,lng:ll.lng};if(i>0)calcLeg(i-1);if(i<E.legs.length)calcLeg(i);renderPlan()}
-function insertStop(li,ll){pushU();const w=E.legs[li]&&E.legs[li].want;E.stops.splice(li+1,0,{lat:ll.lat,lng:ll.lng});E.legs.splice(li,1,{want:w},{want:w});calcLeg(li);calcLeg(li+1);renderPlan()}
+function insertStop(li,ll){pushU();const w=E.legs[li]&&E.legs[li].want;E.stops.splice(li+1,0,{lat:ll.lat,lng:ll.lng});E.legs.splice(li,1,{want:w},{want:w});calcLeg(li);calcLeg(li+1);if(E.fill!=null&&li<=E.fill)E.fill++;renderPlan()}
 function removeStop(i){pushU();const n=E.stops.length;
+ if(E.fill!=null){if(n<=2||(i===n-1&&E.fill===n-2))E.fill=null;else if(i<=E.fill&&--E.fill<0)E.fill=null}
  if(n<=2){E.stops.splice(i,1);E.legs=[]}else if(i===0){E.stops.shift();E.legs.shift()}else if(i===n-1){E.stops.pop();E.legs.pop()}else{E.stops.splice(i,1);E.legs.splice(i-1,2,null);calcLeg(i-1)}renderPlan()}
-function restore(s){E.stops=s.stops;E.legs=s.legs;E.legs.forEach((l,i)=>{if(l.mode==='pending')calcLeg(i)});renderPlan()}
+function restore(s){E.fill=s.fill;E.stops=s.stops;E.legs=s.legs;E.legs.forEach((l,i)=>{if(l.mode==='pending')calcLeg(i)});renderPlan()}
 function autoStops(t){/* an existing route: a few stops (at most ~6), the recorded line kept between them */
  const P=t.pts,a=t.a,step=Math.max(1000,a.len/6);const idx=[0];for(let i=1;i<P.length-1;i++)if(a.d[i]-a.d[idx[idx.length-1]]>=step&&a.len-a.d[i]>=step*.4)idx.push(i);idx.push(P.length-1);
  E.stops=idx.map(i=>({lat:P[i][0],lng:P[i][1]}));E.legs=[];for(let k=0;k<idx.length-1;k++)E.legs.push({mode:'fixed',pts:P.slice(idx[k],idx[k+1]+1).map(q=>q.slice()),ways:null,tok:++legTok})}
@@ -6214,7 +6235,7 @@ function editStart(id){
  if(E)editEnd();
  const t=id?T.get(id):null;
  const rs=t?spOf(t):(SPORT[sportF]?sportF:(SPORT[ls.get('lastSport','ski')]?ls.get('lastSport','ski'):'ski'));
- E={id,name:t?t.name:'',folder:t?(t.folder||''):'',stops:[],legs:[],undo:[],redo:[],rs,sport:SPORT[rs].trail,follow:rs==='ski'?false:ls.get('planFollow',true),open:false};$('eSport').value=rs;
+ E={id,name:t?t.name:'',folder:t?(t.folder||''):'',stops:[],legs:[],undo:[],redo:[],cut:null,fill:null,rs,sport:SPORT[rs].trail,follow:rs==='ski'?false:ls.get('planFollow',true),open:false};$('eSport').value=rs;
  if(t&&t.pts.length>1)autoStops(t);
  if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}}
  hover(-1);$('profile').classList.add('on');
@@ -6227,7 +6248,7 @@ function editStart(id){
  if(t&&E.follow&&hasOrs()&&E.legs.length)snapOffer(E.legs.length);
 }
 function editEnd(){
- if(!E)return;const t=E.id?T.get(E.id):null;eLayer.clearLayers();
+ if(!E)return;const t=E.id?T.get(E.id):null;cutEnd(true);eLayer.clearLayers();
  if(t){t._b=null;if(t.visible)t.group.addTo(map)}
  E=null;$('plan').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();hover(-1);
  if(sel&&T.get(sel)){$('profile').classList.add('on');prof()}else $('profile').classList.remove('on');setTimeout(()=>map.invalidateSize(),30);
@@ -6237,7 +6258,7 @@ function legBtn(i){const l=E.legs[i];if(!l)return'<span></span>';const t=legTrai
  return `<button type="button" class="lgb${t?' on':f?' rec':''}" data-leg="${i}" title="Section to the next stop: tap to switch between following trails and a straight line">${t?'〰 Trails':f?'Recorded':'— Straight'}</button>`}
 function legToggle(i){const l=E.legs[i];if(!l)return;pushU();calcLeg(i,legTrail(l)?'line':'route');renderPlan()}
 const stopLbl=(i,n)=>i===0?'A':i===n-1&&n>1?'B':String(i);
-const stopIcon=(i,n)=>L.divIcon({className:'spw',html:`<div class="sp${i===0?' a':i===n-1&&n>1?' b':''}">${stopLbl(i,n)}</div>`,iconSize:[0,0]});
+const stopIcon=(i,n,c)=>L.divIcon({className:'spw',html:`<div class="sp${i===0?' a':i===n-1&&n>1?' b':''}${c?' '+c:''}">${stopLbl(i,n)}</div>`,iconSize:[0,0]});
 let ghost=null,ins=null,noClick=0;
 function nearestOn(pts,ll){const p=map.latLngToContainerPoint(ll);let best=1e18,bi=0;for(let i=0;i<pts.length;i++){const c=map.latLngToContainerPoint([pts[i][0],pts[i][1]]);const d=(c.x-p.x)**2+(c.y-p.y)**2;if(d<best){best=d;bi=i}}return bi}
 let LEGL=[];const legDim=(ks,on)=>{for(const k of ks)for(const l of LEGL[k]||[])l.setStyle({opacity:on?.18:l.options.op0})};
@@ -6246,8 +6267,9 @@ function renderPlan(){
  E.legs.forEach((lg,li)=>{if(!lg)return;const ll=lg.pts.map(q=>[q[0],q[1]]);
   LEGL[li]=[L.polyline(ll,{color:'#13202b',weight:8,opacity:.85,op0:.85,interactive:false}).addTo(eLayer),
   L.polyline(ll,{color:lg.mode==='pending'?'#9aa5ad':'#007d75',weight:5,opacity:1,op0:1,dashArray:lg.mode==='line'||lg.mode==='pending'?'8 8':null,interactive:false}).addTo(eLayer)];
+  if(E.cut)return;
   const hit=L.polyline(ll,{color:'#000',weight:24,opacity:.001,interactive:true,bubblingMouseEvents:false}).addTo(eLayer);
-  hit.on('click',ev=>L.DomEvent.stop(ev));
+  hit.on('click',ev=>{L.DomEvent.stop(ev);if(E&&E.fill!=null&&!ins)addStop(ev.latlng)}); // drawing a new part: a tap near the line counts too
   hit.on('mousemove',ev=>{if(ins)return;const k=nearestOn(lg.pts,ev.latlng);const q=lg.pts[k];if(!ghost)ghost=L.marker([q[0],q[1]],{icon:L.divIcon({className:'spw',html:'<div class="sp gh"></div>',iconSize:[0,0]}),interactive:false}).addTo(map);else ghost.setLatLng([q[0],q[1]])});
   hit.on('mouseout',()=>{if(ghost&&!ins){map.removeLayer(ghost);ghost=null}});
   const el=hit.getElement();if(el)el.addEventListener('pointerdown',e=>{if(e.button>0)return;
@@ -6259,7 +6281,8 @@ function renderPlan(){
    const cancel=ev=>{if(ev.pointerId!==e.pointerId)return;if(tm&&(ev.type!=='pointermove'||Math.hypot(ev.clientX-x0,ev.clientY-y0)>8)){clearTimeout(tm);tm=0}if(!tm||ev.type!=='pointermove'){removeEventListener('pointermove',cancel);removeEventListener('pointerup',cancel);removeEventListener('pointercancel',cancel)}};
    addEventListener('pointermove',cancel);addEventListener('pointerup',cancel);addEventListener('pointercancel',cancel)});
  });
- E.stops.forEach((s,i)=>{const m=L.marker([s.lat,s.lng],{icon:stopIcon(i,n),draggable:true,autoPan:true,autoPanPadding:[60,60],autoPanSpeed:8,keyboard:false,zIndexOffset:1000+i,bubblingMouseEvents:false}).addTo(eLayer);let pv=null;
+ E.stops.forEach((s,i)=>{if(E.cut){L.marker([s.lat,s.lng],{icon:stopIcon(i,n,'off'),interactive:false,keyboard:false,zIndexOffset:1000+i}).addTo(eLayer);return}
+  const m=L.marker([s.lat,s.lng],{icon:stopIcon(i,n,E.fill!=null&&(i===E.fill||i===E.fill+1)?'fill':''),draggable:true,autoPan:true,autoPanPadding:[60,60],autoPanSpeed:8,keyboard:false,zIndexOffset:1000+i,bubblingMouseEvents:false}).addTo(eLayer);let pv=null;
   m.on('dragstart',()=>{map.closePopup();const el=m.getElement();el&&el.classList.add('lift');legDim([i-1,i],true)});
   m.on('drag',ev=>{const ll=ev.target.getLatLng();const pts=[];if(i>0)pts.push([E.stops[i-1].lat,E.stops[i-1].lng]);pts.push([ll.lat,ll.lng]);if(i<n-1)pts.push([E.stops[i+1].lat,E.stops[i+1].lng]);if(!pv)pv=L.polyline(pts,{color:'#007d75',weight:3,dashArray:'6 6',interactive:false}).addTo(eLayer);else pv.setLatLngs(pts)});
   m.on('dragend',ev=>{noClick=Date.now();const el=m.getElement();el&&el.classList.remove('lift');moveStop(i,ev.target.getLatLng())});
@@ -6273,7 +6296,8 @@ function renderPlan(){
  {const np=n<2;if(document.body.classList.contains('noProf')!==np){document.body.classList.toggle('noProf',np);setTimeout(()=>map.invalidateSize(),0)}}
  $('pnToggle').textContent=`Stops (${n})`;
  for(const b of $('pnSport').children)b.classList.toggle('on',b.dataset.s===E.sport);$('pnFollow').checked=E.follow;$('pnSportBox').hidden=!E.follow;$('pnFolSub').textContent=(E.follow?'New sections snap to trails.':'New sections are straight lines.')+' Change one section with its button in the stop list.';
- $('pnUndo').disabled=!E.undo.length;$('pnRedo').disabled=!E.redo.length;$('pnRound').disabled=n<2;$('pnRev').disabled=n<2;
+ $('pnUndo').disabled=!E.undo.length||!!E.cut;$('pnRedo').disabled=!E.redo.length||!!E.cut;$('pnCutBtn').hidden=n<2||E.fill!=null;
+ $('plan').classList.toggle('filling',E.fill!=null);$('pnFill').hidden=E.fill==null;if(E.fill!=null)$('pnFill').firstElementChild.innerHTML=`Tap the map to draw the new part. It goes between <b>${stopLbl(E.fill,n)}</b> and <b>${stopLbl(E.fill+1,n)}</b>, and the route joins up by itself.`;$('pnRound').disabled=n<2;$('pnRev').disabled=n<2;
  if(!pmSticky){const h=n===0?'Tap the map to set the start.':n===1?'Tap the map to add the next stop.':n===2&&E.undo.length<4?'Drag the line to reshape it, drag a stop to move it.':'';$('pnMsg').textContent=h;$('pnMsg').hidden=!h}
  ways();edProf();
 }
@@ -6287,7 +6311,7 @@ function ways(){const tot={};let all=0;
 function planStats(){if(!E||!E.ta)return;const a=E.ta.a;const has=E.pts&&E.pts.length>1;const e=has?estimate(E.ta):null;$('pnStats').hidden=!has;
  $('pnStats').innerHTML=`<div><b>${has?km(a.len):'–'}</b><span>distance</span></div><div><b>${e?fmtDur(e.h):'–'}</b><span>your pace</span></div><div><b>${has&&a.hasEle?'+'+Math.round(a.up)+' m':'–'}</b><span>${has&&a.hasEle?'−'+Math.round(a.dn)+' m':'climb'}</span></div><div><b>${has&&a.hasEle?Math.round(a.steep)+'°':'–'}</b><span>steepest</span></div>`}
 /* map gestures */
-map.on('click',ev=>{if(!E||Date.now()-noClick<400||ins)return;if(map._popup&&map._popup.isOpen()){map.closePopup();return}addStop(ev.latlng)});
+map.on('click',ev=>{if(!E||Date.now()-noClick<400||ins)return;if(E.cut){cutTap(ev.latlng);return}if(map._popup&&map._popup.isOpen()){map.closePopup();return}addStop(ev.latlng)});
 addEventListener('pointermove',e=>{if(!ins||e.pointerId!==ins.pid)return;if(!ins.moved&&Math.hypot(e.clientX-ins.x,e.clientY-ins.y)>6)ins.moved=true;if(!ins.moved)return;ins.ll=map.mouseEventToLatLng(e);if(ghost)ghost.setLatLng(ins.ll);
  const a=E.stops[ins.li],b=E.stops[ins.li+1];const pts=[[a.lat,a.lng],[ins.ll.lat,ins.ll.lng],[b.lat,b.lng]];if(!ins.pv)ins.pv=L.polyline(pts,{color:'#007d75',weight:4,dashArray:'6 6',interactive:false}).addTo(eLayer);else ins.pv.setLatLngs(pts)});
 addEventListener('touchmove',e=>{if(ins&&ins.touch)e.preventDefault()},{passive:false});
@@ -6301,7 +6325,7 @@ map.getContainer().addEventListener('click',e=>{const g=e.target.closest&&e.targ
  const end=e=>{if(!R||e.pointerId!==R.pid)return;R.li.classList.remove('drag');R=null;const order=[...ul.children].map(x=>+x.dataset.i);if(order.every((v,i)=>v===i))return;reorder(order)};
  ul.addEventListener('pointerup',end);ul.addEventListener('pointercancel',end);
  ul.addEventListener('touchmove',e=>{if(R)e.preventDefault()},{passive:false});}
-function reorder(order){pushU();const old=E.stops,oldLegs=E.legs;E.stops=order.map(i=>old[i]);E.legs=[];
+function reorder(order){pushU();E.fill=null;const old=E.stops,oldLegs=E.legs;E.stops=order.map(i=>old[i]);E.legs=[];
  for(let k=0;k<order.length-1;k++){const a=order[k],b=order[k+1];if(b===a+1&&oldLegs[a])E.legs.push(oldLegs[a]);else if(a===b+1&&oldLegs[b]){const l=oldLegs[b],n=l.pts.length;E.legs.push({...l,pts:l.pts.slice().reverse(),ways:l.ways&&l.ways.map(([x,y,c])=>[n-1-y,n-1-x,c]),tok:++legTok})}else{E.legs.push(null);calcLeg(k)}}
  renderPlan()}
 /* panel controls */
@@ -6318,11 +6342,91 @@ function snapOffer(nf){planMsg(`The recorded line is kept as it is. <button type
 function snapAll(){pushU();E.legs.forEach((l,i)=>{if(l&&l.mode==='fixed')calcLeg(i)});renderPlan()}
 $('pnUndo').addEventListener('click',()=>{if(!E.undo.length)return;E.redo.push(snap());restore(E.undo.pop())});
 $('pnRedo').addEventListener('click',()=>{if(!E.redo.length)return;E.undo.push(snap());restore(E.redo.pop())});
-$('pnRev').addEventListener('click',()=>{if(E.stops.length<2)return;pushU();E.stops.reverse();E.legs.reverse();for(const l of E.legs){const n=l.pts.length;l.pts.reverse();if(l.ways)l.ways=l.ways.map(([a,b,c])=>[n-1-b,n-1-a,c])}renderPlan();toast('Direction reversed')});
-$('pnRound').addEventListener('click',()=>{if(E.stops.length<2)return;addStop(L.latLng(E.stops[0].lat,E.stops[0].lng))});
+$('pnRev').addEventListener('click',()=>{if(E.stops.length<2)return;pushU();E.fill=null;E.stops.reverse();E.legs.reverse();for(const l of E.legs){const n=l.pts.length;l.pts.reverse();if(l.ways)l.ways=l.ways.map(([a,b,c])=>[n-1-b,n-1-a,c])}renderPlan();toast('Direction reversed')});
+$('pnRound').addEventListener('click',()=>{if(E.stops.length<2)return;E.fill=null;addStop(L.latLng(E.stops[0].lat,E.stops[0].lng))});
 $('pnToggle').addEventListener('click',()=>$('plan').classList.toggle('open'));
-$('pnClose').addEventListener('click',()=>{editEnd();list()});
-addEventListener('keydown',e=>{if(!E||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const z=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z';if(z){e.preventDefault();(e.shiftKey?$('pnRedo'):$('pnUndo')).click()}});
+$('pnClose').addEventListener('click',()=>{if(E&&E.cut){cutEnd();return}editEnd();list()});
+addEventListener('keydown',e=>{if(E&&E.cut&&e.key==='Escape'){cutEnd();return}if(!E||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const z=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z';if(z){e.preventDefault();(e.shiftKey?$('pnRedo'):$('pnUndo')).click()}});
+/* Remove a section: pick two points on the route (map or chart), adjust them, remove what is between.
+   Positions are metres along the line. In the middle of a route the two ends stay joined by a straight line and the next taps on the map
+   go in that gap (E.fill = the section taps go in); at the start or the end the route just gets shorter. */
+const cutLayer=L.layerGroup().addTo(map);let cutGhost=null;
+const cutLen=()=>E&&E.cut?E.cut.D[E.cut.D.length-1]:0;
+const cutSpan=()=>[Math.min(E.cut.a,E.cut.b),Math.max(E.cut.a,E.cut.b)];
+function cutStart(){
+ if(!E||E.legs.length<1)return;if(E.legs.some(l=>l&&l.mode==='pending')){toast('Still finding the trail, one moment…');return}
+ const P=joinPts(),D=[0];for(let i=1;i<P.length;i++)D[i]=D[i-1]+hav(P[i-1],P[i]);
+ E.cut={P,D,a:null,b:null,alt:null,twice:false};E.wasOpen=$('plan').classList.contains('open');map.closePopup();if(ghost){map.removeLayer(ghost);ghost=null}
+ $('plan').classList.remove('open');$('plan').classList.add('cut');$('pnTitle').textContent='Remove a section';$('pnClose').setAttribute('aria-label','Back to editing');renderPlan();cutDraw();
+}
+function cutEnd(quiet){
+ if(!E||!E.cut)return;E.cut=null;cutLayer.clearLayers();if(cutGhost){map.removeLayer(cutGhost);cutGhost=null}
+ $('plan').classList.remove('cut');if(E.wasOpen)$('plan').classList.add('open');$('pnCut').hidden=true;$('pnTitle').textContent=E.id?'Edit route':'Plan a route';$('pnClose').setAttribute('aria-label','Close without saving');if(!quiet)renderPlan();
+}
+/* where the route passes closest to a point: one entry per pass (out and back, loops), in metres along the line */
+function cutNear(ll){
+ const {P,D}=E.cut,p=map.latLngToContainerPoint(ll),n=P.length-1,px=new Array(n),at=new Array(n);let best=1e9,q=map.latLngToContainerPoint([P[0][0],P[0][1]]);
+ for(let i=0;i<n;i++){const r=map.latLngToContainerPoint([P[i+1][0],P[i+1][1]]),dx=r.x-q.x,dy=r.y-q.y,l2=dx*dx+dy*dy,f=l2?Math.max(0,Math.min(1,((p.x-q.x)*dx+(p.y-q.y)*dy)/l2)):0;
+  px[i]=Math.hypot(q.x+f*dx-p.x,q.y+f*dy-p.y);at[i]=D[i]+f*(D[i+1]-D[i]);if(px[i]<best)best=px[i];q=r}
+ const out=[];let k=-1;for(let i=0;i<=n;i++){if(i<n&&px[i]<=best+8){if(k<0||px[i]<px[k])k=i}else if(k>=0){out.push(at[k]);k=-1}}
+ return{px:best,at:out}}
+function cutAt(d){const {P,D}=E.cut;let lo=0,hi=D.length-1;while(lo<hi){const m=(lo+hi)>>1;D[m]<d?lo=m+1:hi=m}const i=Math.max(1,lo),s=D[i]-D[i-1],f=s?(d-D[i-1])/s:0,a=P[i-1],b=P[i];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
+/* close to the start or the end of the route on screen = the start or the end itself */
+function cutSnap(d){const len=cutLen(),p=map.latLngToContainerPoint(cutAt(d));for(const e of[0,len])if(Math.abs(d-e)<len*.1&&p.distanceTo(map.latLngToContainerPoint(cutAt(e)))<14)return e;return d}
+function cutTap(ll){const r=cutNear(ll);if(r.px>40){toast('Tap on the route itself');return}cutPick(r.at)}
+/* the chart says exactly which pass is meant: no guessing, and a third tap there starts a new selection */
+function cutPick(at,chart){const c=E.cut;at=at.map(cutSnap);
+ if(chart){if(c.b!=null)c.a=c.b=null;if(c.a!=null)c.alt=[c.a];else c.twice=false}
+ if(c.a==null){c.a=at[0];c.alt=at}
+ else if(c.b==null){/* several passes: take the shortest section */let m=1e12;for(const x of c.alt)for(const y of at)if(Math.abs(x-y)<m-1){m=Math.abs(x-y);c.a=x;c.b=y}}
+ else{const near=(v,l)=>l.reduce((x,y)=>Math.abs(y-v)<Math.abs(x-v)?y:x),na=near(c.a,at),nb=near(c.b,at);if(Math.abs(na-c.a)<=Math.abs(nb-c.b))c.a=na;else c.b=nb}
+ if(at.length>1)c.twice=true;cutDraw()}
+function cutDraw(){
+ const c=E.cut;cutLayer.clearLayers();c.line=null;
+ if(c.b!=null)c.line=[L.polyline([],{color:'#fff',weight:11,opacity:.95,interactive:false}).addTo(cutLayer),L.polyline([],{color:'#c62828',weight:6,opacity:1,interactive:false}).addTo(cutLayer)];
+ for(const k of['a','b'])if(c[k]!=null){const m=L.marker(cutAt(c[k]),{icon:L.divIcon({className:'spw',html:'<div class="sp cuth"></div>',iconSize:[0,0]}),draggable:true,autoPan:true,autoPanPadding:[60,60],autoPanSpeed:8,keyboard:false,zIndexOffset:3000,bubblingMouseEvents:false}).addTo(cutLayer);
+  m.on('dragstart',()=>{const el=m.getElement();el&&el.classList.add('lift')});
+  m.on('drag',()=>{const r=cutNear(m.getLatLng());c[k]=cutSnap(r.at.reduce((x,y)=>Math.abs(y-c[k])<Math.abs(x-c[k])?y:x));if(c.b==null)c.alt=[c.a];m.setLatLng(cutAt(c[k]));cutInfo()});
+  m.on('dragend',()=>{noClick=Date.now();const el=m.getElement();el&&el.classList.remove('lift')});
+  m.on('click',ev=>L.DomEvent.stop(ev))}
+ cutInfo();
+}
+function cutInfo(){
+ const c=E.cut,len=cutLen(),go=$('pnCutGo');$('pnCut').hidden=false;let t,ok=false;
+ const twice=c.twice?'<small>The route passes here more than once. To pick the other pass, tap where it begins and ends on the chart.</small>':'';
+ if(c.a==null)t='Tap the route where the part to remove <b>begins</b>.<small>You can also tap the chart.</small>';
+ else if(c.b==null)t='Now tap where it <b>ends</b>.'+twice;
+ else{const[d0,d1]=cutSpan(),all=d1-d0>len-5;ok=d1-d0>=5&&!all;
+  const ll=[cutAt(d0),...c.P.filter((q,i)=>c.D[i]>d0&&c.D[i]<d1).map(q=>[q[0],q[1]]),cutAt(d1)];c.line.forEach(l=>l.setLatLngs(ll));
+  t=all?'That is the whole route. Drag a red dot to keep a part of it.':`<b>${km(d1-d0)}</b> will be removed, ${km(len-d1+d0)} stays.<small>Drag the red dots to adjust.</small>`+twice}
+ $('pnCutTx').innerHTML=t;go.disabled=!ok;prof();
+}
+/* makes sure there is a stop d metres along the route, and returns its index; the section it falls in is split, its line unchanged */
+function stopAt(d){let c=0;
+ for(let li=0;li<E.legs.length;li++){const lg=E.legs[li],p=lg.pts,at=[0];for(let i=1;i<p.length;i++)at[i]=at[i-1]+hav(p[i-1],p[i]);const n=at[at.length-1];
+  if(d-c<1)return li;
+  if(d<c+n-1){let k=1;while(k<p.length-1&&at[k]<d-c)k++;const s=at[k]-at[k-1],f=s?(d-c-at[k-1])/s:0,a=p[k-1],b=p[k],q=[0,1,2].map(j=>a[j]+(b[j]-a[j])*f);
+   const w0=lg.ways&&lg.ways.filter(w=>w[0]<k).map(w=>[w[0],Math.min(w[1],k),w[2]]),w1=lg.ways&&lg.ways.filter(w=>w[1]>=k).map(w=>[Math.max(w[0]-k+1,0),w[1]-k+1,w[2]]);
+   E.legs.splice(li,1,{...lg,pts:[...p.slice(0,k),q],ways:w0,tok:++legTok},{...lg,pts:[q.slice(),...p.slice(k)],ways:w1,tok:++legTok});E.stops.splice(li+1,0,{lat:q[0],lng:q[1]});return li+1}
+  c+=n}
+ return E.stops.length-1}
+function cutGo(){
+ if(!E||!E.cut||E.cut.b==null)return;const[d0,d1]=cutSpan();pushU();E.fill=null;
+ const i0=stopAt(d0),i1=stopAt(d1),last=E.stops.length-1;let msg;
+ if(i0===0){E.stops.splice(0,i1);E.legs.splice(0,i1);msg='Removed. The route now starts here.'}
+ else if(i1===last){E.stops.length=i0+1;E.legs.length=i0;msg='Removed. Tap the map to carry on from the new end.'}
+ else{const A=E.stops[i0],B=E.stops[i1];
+  if(hav([A.lat,A.lng],[B.lat,B.lng])<10){/* a detour or a small loop: the ends touch */const p=E.legs[i1].pts;p[0]=[A.lat,A.lng,p[0][2]];E.stops.splice(i0+1,i1-i0);E.legs.splice(i0,i1-i0);msg='Removed. The two ends met, so they are joined.'}
+  else{E.stops.splice(i0+1,i1-i0-1);E.legs.splice(i0,i1-i0,lineLeg(A,B));E.fill=i0;msg='Section removed'}}
+ planMsg('');cutEnd();toast(msg);if(E.fill!=null)gapView();
+}
+/* both ends of the gap must be in the part of the map the panel leaves free */
+function gapView(){const m=map.getContainer().getBoundingClientRect(),b=$('plan').querySelector('.pbody').getBoundingClientRect(),ph=innerWidth<=760,l=ph?40:b.right-m.left+40,t=ph?130:40,bt=ph?m.bottom-b.top+40:40,g=E.stops.slice(E.fill,E.fill+2);
+ if(g.some(q=>{const c=map.latLngToContainerPoint(q);return c.x<l||c.x>m.width-40||c.y<t||c.y>m.height-bt}))map.fitBounds(L.latLngBounds(g),{paddingTopLeft:[l,t],paddingBottomRight:[40,bt],maxZoom:map.getZoom()})}
+$('pnCutBtn').addEventListener('click',cutStart);$('pnCutNo').addEventListener('click',()=>cutEnd());$('pnCutGo').addEventListener('click',cutGo);
+$('pnFill').lastElementChild.addEventListener('click',()=>{E.fill=null;renderPlan()});
+if(matchMedia('(hover:hover)').matches)map.on('mousemove',ev=>{if(!E||!E.cut){return}const r=cutNear(ev.latlng),on=r.px<=40;
+ if(!on){if(cutGhost){map.removeLayer(cutGhost);cutGhost=null}return}const q=cutAt(r.at[0]);if(!cutGhost)cutGhost=L.marker(q,{icon:L.divIcon({className:'spw',html:'<div class="sp gh"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map);else cutGhost.setLatLng(q)});
 /* Duplicate: the copy is a route of its own from the start (saved and synced), then opens in the planner. The original is not touched. */
 function copyName(name){const base=name.replace(/ \(copy(?: \d+)?\)$/,''),used=new Set([...T.values()].map(t=>t.name));let c=base+' (copy)';for(let i=2;used.has(c);i++)c=`${base} (copy ${i})`;return c}
 async function dupRoute(o){

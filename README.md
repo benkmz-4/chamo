@@ -154,3 +154,12 @@ The magnifier button next to "Map content" finds peaks, passes, huts, lakes, vil
 ## Duplicate a route (v78)
 
 Route ⋯ > "Duplicate route" saves a copy as "Name (copy)" with the same group, sport, difficulty and description, then opens it in the planner. The copy exists (and syncs) before any edit, so closing the planner without saving keeps an identical copy; "Delete route" in the planner removes it.
+
+## Remove a section while editing (v79)
+
+Planner > "Remove a section": pick where the part begins and ends (on the map or on the elevation chart), adjust the two red dots, then Remove.
+
+- In the middle of a route, the two ends stay joined by a straight line and the next taps on the map draw the new part there (`E.fill` is the section they go in) until "Done". Follow trails applies to the new part as usual. The straight line is not snapped to trails right away, because the shortest trail is often the part just removed.
+- At the start or the end, the route just gets shorter. If the two ends are within 10 m of each other (a detour, a small loop), they are joined.
+- The rest of the line is kept point for point (`stopAt` splits a section without changing it). Undo and redo cover all of it.
+- Where the route passes twice (out and back), taps on the map take the shortest section; the chart picks an exact pass.
