@@ -771,6 +771,12 @@ dialog::backdrop{background:#0008}
 .pace input,label.wa input,label.wa textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:42px;padding:8px 10px;width:100%}
 label.wa{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px}
 label.wa textarea{resize:vertical;line-height:1.4}
+/* pick several routes to share */
+#pkChip{min-width:42px;font-size:17px}#pkBar{flex:none;display:flex;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--panel)}#pkBar[hidden]{display:none}#pkBar b{flex:1;font-size:14px}#pkBar button{min-height:42px}#pkBar button:disabled{opacity:.5}
+.pkBox{flex:none;width:26px;height:26px;margin:0 4px;border-radius:8px;border:2px solid light-dark(#8e9aa2,#8b9a93);display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+#tracks li.r[aria-checked=true] .pkBox{background:var(--acc);border-color:var(--acc)}#tracks li.r[aria-checked=true]{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#shList{margin:0 0 10px;padding-left:22px}#shList li{margin:4px 0;overflow-wrap:anywhere}#shList span{color:var(--mute);font-size:13px;white-space:nowrap}
+#shareDlg [hidden]{display:none!important}
 dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;max-height:calc(100dvh - 24px)}
 .est{font-size:15px;margin:10px 0 0;font-weight:600}
 .shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
@@ -1078,7 +1084,7 @@ body.rdOn #pbtns{display:none}
 #scroll>section[data-tab=routes]>.row:first-child>*{min-height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600}
 #newRoute{background:var(--panel)}
 .ico{width:17px;height:17px;flex:none}
-.filt{display:grid!important;grid-template-columns:1fr auto auto;gap:6px;margin:12px 0 8px}
+.filt{display:grid!important;grid-template-columns:1fr auto auto auto;gap:6px;margin:12px 0 8px}
 .filt input[type=search]{min-height:40px;border-radius:12px;padding-left:36px;font-size:15px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a979f' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px 50%}
 .filt .chip{min-height:40px;border-radius:12px;padding:2px 11px;background:var(--panel)}
 .spchips{margin:0 -18px 6px;padding:0 18px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent)}
@@ -1207,9 +1213,10 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
     <button id="newRoute" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3-6 5 2 8-4s5-2 8-8"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="20" cy="6" r="1.6" fill="currentColor"/></svg>Plan a route</button>
    </div>
    <div class="filt">
-    <input id="q" type="search" placeholder="Search routes" aria-label="Search routes" autocomplete="off">
+    <input id="q" type="search" placeholder="Search" aria-label="Search routes" autocomplete="off">
     <button id="inViewChip" class="chip" type="button" aria-pressed="false" title="Only routes in the map area">In view</button>
     <button id="sortChip" class="chip" type="button" title="Sort">Recent</button>
+    <button id="pkChip" class="chip" type="button" title="Share up to 4 routes with one link" aria-label="Share several routes" aria-pressed="false">↗</button>
     <input id="inArea" type="checkbox" hidden>
    </div>
    <div id="sportChips" class="spchips"></div>
@@ -1233,6 +1240,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
    <p class="note" id="ver"></p>
    </section>
   </div>
+  <div id="pkBar" hidden><b id="pkN" role="status"></b><button id="pkNo" type="button">Cancel</button><button id="pkGo" type="button" class="primary">Share</button></div>
   <section id="rd" hidden aria-label="Route details">
    <div class="rdTop" id="rdTop"><div class="grab" aria-hidden="true"></div><button id="rdBack" type="button" class="rdLink">‹ Routes</button><span class="fl"></span><a id="rdWeb" class="rdIc" href="#" target="_blank" rel="noopener" aria-label="Open the public web page" title="Open the public web page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><button id="rdX" type="button" aria-label="Close route">✕</button></div>
    <div class="rdScroll">
@@ -1513,6 +1521,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="mEdit" type="button" data-bar="1"><i>✎</i>Edit route</button>
   <button id="mDup" type="button"><i>⧉</i>Duplicate route</button>
   <button id="mShare" type="button" data-bar="1"><i>↗</i>Share tour (times and safety contact)</button>
+  <button id="mShareN" type="button"><i>↗</i>Share with other routes (one link)</button>
   <button id="mOffline" type="button" data-bar="1"><i>⤓</i>Save the map around this route</button>
   <button id="mPage" type="button" data-bar="1"><i>🌐</i>Public web page</button>
   <button id="mAsk" type="button" data-bar="1"><i>✦</i>Ask about this route</button>
@@ -1554,7 +1563,8 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <dialog id="shareDlg" aria-labelledby="shTitle">
  <div class="dlgHead"><h2 id="shTitle">Share tour</h2><button id="shClose" type="button" aria-label="Close">✕</button></div>
  <p id="shName" class="who"></p>
- <label class="wa">Departure<input id="shStart" type="datetime-local"></label>
+ <ol id="shList" hidden></ol>
+ <label class="wa" id="shDep">Departure<input id="shStart" type="datetime-local"></label>
  <p id="shEst" class="est"></p>
  <label class="wa">Message<textarea id="shMsg" rows="7"></textarea></label>
  <p id="shStatus" class="note"></p>
@@ -4385,7 +4395,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-81';
+const APPV='2026.12.23-84';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4557,7 +4567,7 @@ function draw(t){
  let s=0,c=a.col[0];
  if(!lc)for(let i=1;i<p.length;i++){const ci=a.col[i];if(ci!==c||i===p.length-1){L.polyline(ll.slice(s,i+1),{color:c,weight:5,opacity:1,interactive:false}).addTo(g);s=i;c=ci}}
  const hit=L.polyline(ll,{color:'#000',weight:22,opacity:0}).addTo(g);
- hit.on('click',()=>{if(!E)select(t.id,false)});
+ hit.on('click',()=>{if(PK)pkTog(t.id);else if(!E)select(t.id,false)});
  hit.on('mousemove',e=>{if(sel===t.id)hover(nearest(t,e.latlng))});
  hit.on('mouseout',()=>{if(sel===t.id)hover(-1)});
  const dot=(q,c)=>L.circleMarker([q[0],q[1]],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(g);
@@ -4573,6 +4583,7 @@ const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
 const fold=new Set(ls.get('fold',[]));
 const tBounds=t=>t._b||(t._b=L.latLngBounds(t.pts.map(q=>[q[0],q[1]])));
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+let PK=null; // ids picked to share together, in order; null = not picking
 let sortBy=ls.get('sortBy','recent'),sportF=ls.get('sportF','');
 function list(){
  const ul=$('tracks');
@@ -4585,7 +4596,7 @@ function list(){
  const by=new Map();for(const t of arr){const k=t.folder||'';if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
  const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
  const grouped=keys.length>1||keys[0]!=='';
- const item=t=>`<li data-id="${esc(t.id)}" class="r${t.id===sel?' sel':''}"><button class="eye${t.visible?'':' off'}" type="button" aria-pressed="${t.visible}" aria-label="${t.visible?'Hide on map':'Show on map'}" title="${t.visible?'Hide on map':'Show on map'}">${EYE}</button><span class="spi" style="background:${SPORT[spOf(t)].bg}" title="${SPORT[spOf(t)].l}">${SPORT[spOf(t)].i}</span><span class="nm"><b>${esc(t.name)}</b><span>${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''} · ${fmtDur(estimate(t).h)}${t.a.hasEle&&spOf(t)==='ski'?` · ${Math.round(t.a.steep)}°`:''}${t.diff?' · '+DIFF[t.diff]:''}${(()=>{try{const r=STV.acts&&stvDone(t);return r&&r.n?' · <b class="dn">✓ done</b>':''}catch(e){return''}})()}</span></span><span class="chev" aria-hidden="true">›</span></li>`;
+ const item=t=>`<li data-id="${esc(t.id)}" class="r${t.id===sel&&!PK?' sel':''}"${PK?` role="checkbox" tabindex="0" aria-checked="${PK.includes(t.id)}"`:''}>${PK?`<span class="pkBox" aria-hidden="true">${PK.indexOf(t.id)+1||''}</span>`:`<button class="eye${t.visible?'':' off'}" type="button" aria-pressed="${t.visible}" aria-label="${t.visible?'Hide on map':'Show on map'}" title="${t.visible?'Hide on map':'Show on map'}">${EYE}</button>`}<span class="spi" style="background:${SPORT[spOf(t)].bg}" title="${SPORT[spOf(t)].l}">${SPORT[spOf(t)].i}</span><span class="nm"><b>${esc(t.name)}</b><span>${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''} · ${fmtDur(estimate(t).h)}${t.a.hasEle&&spOf(t)==='ski'?` · ${Math.round(t.a.steep)}°`:''}${t.diff?' · '+DIFF[t.diff]:''}${(()=>{try{const r=STV.acts&&stvDone(t);return r&&r.n?' · <b class="dn">✓ done</b>':''}catch(e){return''}})()}</span></span>${PK?'':'<span class="chev" aria-hidden="true">›</span>'}</li>`;
  ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
   return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis eye${anyOn?'':' off'}" type="button" aria-label="${anyOn?'Hide group on map':'Show group on map'}" title="${anyOn?'Hide group on map':'Show group on map'}">${EYE}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
@@ -4599,7 +4610,7 @@ $('inViewChip').addEventListener('click',()=>{$('inArea').checked=!$('inArea').c
 $('sortChip').addEventListener('click',()=>{sortBy=sortBy==='az'?'recent':'az';ls.set('sortBy',sortBy);chipPaint();list()});
 /* side panel tabs */
 function sideTab(t){for(const b of $('sideTabs').children)b.classList.toggle('on',b.dataset.tab===t);for(const sec of document.querySelectorAll('#scroll>section'))sec.hidden=sec.dataset.tab!==t;ls.set('sideTab',t);$('scroll').scrollTop=0}
-$('sideTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sideTab(b.dataset.tab)});
+$('sideTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pkEnd();sideTab(b.dataset.tab)}});
 sideTab(ls.get('sideTab','routes')==='offline'?'offline':'routes');
 map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
@@ -4609,9 +4620,23 @@ $('tracks').addEventListener('click',e=>{
 });
 $('tracks').addEventListener('click',e=>{
  const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);if(!t)return;
+ if(PK){pkTog(t.id);return}
  if(e.target.closest('.eye')){t.visible=!t.visible;trackShow(t);save(t);list();return}
  select(t.id,true);
 });
+/* ---------- pick up to 4 routes to share with one link ---------- */
+const PKMAX=4;
+function pkPaint(){const n=PK?PK.length:0;$('pkBar').hidden=!PK;$('pkChip').setAttribute('aria-pressed',!!PK);$('pkN').textContent=n?`${n} of ${PKMAX} picked`:`Pick 2 to ${PKMAX} routes`;$('pkGo').disabled=n<2;list()}
+function pkStart(id){if(!sync.uid()){toast('Sign in first (Profile button) so your friends can open the link',5000);return}
+ if(T.size<2){toast('You need at least 2 routes for this');return}
+ if(RD)rdClose('back');sideTab('routes');PK=id?[id]:[];pkPaint();if(phone())side(true)}
+function pkEnd(){if(PK){PK=null;pkPaint()}}
+function pkTog(id){const i=PK.indexOf(id);if(i>=0)PK.splice(i,1);else if(PK.length>=PKMAX){toast(`${PKMAX} routes at most: untick one first`);return}else PK.push(id);pkPaint();
+ const li=[...$('tracks').querySelectorAll('li[data-id]')].find(l=>l.dataset.id===id);if(li)li.focus({preventScroll:true})}
+$('pkChip').addEventListener('click',()=>PK?pkEnd():pkStart());
+$('pkNo').addEventListener('click',pkEnd);
+$('pkGo').addEventListener('click',()=>shareOpen(PK.map(id=>T.get(id)).filter(Boolean)));
+$('tracks').addEventListener('keydown',e=>{if(!PK||(e.key!==' '&&e.key!=='Enter')||!e.target.matches('li[data-id]'))return;e.preventDefault();pkTog(e.target.dataset.id)});
 /* ---------- drag a route onto a group (mouse: drag; touch: press and hold, then drag) ---------- */
 /* change the app's fields inside a route's GPX (group, sport, difficulty, description, way types), keep everything else */
 function gpxMeta(t,ch){
@@ -4645,7 +4670,7 @@ function setGroup(t,folder){folder=(folder||'').trim();if((t.folder||'')===folde
  function cancel(){if(!D)return;clearTimeout(D.hold);clearInterval(D.as);if(D.g)D.g.remove();if(D.li)D.li.classList.remove('dragging');ul.querySelectorAll('li.tmp').forEach(l=>l.remove());ul.querySelectorAll('li.drop').forEach(l=>l.classList.remove('drop'));D=null}
  function finish(){const d=D;if(!d)return;const tg=d.tg,t=T.get(d.id);const wasOn=d.on;cancel();if(!wasOn||!t)return;suppress=true;setTimeout(()=>suppress=false,350);if(!tg)return;
   const k=tg.dataset.g;if(k==='\u0000new'){grpFor=t;$('grpWho').textContent=t.name;$('grpName').value='';$('grpDlg').showModal();setTimeout(()=>$('grpName').focus(),50);return}setGroup(t,k)}
- ul.addEventListener('pointerdown',e=>{if(D||e.button>0)return;const li=e.target.closest('li.r');if(!li||e.target.closest('.eye'))return;
+ ul.addEventListener('pointerdown',e=>{if(D||PK||e.button>0)return;const li=e.target.closest('li.r');if(!li||e.target.closest('.eye'))return;
   D={id:li.dataset.id,li,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false,pid:e.pointerId};
   if(D.touch)D.hold=setTimeout(()=>{if(D&&!D.on)begin()},380)});
  addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.pid)return;const dx=e.clientX-D.x0,dy=e.clientY-D.y0,far=dx*dx+dy*dy>64;
@@ -4670,6 +4695,7 @@ function delTrack(t){
  list();aspUpdate();
 }
 function select(id,fit){
+ pkEnd();
  sel=id;const t=T.get(id);if(!t.visible){t.visible=true;trackShow(t);save(t)}
  if(fit)map.fitBounds(L.latLngBounds(t.pts.map(q=>[q[0],q[1]])),innerWidth<=760?{paddingTopLeft:[30,70],paddingBottomRight:[30,innerHeight*.48]}:{padding:[30,30]});
  $('dlTrack').disabled=false;list();aspUpdate();
@@ -5358,6 +5384,7 @@ $('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
 $('mOffline').addEventListener('click',()=>{$('moreDlg').close();svOpen(true)});
 $('mEdit').addEventListener('click',()=>{$('moreDlg').close();$('pedit').click()});
 $('mDup').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close();if(t)dupRoute(t)});
+$('mShareN').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close();if(t)pkStart(t.id)});
 $('mShare').addEventListener('click',()=>{$('moreDlg').close();$('pshare').click()});
 $('pdet').addEventListener('click',()=>{const t=T.get(sel);if(t)rdOpen(t)});
 $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=!$('aspOn').checked;ls.set('aspOn',$('aspOn').checked);aspUpdate();if(!$('aspOn').checked)toast('Dangerous-slope flags off')});
@@ -5380,16 +5407,21 @@ $('goDlg').addEventListener('click',e=>{if(e.target===$('goDlg'))$('goDlg').clos
 
 /* ---------- share tour ---------- */
 let SH=null;
-function shareOpen(){
- const t=T.get(sel);if(!t)return;
+/* set: several routes to compare, in one link (no departure time, no safety contact) */
+function shareOpen(set){
+ const t=set?set[0]:T.get(sel);if(!t||(set&&set.length<2))return;
  if(!sync.uid()){toast('Sign in first (Profile button) so the tour link can be viewed by others',5000);return}
  const st=new Date();st.setSeconds(0,0);st.setMinutes(Math.ceil((st.getMinutes()+1)/15)*15);
- SH={t,id:crypto.getRandomValues(new Uint32Array(4)).reduce((s,n)=>s+n.toString(36),''),sent:false,saved:false,edited:false};
+ SH={t,set,id:crypto.getRandomValues(new Uint32Array(4)).reduce((s,n)=>s+n.toString(36),''),sent:false,saved:false,edited:false};
+ $('shTitle').textContent=set?`Share ${set.length} routes`:'Share tour';$('shName').hidden=$('shDep').hidden=$('shEst').hidden=!!set;$('shList').hidden=!set;
+ if(set)$('shList').innerHTML=set.map(r=>`<li>${esc(r.name)} <span>${shFig(r,'.')}</span></li>`).join('');
  $('shName').textContent=t.name;$('shStart').value=localInput(st);$('shStatus').textContent='';
  shareCalc(true);try{$('shareDlg').showModal()}catch(e){$('shareDlg').setAttribute('open','')}
 }
 function shareURL(){return new URL('view.html#'+SH.id,location.href).href}
+const shFig=(t,c)=>`${km(t.a.len).replace('.',c)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''}`;
 function shareCalc(resetMsg){
+ if(SH.set){SH.start=SH.end=null;$('shMsg').value=`Voici ${SH.set.length} idées d'itinéraires :\n${SH.set.map((r,i)=>`${i+1}. ${r.name} (${shFig(r,',')})`).join('\n')}\n\nPour les comparer sur la carte : ${shareURL()}`;shareLinks();shareSave();return}
  const t=SH.t,e=estimate(t);const st=new Date($('shStart').value);if(isNaN(st))return;
  const end=new Date(st.getTime()+e.h*3600000);SH.start=st.getTime();SH.end=end.getTime();
  const sameDay=st.toDateString()===end.toDateString();
@@ -5401,33 +5433,33 @@ function shareCalc(resetMsg){
  shareLinks();shareSave();
 }
 function shareLinks(){
- const num=(PROF.wa||'').replace(/[^0-9+]/g,'').replace(/^\+/,'').replace(/^00/,'');
+ const num=(SH.set?'':PROF.wa||'').replace(/[^0-9+]/g,'').replace(/^\+/,'').replace(/^00/,'');
  $('shWa').href=`https://wa.me/${num}?text=${encodeURIComponent($('shMsg').value)}`;
- $('shWa').textContent=PROF.waName?`Send to ${PROF.waName} on WhatsApp`:'Send on WhatsApp';
+ $('shWa').textContent=PROF.waName&&!SH.set?`Send to ${PROF.waName} on WhatsApp`:'Send on WhatsApp';
 }
 let shTimer=null;
 /* the send buttons only unlock once the link is confirmed on the server, so the person at home can always open it */
 const shBtns=on=>{for(const id of['shWa','shOther','shCopy']){const b=$(id);if(on){b.removeAttribute('aria-disabled');b.disabled=false}else{b.setAttribute('aria-disabled','true');if(b.tagName==='BUTTON')b.disabled=true}}};
 function shareSave(retry){
- clearTimeout(shTimer);if(!retry){shBtns(false);$('shStatus').className='note';$('shStatus').textContent='Putting the tour link online…'}
+ clearTimeout(shTimer);if(!retry){shBtns(false);$('shStatus').className='note';$('shStatus').textContent=`Putting the ${SH.set?'':'tour '}link online…`}
  shTimer=setTimeout(async()=>{
   const id=SH&&SH.id;if(!id)return;
-  try{await Promise.race([sync.saveShare(id,SH.t,SH.start,SH.end).then(()=>sync.shareOnline(id)),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),10000))]);
-   if(SH&&SH.id===id){SH.saved=true;$('shStatus').className='note ok';$('shStatus').textContent='✓ Tour link is online (view only).';shBtns(true)}}
+  try{await Promise.race([(SH.set?sync.saveSet(id,SH.set):sync.saveShare(id,SH.t,SH.start,SH.end)).then(()=>sync.shareOnline(id)),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),10000))]);
+   if(SH&&SH.id===id){SH.saved=true;$('shStatus').className='note ok';$('shStatus').textContent=`✓ ${SH.set?'Link':'Tour link'} is online (view only).`;shBtns(true)}}
   catch(e){if(SH&&SH.id===id){$('shStatus').className='note bad';$('shStatus').textContent=(e.message==='offline'?'No connection: the link is not online yet, so it would not open for the person you send it to. Retrying…':'The link could not be put online ('+e.message+'). Retrying…');shBtns(true);shTimer=setTimeout(()=>shareSave(true),8000)}}
  },retry?0:400);
 }
 const shRecent=()=>ls.get('shares.recent',[]).filter(r=>Date.now()-(r.end||r.t)<3*864e5);
-function shMark(){if(!SH||SH.marked)return;SH.marked=true;SH.sent=true;const L=shRecent().filter(r=>r.id!==SH.id);L.unshift({id:SH.id,tid:SH.t.id,start:SH.start,end:SH.end,t:Date.now()});ls.set('shares.recent',L.slice(0,20))}
+function shMark(){if(!SH||SH.marked)return;SH.marked=true;SH.sent=true;if(SH.set)pkEnd();const L=shRecent().filter(r=>r.id!==SH.id);L.unshift({id:SH.id,tid:SH.t.id,...(SH.set?{tids:SH.set.map(t=>t.id)}:{}),start:SH.start,end:SH.end,t:Date.now()});ls.set('shares.recent',L.slice(0,20))}
 /* safety net: tour links sent in the last days are checked when the app opens or comes online, and put back if missing */
 let shHealing=false;
 async function shareHeal(){if(shHealing||!sync.uid()||!navigator.onLine)return;shHealing=true;
- try{for(const r of shRecent()){const t=T.get(r.tid);if(!t||!t.a)continue;let ok=false;try{ok=await sync.shareOnline(r.id)}catch(e){continue}
-  if(!ok){try{await sync.saveShare(r.id,t,r.start,r.end);toast(`Tour link for ${t.name} was missing and has been put back online`,6000)}catch(e){}}}}
+ try{for(const r of shRecent()){const t=T.get(r.tid),set=r.tids&&r.tids.map(k=>T.get(k));if(!t||!t.a||(set&&!set.every(k=>k&&k.a)))continue;let ok=false;try{ok=await sync.shareOnline(r.id)}catch(e){continue}
+  if(!ok){try{await (set?sync.saveSet(r.id,set):sync.saveShare(r.id,t,r.start,r.end));toast(`${set?`The link to ${set.length} routes`:`Tour link for ${t.name}`} was missing and has been put back online`,6000)}catch(e){}}}}
  finally{shHealing=false}}
 addEventListener('online',()=>setTimeout(shareHeal,2000));
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(shareHeal,1500)});
-$('pshare').addEventListener('click',shareOpen);
+$('pshare').addEventListener('click',()=>shareOpen());
 $('shStart').addEventListener('change',()=>shareCalc(false));
 $('shMsg').addEventListener('input',()=>{SH.edited=true;shareLinks()});
 $('shWa').addEventListener('click',()=>{shMark()});
@@ -6254,6 +6286,7 @@ function autoStops(t){/* an existing route: a few stops (at most ~6), the record
  const P=t.pts,a=t.a,step=Math.max(1000,a.len/6);const idx=[0];for(let i=1;i<P.length-1;i++)if(a.d[i]-a.d[idx[idx.length-1]]>=step&&a.len-a.d[i]>=step*.4)idx.push(i);idx.push(P.length-1);
  E.stops=idx.map(i=>({lat:P[i][0],lng:P[i][1]}));E.legs=[];for(let k=0;k<idx.length-1;k++)E.legs.push({mode:'fixed',pts:P.slice(idx[k],idx[k+1]+1).map(q=>q.slice()),ways:null,tok:++legTok})}
 function editStart(id){
+ pkEnd();
  if(E)editEnd();
  const t=id?T.get(id):null;
  const rs=t?spOf(t):(SPORT[sportF]?sportF:(SPORT[ls.get('lastSport','ski')]?ls.get('lastSport','ski'):'ski'));
@@ -6538,7 +6571,7 @@ function upsertLocal(r){
 /* ---------- account + cloud sync (Firebase) ---------- */
 const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
- const off={stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},delShare(){},shareOnline(){return Promise.reject(new Error('signin'))}};
+ const off={stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},saveSet(){return Promise.reject(new Error('accounts are not set up'))},delShare(){},shareOnline(){return Promise.reject(new Error('signin'))}};
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
@@ -6673,9 +6706,17 @@ const sync=(()=>{
   if(start!=null)Object.assign(d,{start,end});Object.assign(d,{owner:user.uid,created:Date.now(),len:Math.round(t.a.len),up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0)});
   await fs.collection('shares').doc(id).set(d);
  }
+ /* several routes in one shares/{id} document, same fields as a single tour so the rules don't change: gz holds {"v":1,"routes":[...]}.
+    The GPX is rebuilt from the points: no recording times, sensor data or group name go out. */
+ async function saveSet(id,ts){
+  const txt=JSON.stringify({v:1,routes:ts.map(t=>({name:t.name,up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0),gpx:toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]),{sport:spOf(t),diff:t.diff,desc:t.desc,ways:t.ways})}))});
+  const d={name:ts.map(t=>t.name).join(' / ').slice(0,280),owner:user.uid,created:Date.now()};
+  if(canGz){const u=await gz(txt);if(u.length>=MAX)throw new Error('too big');d.gz=fb.firestore.Blob.fromUint8Array(u)}else{if(txt.length>=MAX)throw new Error('too big');d.gpx=txt}
+  await fs.collection('shares').doc(id).set(d);
+ }
  function delShare(id){if(user)fs.collection('shares').doc(id).delete().catch(()=>{})}
  async function shareOnline(id){const d=await fs.collection('shares').doc(id).get({source:'server'});return d.exists}
- return{token,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,delShare,shareOnline};
+ return{token,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,saveSet,delShare,shareOnline};
 })();
 
 /* ---------- boot ---------- */

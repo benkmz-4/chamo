@@ -731,6 +731,14 @@ footer a{color:inherit}
 .lt{position:absolute;top:10px;right:10px;z-index:800;display:flex;gap:6px}
 .lt button{border:0;background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-weight:600;box-shadow:0 1px 6px rgba(0,0,0,.2);cursor:pointer}
 .lt button[aria-pressed=false]{opacity:.7}
+.cards{display:grid;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.card{display:grid;grid-template-columns:32px 1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:12px;font:inherit;cursor:pointer}
+.card:hover,.card:focus-visible{border-color:var(--acc)}
+.num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;border:2.5px solid #fff;box-shadow:0 1px 5px #0006}
+.card b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.card .meta{grid-column:2/-1;font-size:13.5px}.card .fig{grid-column:2/-1;font-weight:600;font-size:14px}
+.card .go2{color:var(--mute);font-size:20px}
+#all{border:0;background:none;color:var(--link);font:inherit;font-weight:600;padding:8px 0;margin:0 0 6px;cursor:pointer;min-height:40px}
 .leaflet-container{font:inherit;background:#e8e6df}
 </style>
 </head>
@@ -779,19 +787,16 @@ const slope=L.tileLayer(ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN'),{maxNativ
 $('slopeBtn').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);on?slope.addTo(map):map.removeLayer(slope)});
 
 const fail=m=>{$('body').innerHTML=`<h1>Itinéraire introuvable</h1><p class="note">${esc(m)}</p>`};
-const id=location.hash.slice(1);
+const [id]=location.hash.slice(1).split('/'); // #id, or #id/2 for the second route of a set
 async function gunz(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textContent.trim():''};
 
-(async()=>{
- if(!id||!window.FIREBASE_CONFIG){fail('Ce lien est incomplet.');return}
- let d;
- try{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();if(window.FIREBASE_EMULATOR)db.useEmulator('127.0.0.1',8080);const snap=await db.collection('shares').doc(id).get();if(!snap.exists){fail("Ce lien n'est pas encore en ligne, ou a été supprimé. Si on vient de vous l'envoyer, réessayez dans quelques minutes : il se met en ligne dès que le téléphone de l'expéditeur a du réseau.");return}d=snap.data()}catch(e){fail('Impossible de charger l’itinéraire (connexion ?).');return}
- const gpx=d.gz?await gunz(d.gz.toUint8Array()):(d.gpx||'');
+/* one route: its points, figures and details */
+function read(gpx,d){
  const x=new DOMParser().parseFromString(gpx,'application/xml');
  let pts=[...x.getElementsByTagName('trkpt')];if(!pts.length)pts=[...x.getElementsByTagName('rtept')];
  const P=pts.map(e=>{const el=e.getElementsByTagName('ele')[0];return[+e.getAttribute('lat'),+e.getAttribute('lon'),el?+el.textContent:NaN]}).filter(q=>isFinite(q[0])&&isFinite(q[1]));
- if(P.length<2){fail('Itinéraire vide.');return}
+ if(P.length<2)return null;
  /* route details stored in the GPX by the app (older links have none: ski, no difficulty) */
  let sp=tagNS(x,'sport');if(!SPORT[sp]){const ty=(x.getElementsByTagName('type')[0]||{}).textContent||'';sp=/mountain_biking/.test(ty)?(/e_mountain/.test(ty)?'emtb':'mtb'):/trail_running/.test(ty)?'trail':/hiking/.test(ty)?'hike':'ski'}
  const diff=DIFF[tagNS(x,'diff')]?tagNS(x,'diff'):'';
@@ -811,12 +816,21 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
  /* longest climb, steepest 100 m */
  let clG=0,clD=0,pct=0;if(has){let s=-1,p=-1;const close=()=>{if(s>=0&&p>s){const g=ele[p]-ele[s];if(g>clG){clG=g;clD=D[p]-D[s]}}};for(let i=0;i<n;i++){const e=ele[i];if(!isFinite(e))continue;if(s<0){s=p=i;continue}if(e>ele[p])p=i;else if(ele[p]-e>=30){close();s=p=i}else if(p===s&&e<ele[s])s=p=i}close();
   let k=0;for(let i=0;i<n;i++){while(k<n-1&&D[k]-D[i]<100)k++;const run=D[k]-D[i];if(run>=80&&isFinite(ele[k])&&isFinite(ele[i]))pct=Math.max(pct,(ele[k]-ele[i])/run*100)}}
+ return{gpx,d,P,sp,diff,desc,ways,S,ski,lc,n,D,len,ele,has,sl,up,dn,mx,mn,steep,loop,est,clG,clD,pct};
+}
+/* everything drawn for the page on screen; emptied when another one opens (fitBounds is never animated: Leaflet ignores one asked for during a zoom) */
+const G=L.layerGroup().addTo(map);let onMove=null;
+function clear(){G.clearLayers();if(onMove){map.off('mousemove',onMove);onMove=null}$('side').scrollTop=0}
+addEventListener('resize',()=>map.invalidateSize());
 
+/* full page of one route (back: shown when it is one of several) */
+function show(r,back){
+ clear();const{gpx,d,P,sp,diff,desc,ways,S,ski,lc,n,D,len,ele,has,sl,up,dn,mx,mn,steep,loop,est,clG,clD,pct}=r;
  document.title=d.name+' · '+S.l;
  const st=d.start?new Date(d.start):null,en=d.end?new Date(d.end):null;
  const W=ways.split(',').map(v=>v.split(':')).filter(v=>WAYC[v[0]]&&+v[1]>0);
  const stat=(b,s)=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`;
- $('body').innerHTML=`
+ $('body').innerHTML=`${back?'<button id="all" type="button">‹ Tous les itinéraires</button><br>':''}
   <span class="chip" style="background:${S.bg};color:${S.c}">${S.i} ${esc(S.l)}</span>
   <h1>${esc(d.name)}</h1>
   <div class="meta">${diff?`<span class="df" style="background:${DIFF[diff][1]};color:${DIFF[diff][2]}">${DIFF[diff][0]}</span>`:''}<span>${loop?'Boucle':'Aller simple'}</span>${d.created?`<span>· partagé le ${esc(new Date(d.created).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}</span>`:''}</div>
@@ -831,6 +845,7 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
   ${W.length?`<h2>Types de chemins</h2><div class="wbar">${W.map(([k,v])=>`<i style="flex:${v};background:${WAYC[k][1]}"></i>`).join('')}</div><div class="wlg">${W.map(([k,v])=>`<span><i style="background:${WAYC[k][1]}"></i>${WAYC[k][0]} ${v} %</span>`).join('')}</div>`:''}
   ${ski?'<h2>Pentes</h2><div class="legend"><span><i style="background:#2f7fd8"></i>&lt;15°</span><span><i style="background:#22a36b"></i>15–25°</span><span><i style="background:#9ccf2f"></i>25–30°</span><span><i style="background:#f1e70b"></i>30–35°</span><span><i style="background:#f86f21"></i>35–40°</span><span><i style="background:#e3035b"></i>40–45°</span><span><i style="background:#cb87ba"></i>&gt;45°</span></div>':''}
   <footer>Fonds de carte et pentes © IGN. Météo : Open-Meteo (CC BY 4.0). ${ski?'Bulletin d’avalanche : Météo-France. ':''}Adresses : Base Adresse Nationale. Durée estimée avec une allure moyenne, pauses comprises. Vérifiez toujours les conditions avant de partir.</footer>`;
+ if(back)$('all').addEventListener('click',()=>{location.hash=id});
  /* actions */
  const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
  $('go').href=apple?`https://maps.apple.com/?daddr=${P[0][0]},${P[0][1]}`:`https://www.google.com/maps/dir/?api=1&destination=${P[0][0]},${P[0][1]}`;
@@ -841,18 +856,18 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
  if(has){rows.push(['Point haut',nf(mx)+' m'],['Point bas',nf(mn)+' m']);if(clG>0)rows.push(['Plus longue montée',`+${nf(clG)} m sur ${km(clD)}`]);rows.push(ski?['Pente max',Math.round(steep)+'°']:['Montée la plus raide',Math.round(pct)+' %'])}
  const road=W.find(v=>v[0]==='road');if(road)rows.push(['Sur route',km(len*road[1]/100)]);
  $('info').innerHTML=rows.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
- const place=async(q,el)=>{try{const r=await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${q[1].toFixed(5)}&lat=${q[0].toFixed(5)}&limit=1`);const j=await r.json();const f=j.features&&j.features[0];const v=f?(f.properties.city||f.properties.name||''):'';if(v&&$(el))$(el).textContent=v+', '}catch(e){}};
+ const place=async(q,k)=>{const el=$(k);try{const r=await fetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${q[1].toFixed(5)}&lat=${q[0].toFixed(5)}&limit=1`);const j=await r.json();const f=j.features&&j.features[0];const v=f?(f.properties.city||f.properties.name||''):'';if(v&&el)el.textContent=v+', '}catch(e){}};
  place(P[0],'stP');if(!loop)place(P[n-1],'enP');
 
  /* map: white casing, then slope colours (ski) or the sport colour */
  const ll=P.map(q=>[q[0],q[1]]);
- L.polyline(ll,{color:'#fff',weight:9,opacity:.9}).addTo(map);
- if(lc)L.polyline(ll,{color:lc,weight:5}).addTo(map);
- else{let s0=0,c=colOf(sl[0]);for(let i=1;i<n;i++){const ci=colOf(sl[i]);if(ci!==c||i===n-1){L.polyline(ll.slice(s0,i+1),{color:c==='#7d8790'?'#007d75':c,weight:5}).addTo(map);s0=i;c=ci}}}
- const dot=(q,c,t)=>L.circleMarker([q[0],q[1]],{radius:7,color:'#fff',weight:2.5,fillColor:c,fillOpacity:1}).bindTooltip(t).addTo(map);
+ L.polyline(ll,{color:'#fff',weight:9,opacity:.9}).addTo(G);
+ if(lc)L.polyline(ll,{color:lc,weight:5}).addTo(G);
+ else{let s0=0,c=colOf(sl[0]);for(let i=1;i<n;i++){const ci=colOf(sl[i]);if(ci!==c||i===n-1){L.polyline(ll.slice(s0,i+1),{color:c==='#7d8790'?'#007d75':c,weight:5}).addTo(G);s0=i;c=ci}}}
+ const dot=(q,c,t)=>L.circleMarker([q[0],q[1]],{radius:7,color:'#fff',weight:2.5,fillColor:c,fillOpacity:1}).bindTooltip(t).addTo(G);
  dot(P[0],'#22a36b','Départ');if(!loop)dot(P[n-1],'#e3035b','Arrivée');
  const hov=L.circleMarker(ll[0],{radius:6,color:'#fff',weight:3,fillColor:'#13202b',fillOpacity:1,interactive:false});
- const fit=()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(ll),{padding:[30,30]})};setTimeout(fit,50);addEventListener('resize',()=>map.invalidateSize());
+ const fit=()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(ll),{padding:[30,30],animate:false})};setTimeout(fit,50);
 
  /* elevation chart (same look as the app) */
  if(has){const pc=$('pc');let hi=-1;
@@ -877,10 +892,10 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
     ctx.fillStyle=dark?'#e8edf1':'#13202b';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,tw,22,11):ctx.rect(bx,by,tw,22);ctx.fill();ctx.fillStyle=dark?'#13202b':'#fff';ctx.fillText(txt,bx+8,by+15)}
    pc._X={L0,w}};
   const at=ev=>{const r=pc.getBoundingClientRect(),xx=ev.clientX-r.left,{L0,w}=pc._X||{L0:52,w:r.width-60};const dd=Math.max(0,Math.min(1,(xx-L0)/w))*len;let lo=0,h2=n-1;while(lo<h2){const m=(lo+h2)>>1;D[m]<dd?lo=m+1:h2=m}return lo};
-  pc.addEventListener('pointermove',e=>{hi=at(e);draw();hov.setLatLng(ll[hi]).addTo(map)});
-  pc.addEventListener('pointerleave',()=>{hi=-1;draw();map.removeLayer(hov)});
+  pc.addEventListener('pointermove',e=>{hi=at(e);draw();hov.setLatLng(ll[hi]).addTo(G)});
+  pc.addEventListener('pointerleave',()=>{hi=-1;draw();G.removeLayer(hov)});
   new ResizeObserver(draw).observe(pc);
-  map.on('mousemove',e=>{if(!pc.isConnected)return;let b=-1,bd=1e9;const p=map.latLngToContainerPoint(e.latlng);for(let i=0;i<n;i+=Math.max(1,n>>11)){const q=map.latLngToContainerPoint(ll[i]),dd=q.distanceTo(p);if(dd<bd){bd=dd;b=i}}const nh=bd<16?b:-1;if(nh!==hi){hi=nh;draw();nh>=0?hov.setLatLng(ll[nh]).addTo(map):map.removeLayer(hov)}});
+  onMove=e=>{let b=-1,bd=1e9;const p=map.latLngToContainerPoint(e.latlng);for(let i=0;i<n;i+=Math.max(1,n>>11)){const q=map.latLngToContainerPoint(ll[i]),dd=q.distanceTo(p);if(dd<bd){bd=dd;b=i}}const nh=bd<16?b:-1;if(nh!==hi){hi=nh;draw();nh>=0?hov.setLatLng(ll[nh]).addTo(G):G.removeLayer(hov)}};map.on('mousemove',onMove);
  }
 
  /* weather at the start (Open-Meteo, Météo-France models) */
@@ -914,10 +929,50 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
     <div class="note">BERA ${esc(root.getAttribute('MASSIF'))}, émis ${esc(fDT(root.getAttribute('DATEBULLETIN')))}, valable jusqu’au ${esc(fDT(root.getAttribute('DATEVALIDITE')||T('DateValidite')))}</div>
     ${T('RESUME')||stab?`<details><summary>Lire le résumé</summary>${T('RESUME')?`<p>${esc(T('RESUME'))}</p>`:''}${stab?`<p>${esc(stab)}</p>`:''}</details>`:''}</div></div>`}
   catch(e){box.innerHTML='<p class="note" style="margin-top:16px">Bulletin d’avalanche indisponible pour le moment. Consultez le bulletin Météo-France avant de partir.</p>'}})();
+}
+
+/* several routes to compare: numbered lines on the map, one card each */
+const SETC=['#0b57d0','#12702f','#7a2bbf','#1a212e'];
+function showAll(rs){
+ clear();const skiAny=rs.some(r=>r.ski);
+ document.title=rs.length+' itinéraires · Chamo';
+ $('body').innerHTML=`<h1>${rs.length} itinéraires au choix</h1>
+  <div class="meta"><span>Touchez un itinéraire pour la météo${skiAny?', le bulletin d’avalanche':''} et le profil.</span></div>
+  <ul class="cards">${rs.map((r,i)=>`<li><button class="card" type="button" data-i="${i}"><span class="num" style="background:${SETC[i%4]}">${i+1}</span><b>${esc(r.d.name)}</b><span class="go2" aria-hidden="true">›</span>
+   <span class="fig">${km(r.len)}${r.has?` · +${nf(r.up)} m`:''} · ${dur(r.est)}</span>
+   <span class="meta"><span>${r.S.i} ${esc(r.S.l)}</span>${r.diff?`<span class="df" style="background:${DIFF[r.diff][1]};color:${DIFF[r.diff][2]}">${DIFF[r.diff][0]}</span>`:''}${r.has?`<span>· ${r.ski?`pente max ${Math.round(r.steep)}°`:`point haut ${nf(r.mx)} m`}</span>`:''}</span></button></li>`).join('')}</ul>
+  ${skiAny?'<p class="note">« Pente max » est la pente du tracé, pas celle du terrain autour. Regardez aussi les couleurs de la carte.</p>':''}
+  <footer>Fonds de carte et pentes © IGN. Durée estimée avec une allure moyenne, pauses comprises. Vérifiez toujours les conditions avant de partir.</footer>`;
+ for(const b of $('body').querySelectorAll('.card'))b.addEventListener('click',()=>{location.hash=id+'/'+(+b.dataset.i+1)});
+ const lines=rs.map(r=>r.P.map(q=>[q[0],q[1]]));
+ for(const ll of lines)L.polyline(ll,{color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(G);
+ lines.forEach((ll,i)=>{const go=()=>{location.hash=id+'/'+(i+1)};
+  L.polyline(ll,{color:SETC[i%4],weight:4.5,interactive:false}).addTo(G);
+  L.polyline(ll,{color:'#000',weight:22,opacity:0}).on('click',go).addTo(G);
+  /* the number goes where the line is farthest from the others: tours often share the same start */
+  const pick=(l,k)=>Array.from({length:Math.min(k,l.length)},(_,j)=>l[Math.floor(j*(l.length-1)/Math.max(1,Math.min(k,l.length)-1))]);
+  const oth=lines.filter((_,j)=>j!==i).flatMap(l=>pick(l,150));let at=ll[0],best=-1;
+  for(const q of pick(ll,80)){let m=1e12;for(const o of oth)m=Math.min(m,hav(q,o));if(m>best){best=m;at=q}}
+  L.marker(at,{icon:L.divIcon({className:'',html:`<span class="num" style="background:${SETC[i%4]}">${i+1}</span>`,iconSize:[32,32]}),title:rs[i].d.name,zIndexOffset:500}).on('click',go).addTo(G)});
+ setTimeout(()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(lines.flat()),{padding:[36,36],animate:false})},50);
+}
+
+(async()=>{
+ if(!id||!window.FIREBASE_CONFIG){fail('Ce lien est incomplet.');return}
+ let d;
+ try{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();if(window.FIREBASE_EMULATOR)db.useEmulator('127.0.0.1',8080);const snap=await db.collection('shares').doc(id).get();if(!snap.exists){fail("Ce lien n'est pas encore en ligne, ou a été supprimé. Si on vient de vous l'envoyer, réessayez dans quelques minutes : il se met en ligne dès que le téléphone de l'expéditeur a du réseau.");return}d=snap.data()}catch(e){fail('Impossible de charger l’itinéraire (connexion ?).');return}
+ const gpx=d.gz?await gunz(d.gz.toUint8Array()):(d.gpx||'');
+ if(gpx[0]==='{'){
+  const all=JSON.parse(gpx).routes.map(q=>read(q.gpx,{name:q.name,up:q.up,dn:q.dn,created:d.created})),rs=all.filter(Boolean);
+  if(!rs.length){fail('Itinéraire vide.');return}
+  document.querySelector('.brand span').textContent='· itinéraires partagés';
+  const go=()=>{const k=+location.hash.split('/')[1]-1;rs[k]?show(rs[k],true):showAll(rs)};
+  addEventListener('hashchange',()=>{if(location.hash.slice(1).split('/')[0]!==id)location.reload();else go()});go();return}
+ const r=read(gpx,d);r?show(r):fail('Itinéraire vide.');
 })();
 }
 </script>
 <script>(()=>{const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let ref=false;try{ref=document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
-{const a=document.getElementById('backApp');a.textContent=sa||ref?'‹ Retour à Chamo':'Ouvrir Chamo';a.addEventListener('click',e=>{if(ref&&history.length>1){e.preventDefault();history.back()}})}})()</script>
+{const a=document.getElementById('backApp');a.textContent=sa||ref?'‹ Retour à Chamo':'Ouvrir Chamo';a.addEventListener('click',e=>{if(ref&&history.length>1&&!document.querySelector('.cards,#all')){e.preventDefault();history.back()}})}})()</script>
 </body>
 </html>
