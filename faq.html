@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12402a">
+<title>Help · Chamo</title>
+<meta name="description" content="How to install Chamo, add routes, save maps offline, read the slope colours and share a tour.">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f4,#0d1613);--panel:light-dark(#ffffff,#14201b);--ink:light-dark(#1a212e,#e8efeb);--mute:light-dark(#5a6670,#98a8a0);--line:light-dark(#dce3df,#253530);--acc:#007d75;--link:light-dark(#007d75,#45c6ba);--brand:#12402a}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+main,.top{max-width:820px;margin:0 auto}
+.top{position:sticky;top:0;z-index:2;display:flex;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 0 10px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.15}
+h1{font-size:30px;font-weight:800;margin:14px 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:0 0 10px;scroll-margin-top:76px}
+summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary h2{flex:1;font-size:18px;font-weight:700;margin:0}
+summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:14px}
+.a{padding:0 16px 18px}
+.a>div>:first-child{margin-top:0}
+p,ol,ul{margin:12px 0}
+ol,ul{padding-left:22px}
+li{margin:6px 0}
+a{color:var(--link)}
+figure{margin:18px 0 0}
+figure img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:14px}
+figcaption{color:var(--mute);font-size:13.5px;line-height:1.4;max-width:300px;margin:8px auto 0}
+.warn{border-left:4px solid #e3035b;padding:2px 0 2px 14px}
+.key{list-style:none;padding:0;display:grid;gap:8px}
+.key li{display:flex;align-items:center;gap:10px;margin:0}
+.key i{flex:none;width:34px;height:18px;border-radius:4px}
+.foot{color:var(--mute);font-size:14px;margin-top:22px}
+@media(min-width:720px){.a.pic{display:grid;grid-template-columns:1fr 280px;gap:28px;align-items:start}.a.pic figure{margin:0}}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="./">‹ Back to Chamo</a></div>
+<main>
+<h1>Help</h1>
+<p class="lead">Tap a question. This page also opens with no signal.</p>
+
+<details id="install"><summary><h2>How do I install Chamo on my iPhone?</h2></summary><div class="a"><div>
+<ol>
+<li>Open this site in <b>Safari</b>.</li>
+<li>Tap <b>⋯</b> next to the address bar, then <b>Share</b>. If you see the Share button straight away, tap that.</li>
+<li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+<li>Open Chamo from its new icon and sign in.</li>
+</ol>
+<p>Install it before you save anything. Safari can delete a website's data if you don't visit it for 7 days, which would remove your saved maps and any routes that aren't in an account. The installed app isn't affected.</p>
+<p>The installed app also starts empty: routes you added in Safari only appear there if you signed in.</p>
+</div></div></details>
+
+<details id="account"><summary><h2>Do I need an account?</h2></summary><div class="a"><div>
+<p>Not to look at the map, add GPX files or save maps offline.</p>
+<p>You need one to have your routes on both phone and laptop, follow trails when you draw a route, read the avalanche bulletin in the app, share a tour and use the companion.</p>
+<ol>
+<li>Tap <b>Sign in</b> (on a phone, the round button on the map), then <b>Create account</b>.</li>
+<li>Wait for the site owner to approve you. Until then your profile says "Waiting for approval by the site owner" and your routes stay on your device.</li>
+</ol>
+</div></div></details>
+
+<details id="routes"><summary><h2>How do I add or draw a route?</h2></summary><div class="a pic"><div>
+<p><b>You have a GPX file:</b> open the panel (☰ on a phone), tap <b>Add GPX</b> and pick the file.</p>
+<p><b>You want to draw it:</b></p>
+<ol>
+<li>Tap <b>Plan a route</b> and choose your sport.</li>
+<li>Tap the map to add stops. Drag a stop to move it.</li>
+<li>Turn on <b>Follow trails</b> to stick to paths. With it off, stops are joined by straight lines. For ski touring it starts off.</li>
+<li>Give it a name and tap <b>Save</b>.</li>
+</ol>
+<p>A route that follows trails is only a suggestion. It can use a path that is closed, snowed in or too hard for you.</p>
+</div><figure><img src="faq/planner.webp" width="780" height="1560" loading="lazy" alt="The route planner: three stops on the map joined along trails, with the sport, distance, time, climb and the Follow trails switch below"><figcaption>Drawing a hike with Follow trails on.</figcaption></figure></div></details>
+
+<details id="offline"><summary><h2>How do I save a map for offline use?</h2></summary><div class="a pic"><div>
+<p>Do it at home on Wi-Fi.</p>
+<ol>
+<li><b>Around a route:</b> open the route and tap <b>⤓ Offline</b>.<br><b>Any area:</b> open the panel, then <b>Offline</b>, then <b>Save an area</b>. Drag the corners to fit.</li>
+<li>Keep <b>Standard</b>, unless you need to zoom right in.</li>
+<li>Tap <b>Save</b> and keep the app open until it says "✓ saved".</li>
+<li>Check it: switch to airplane mode, open Chamo and zoom in on your route.</li>
+</ol>
+<p>Saved maps stay on the device you saved them on, so save them on the phone you take with you. They include the IGN map, the slope colours and the terrain for 3D. OpenTopoMap and resort pistes need a connection.</p>
+</div><figure><img src="faq/offline.webp" width="780" height="1560" loading="lazy" alt="Saving the map around a route: the saved area is outlined on the map, with its size, name, level of detail and a Save button below"><figcaption>The outlined area is what gets saved. The size shows before you start.</figcaption></figure></div></details>
+
+<details id="slopes"><summary><h2>What do the slope colours mean?</h2></summary><div class="a pic"><div>
+<p>On the map, colour shows how steep the ground is, from IGN's slope map:</p>
+<ul class="key">
+<li><i style="background:#f1e70b"></i>30 to 35°</li>
+<li><i style="background:#f86f21"></i>35 to 40°</li>
+<li><i style="background:#e3035b"></i>40 to 45°</li>
+<li><i style="background:#cb87ba"></i>over 45°</li>
+</ul>
+<p>Ski touring lines are coloured by how steep the line itself is: blue under 15°, green up to 30°, then the colours above. Other sports have one colour each.</p>
+<p>A line can be blue on a very steep face if it crosses it sideways. For avalanches, look at the map colours, not the line.</p>
+<p class="warn"><b>No colour doesn't mean safe.</b> An avalanche can start on a steep slope above you and run out onto flat ground. The map can also miss short, steep steps.</p>
+</div><figure><img src="faq/slopes.webp" width="660" height="660" loading="lazy" alt="Slope map with yellow, orange, red and purple areas on both sides of a blue route line"><figcaption>The line is gentle, but the slopes on both sides are steep.</figcaption></figure></div></details>
+
+<details id="bulletin"><summary><h2>How do I get the avalanche bulletin?</h2></summary><div class="a pic"><div>
+<ol>
+<li>Sign in with an approved account. You don't need a Météo-France key.</li>
+<li>Move the map to where you're going, or open a route.</li>
+<li>Tap the mountain and sun button on the map. It opens <b>Weather &amp; conditions</b>.</li>
+</ol>
+<p>Météo-France normally publishes at about 16:00 for the next day. Check the "Valid until" time: if it ends before your tour, come back later.</p>
+<p>The last bulletin you opened for each massif stays readable offline. If it doesn't load, read it on <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">meteofrance.com</a>.</p>
+</div><figure><img src="faq/bulletin.webp" width="708" height="1116" loading="lazy" alt="Weather and conditions window with an example bulletin: risk 3, valid until, and the most dangerous slope directions"><figcaption>Made-up example, not a real bulletin.</figcaption></figure></div></details>
+
+<details id="share"><summary><h2>How do I share my tour with someone at home?</h2></summary><div class="a pic"><div>
+<ol>
+<li>Open the route and tap <b>↗ Share</b>.</li>
+<li>Set your departure time. Chamo works out when you should be back from your pace in Profile.</li>
+<li>Wait for the green line <b>"✓ Tour link is online"</b>. It means the link is really on the server and will open for them.</li>
+<li>Tap <b>Send on WhatsApp</b>, or use another app.</li>
+</ol>
+<p>They don't need an account. The message and the page are in French. To be sure, tap the link yourself once it's sent.</p>
+<p class="warn"><b>It isn't live tracking.</b> They see your plan, not where you are, and Chamo doesn't warn anyone if you're late. Agree on a time after which they should call for help.</p>
+</div><figure><img src="faq/share.webp" width="708" height="1100" loading="lazy" alt="Share tour window: departure time, estimated return, the message and the green line Tour link is online"><figcaption>Only leave once the green line is there.</figcaption></figure></div></details>
+
+<details id="companion"><summary><h2>What does the companion check, and what doesn't it?</h2></summary><div class="a pic"><div>
+<p>Open a route and tap <b>Ask about this route</b>. It needs a connection and an approved account.</p>
+<p><b>It looks at:</b></p>
+<ul>
+<li>the avalanche bulletin, and which part of your route is in which risk level</li>
+<li>how steep the ground is right under your line</li>
+<li>the forecast, daylight and the time at your pace</li>
+</ul>
+<p class="warn"><b>It doesn't check the slopes above and beside your line.</b> Those can release onto you. Look at the slope colours around the whole route yourself.</p>
+<p>It can't see the snow on the ground, fresh tracks, closed roads or recent accidents either.</p>
+<p>The block of facts comes from the app. The text under it is written by AI and can be wrong. It never decides whether a route is safe: that stays with you and the people you're with.</p>
+</div><figure><img src="faq/companion.webp" width="708" height="1512" loading="lazy" alt="Route companion answering What should I watch for tomorrow, with avalanche risk by section, dangerous aspects, steepness and weather"><figcaption>Example with a made-up bulletin and forecast.</figcaption></figure></div></details>
+
+<details id="privacy"><summary><h2>Who can see my routes?</h2></summary><div class="a"><div>
+<ul>
+<li><b>Without an account:</b> nobody. Routes stay on your device.</li>
+<li><b>With an account:</b> they are copied to your account so your devices stay in sync. Other users can't see them. The site owner sees your email address, and runs the database the routes are stored in.</li>
+<li><b>If you share a tour or open a route's public web page:</b> anyone who has that link can see that route. The link can't be guessed, but it can be forwarded, and there is no button to take it down yet.</li>
+<li><b>If you ask the companion:</b> the route, your pace and your question are sent to the AI service. Your safety contact and Strava data never are.</li>
+</ul>
+</div></div></details>
+
+<p class="foot">The pictures use sample routes. Map © IGN Géoplateforme.</p>
+</main>
+<script>
+/* faq.html#offline opens that question */
+const go=()=>{const d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}};
+addEventListener('hashchange',go);go();
+</script>
+</body>
+</html>

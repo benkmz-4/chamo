@@ -116,6 +116,12 @@ Strava types map to the route list filters: Backcountry Ski = Ski; Mountain Bike
 - The instructions given to the assistant are `AI_SYS` in `src/index.src.html`, so they can change without touching the Worker.
 - Conversations are kept per route on the device, readable offline.
 
+## Help page (v73)
+
+`faq.html` (panel > Help) is a separate page, written by hand: no build step, `faq.html#offline` opens one question. It is in the app shell, so it opens offline; its pictures (`faq/*.webp`) are in their own cache, `FAQ` in `sw.js`: change that name when a picture changes.
+
+The pictures come from the real app with sample routes, a made-up account, bulletin and forecast, never a real user's data. When a screen changes, run `node tools/faq/shots.js` (all) or `node tools/faq/shots.js planner share` (some).
+
 ## Claude connector (in `connector/`, not live yet)
 
 Lets a user ask Claude about their own saved routes ("Which of my tours suits Thursday?"). Read-only, one sign-in per user, a separate Cloudflare Worker from `worker/`. See [connector/README.md](connector/README.md).
