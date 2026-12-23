@@ -42,7 +42,7 @@ Optional ("Flag dangerous slopes on the selected route"). For the selected route
 
 ## Map orientation and weak signal (v24)
 
-- Two-finger twist rotates the map (Shift + mouse wheel on a laptop). The compass button under BERA shows where north is: tap it to go back to north up; tap it when north is up to make the map follow the direction you face (turns location and compass on). A twist only starts rotating after about 12°, so pinch-zooming does not tilt the map.
+- Two-finger twist rotates the map (on a laptop: Shift + two-finger swipe or mouse wheel, or Ctrl + drag / right-button drag; Chrome does not pass a trackpad twist on to web pages). The compass button under BERA shows where north is: tap it to go back to north up; tap it when north is up to make the map follow the direction you face (turns location and compass on; on a laptop it explains how to rotate instead). A twist only starts rotating after about 12°, so pinch-zooming does not tilt the map.
 - Rotation uses [leaflet-rotate](https://github.com/Raruto/leaflet-rotate) 0.6.2, GPL-3.0, vendored with its licence in `vendor/leaflet-rotate/` and inlined by `build.py`.
 - The app now opens from its saved copy straight away, even on weak 3G, and refreshes in the background. A new release still shows the "Reload" banner.
 
