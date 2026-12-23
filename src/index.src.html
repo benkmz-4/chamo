@@ -114,6 +114,18 @@ label.wa textarea{resize:vertical;line-height:1.4}
 #pkChip{min-width:42px;font-size:17px}#pkBar{flex:none;display:flex;gap:8px;align-items:center;padding:10px 18px;border-top:1px solid var(--line);background:var(--panel)}#pkBar[hidden]{display:none}#pkBar b{flex:1;font-size:14px}#pkBar button{min-height:42px}#pkBar button:disabled{opacity:.5}
 .pkBox{flex:none;width:26px;height:26px;margin:0 4px;border-radius:8px;border:2px solid light-dark(#8e9aa2,#8b9a93);display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
 #tracks li.r[aria-checked=true] .pkBox{background:var(--acc);border-color:var(--acc)}#tracks li.r[aria-checked=true]{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+/* routes opened from a shared link */
+#inBox{margin:4px 0 14px;padding:12px;border:1px solid var(--acc);border-radius:14px;background:color-mix(in srgb,var(--acc) 7%,var(--panel))}#inBox[hidden]{display:none}
+.inH{display:flex;align-items:center;gap:8px}.inH h2{flex:1;margin:0;font-size:16px;color:var(--ink)}.inH button{min-height:34px;padding:2px 10px}
+#inBox .note{margin:4px 0 0}#inList{list-style:none;margin:6px 0 0;padding:0}
+#inList li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}#inList li:last-child{border:0}
+.inO{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;border:0!important;background:none!important;padding:8px 0;border-radius:8px}.inO.sel b{color:var(--link)}
+.inN{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#12402a;color:#fff;font:700 13px/1 Inter,system-ui;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.inOk{flex:none;font-size:12.5px;font-weight:600;color:var(--mute)}#inList .inS{flex:none;min-height:36px;padding:4px 12px}
+#inAll{width:100%;margin-top:8px;min-height:44px}#inBox .link{background:none;border:0;min-height:0;padding:4px 0;color:var(--link);text-decoration:underline;font-size:13px}
+#rdIn{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--panel))}#rdIn[hidden]{display:none}#rdIn div{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}#rdIn b{display:block;font-size:14px;color:var(--ink)}#rdIn button{flex:none;min-height:42px}
+/* a preview can't be changed or shared again before it is saved */
+#rd.pv #rdEdit,#rd.pv #rdShare,#rd.pv #rdWeb,#rd.pv #rdDescEdit,#rd.pv .spsel::after,#rd.pv #rdDiff:not(.set),#moreDlg.pv :is(#mEdit,#mDup,#mShare,#mShareN,#mPage,#mDel){display:none!important}
 #shList{margin:0 0 10px;padding-left:22px}#shList li{margin:4px 0;overflow-wrap:anywhere}#shList span{color:var(--mute);font-size:13px;white-space:nowrap}
 #shareDlg [hidden]{display:none!important}
 dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;max-height:calc(100dvh - 24px)}
@@ -547,6 +559,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <div id="sideTabs" class="seg" role="tablist"><button type="button" data-tab="routes" class="on">Routes</button><button type="button" data-tab="offline">Offline</button><a id="helpA" href="faq.html">Help</a></div>
   <div id="scroll">
    <section data-tab="routes">
+   <div id="inBox" role="region" aria-labelledby="inTitle" hidden></div>
    <div class="row" style="margin-top:4px">
     <label class="btn primary"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add GPX<input id="file" type="file" multiple hidden></label>
     <button id="newRoute" type="button"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3-6 5 2 8-4s5-2 8-8"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="20" cy="6" r="1.6" fill="currentColor"/></svg>Plan a route</button>
@@ -583,6 +596,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <section id="rd" hidden aria-label="Route details">
    <div class="rdTop" id="rdTop"><div class="grab" aria-hidden="true"></div><button id="rdBack" type="button" class="rdLink">‹ Routes</button><span class="fl"></span><a id="rdWeb" class="rdIc" href="#" target="_blank" rel="noopener" aria-label="Open the public web page" title="Open the public web page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><button id="rdX" type="button" aria-label="Close route">✕</button></div>
    <div class="rdScroll">
+    <div id="rdIn" hidden><div><b>Shared with you</b>Preview, not in your routes yet</div><button id="rdInSave" type="button" class="primary">Save to my routes</button></div>
     <div class="rdHead"><label class="spsel"><span id="rdSpI"></span><select id="rdSport" aria-label="Sport"></select></label><span id="rdGroup" class="sub"></span></div>
     <h2 id="rdName"></h2>
     <div class="sub rdSub"><select id="rdDiff" aria-label="Difficulty"><option value="">Difficulty…</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option></select><span id="rdShape"></span></div>
@@ -918,7 +932,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-86';
+const APPV='2026.12.23-87';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -1081,6 +1095,7 @@ const colOf=s=>{if(!isFinite(s))return'#7d8790';for(const[l,c]of COL)if(s<l)retu
 
 /* ---------- track state ---------- */
 const T=new Map();let sel=null;
+const IN_HASH=/^#shared=([0-9a-z]{8,80})(?:\/(\d))?$/i,IN_LINK=/(?:view\.html#|#shared=)([0-9a-z]{8,80})(?:\/(\d))?/i; // a shared link in the address, or pasted in the search box
 function draw(t){
  if(t.group)map.removeLayer(t.group);
  if(t.pts.length<2){t.group=L.layerGroup();return}
@@ -1090,7 +1105,7 @@ function draw(t){
  let s=0,c=a.col[0];
  if(!lc)for(let i=1;i<p.length;i++){const ci=a.col[i];if(ci!==c||i===p.length-1){L.polyline(ll.slice(s,i+1),{color:c,weight:5,opacity:1,interactive:false}).addTo(g);s=i;c=ci}}
  const hit=L.polyline(ll,{color:'#000',weight:22,opacity:0}).addTo(g);
- hit.on('click',()=>{if(PK)pkTog(t.id);else if(!E)select(t.id,false)});
+ hit.on('click',()=>{if(PK){if(!t.shared)pkTog(t.id)}else if(!E)select(t.id,false)});
  hit.on('mousemove',e=>{if(sel===t.id)hover(nearest(t,e.latlng))});
  hit.on('mouseout',()=>{if(sel===t.id)hover(-1)});
  const dot=(q,c)=>L.circleMarker([q[0],q[1]],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(g);
@@ -1100,7 +1115,9 @@ function draw(t){
 /* a route's saved line is on the map when its eye is on; in the planner, never the route being edited, and the others only if asked (pnOthers) */
 let othersOn=ls.get('planOthers',false);
 function trackShow(t){if(!t.group)return;t.visible&&(!E||(othersOn&&E.id!==t.id))?t.group.addTo(map):map.removeLayer(t.group)}
-const tracksShow=()=>{for(const t of T.values())trackShow(t)};
+const tracksShow=()=>{for(const t of T.values())trackShow(t);inMarks()};
+/* the user's own routes: T also holds the previews of a shared link (t.shared), which are never saved, synced or listed */
+const ownT=()=>[...T.values()].filter(t=>!t.shared);
 const nearest=(t,ll)=>{let b=-1,bd=Infinity;t.pts.forEach((q,i)=>{const dd=(q[0]-ll.lat)**2+((q[1]-ll.lng)*Math.cos(q[0]*rad))**2;if(dd<bd){bd=dd;b=i}});return b};
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
 const fold=new Set(ls.get('fold',[]));
@@ -1109,12 +1126,13 @@ const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 let PK=null; // ids picked to share together, in order; null = not picking
 let sortBy=ls.get('sortBy','recent'),sportF=ls.get('sportF','');
 function list(){
- const ul=$('tracks');
- const folders=[...new Set([...T.values()].map(t=>t.folder||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ inPaint();
+ const ul=$('tracks'),own=ownT();
+ const folders=[...new Set(own.map(t=>t.folder||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  $('groups').innerHTML=folders.map(f=>`<option value="${esc(f)}">`).join('');
- if(!T.size){ul.innerHTML='<li class="empty" style="display:block;cursor:default">No routes yet. Add GPX files, drop them on the map, or draw a route.</li>';return}
+ if(!own.length){ul.innerHTML='<li class="empty" style="display:block;cursor:default">No routes yet. Add GPX files, drop them on the map, or draw a route.</li>';return}
  const q=$('q').value.trim().toLowerCase(),area=$('inArea').checked,mb=map.getBounds();
- const sf=SPORT[sportF]?sportF:'';const arr=[...T.values()].filter(t=>t.pts.length>1&&(!sf||spOf(t)===sf)&&(!q||t.name.toLowerCase().includes(q)||(t.folder||'').toLowerCase().includes(q))&&(!area||mb.intersects(tBounds(t)))).sort(sortBy==='az'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.added-a.added);
+ const sf=SPORT[sportF]?sportF:'';const arr=own.filter(t=>t.pts.length>1&&(!sf||spOf(t)===sf)&&(!q||t.name.toLowerCase().includes(q)||(t.folder||'').toLowerCase().includes(q))&&(!area||mb.intersects(tBounds(t)))).sort(sortBy==='az'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.added-a.added);
  if(!arr.length){ul.innerHTML=`<li class="empty" style="display:block;cursor:default">${sf&&!q&&!area?'No '+SPORT[sf].l.toLowerCase()+' routes yet.':area?'No routes in this map area.':'No routes match.'}</li>`;return}
  const by=new Map();for(const t of arr){const k=t.folder||'';if(!by.has(k))by.set(k,[]);by.get(k).push(t)}
  const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
@@ -1123,7 +1141,7 @@ function list(){
  ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
   return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis eye${anyOn?'':' off'}" type="button" aria-label="${anyOn?'Hide group on map':'Show group on map'}" title="${anyOn?'Hide group on map':'Show group on map'}">${EYE}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
-$('q').addEventListener('input',list);
+$('q').addEventListener('input',()=>{const m=IN_LINK.exec($('q').value);if(m){$('q').value='';$('q').blur();inOpen(m[1],m[2])}list()});
 function chipsPaint(){$('sportChips').innerHTML=`<button type="button" class="chip" data-s="" aria-pressed="${!sportF}">All</button>`+Object.entries(SPORT).map(([k,v])=>`<button type="button" class="chip" data-s="${k}" aria-pressed="${sportF===k}">${v.i} ${v.s}</button>`).join('')}
 chipsPaint();$('sportChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sportF=b.dataset.s;ls.set('sportF',sportF);if(sportF)ls.set('lastSport',sportF);chipsPaint();list();if(typeof heatUI==='function'&&heatReady)heatUI();if(typeof heatLayer!=='undefined'&&map.hasLayer(heatLayer))heatLayer.redraw()});
 $('inArea').addEventListener('change',e=>{ls.set('inArea',e.target.checked);list()});
@@ -1139,7 +1157,7 @@ map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
  const gh=e.target.closest('li.gh');if(!gh)return;const k=gh.dataset.g;
  if(e.target.closest('.fold')){fold.has(k)?fold.delete(k):fold.add(k);ls.set('fold',[...fold]);list();return}
- if(e.target.closest('.gvis')){const ts=[...T.values()].filter(t=>(t.folder||'')===k);const on=!ts.some(t=>t.visible);for(const t of ts){t.visible=on;trackShow(t);save(t)}list()}
+ if(e.target.closest('.gvis')){const ts=ownT().filter(t=>(t.folder||'')===k);const on=!ts.some(t=>t.visible);for(const t of ts){t.visible=on;trackShow(t);save(t)}list()}
 });
 $('tracks').addEventListener('click',e=>{
  const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);if(!t)return;
@@ -1151,7 +1169,7 @@ $('tracks').addEventListener('click',e=>{
 const PKMAX=4;
 function pkPaint(){const n=PK?PK.length:0;$('pkBar').hidden=!PK;$('pkChip').setAttribute('aria-pressed',!!PK);$('pkN').textContent=n?`${n} of ${PKMAX} picked`:`Pick 2 to ${PKMAX} routes`;$('pkGo').disabled=n<2;list()}
 function pkStart(id){if(!sync.uid()){toast('Sign in first (Profile button) so your friends can open the link',5000);return}
- if(T.size<2){toast('You need at least 2 routes for this');return}
+ if(ownT().length<2){toast('You need at least 2 routes for this');return}
  if(RD)rdClose('back');sideTab('routes');PK=id?[id]:[];pkPaint();if(phone())side(true)}
 function pkEnd(){if(PK){PK=null;pkPaint()}}
 function pkTog(id){const i=PK.indexOf(id);if(i>=0)PK.splice(i,1);else if(PK.length>=PKMAX){toast(`${PKMAX} routes at most: untick one first`);return}else PK.push(id);pkPaint();
@@ -1210,7 +1228,7 @@ function setGroup(t,folder){folder=(folder||'').trim();if((t.folder||'')===folde
  const grpOk=()=>{const n=$('grpName').value.trim();if(!n){$('grpName').focus();return}const t=grpFor;grpClose();if(t)setGroup(t,n)};
  $('grpOk').addEventListener('click',grpOk);$('grpName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();grpOk()}});
 }
-const save=t=>tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
+const save=t=>t.shared?Promise.resolve():tx('tracks','readwrite',s=>s.put({id:t.id,name:t.name,gpx:t.gpx,added:t.added,updated:t.updated||t.added,visible:t.visible,owner:t.owner||null})).catch(()=>{});
 function delTrack(t){
  removeLocal(t.id);sync.del(t);
  if(RD===t.id)rdClose('x');
@@ -1784,9 +1802,10 @@ function rdRender(t){try{aiPrep(t);rdWebSet(t)}catch(e){}
  $('rdGroup').textContent=t.folder||'';$('rdName').textContent=t.name;
  $('rdDiff').value=t.diff||'';$('rdDiff').classList.toggle('set',!!t.diff);
  const loop=P.length>1&&hav(P[0],P[P.length-1])<300;
- $('rdShape').textContent=(loop?'loop':'one way')+' · added '+new Date(t.added).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ $('rd').classList.toggle('pv',!!t.shared);$('rdIn').hidden=!t.shared;$('rdSport').disabled=$('rdDiff').disabled=!!t.shared;
+ $('rdShape').textContent=(loop?'loop':'one way')+(t.shared?' · shared ':' · added ')+new Date(t.added).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  $('rdStats').innerHTML=rdStats(t);$('rdDone').innerHTML=stvDoneHTML(t);
- const d=$('rdDesc');d.textContent=t.desc||'No description yet. Tap Edit to add the approach, key passages, parking or water.';d.classList.toggle('empty',!t.desc);
+ const d=$('rdDesc');d.textContent=t.desc||(t.shared?'No description.':'No description yet. Tap Edit to add the approach, key passages, parking or water.');d.classList.toggle('empty',!t.desc);
  $('rdDescBox').hidden=true;d.hidden=false;$('rdDescEdit').hidden=false;
  /* details */
  const cl=climbStats(t);const rows=[];
@@ -1900,7 +1919,7 @@ function goOpen(t){
 }
 $('pgo').addEventListener('click',()=>{const t=T.get(sel);if(t)goOpen(t)});
 $('pedit').addEventListener('click',()=>{if(sel&&T.get(sel))editStart(sel)});
-$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging dangerous slopes':'Flag dangerous slopes (BERA)';{const bar=!RD;for(const b of $('moreDlg').querySelectorAll('[data-bar]'))b.hidden=!bar}const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
+$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('moreDlg').classList.toggle('pv',!!t.shared);$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging dangerous slopes':'Flag dangerous slopes (BERA)';{const bar=!RD;for(const b of $('moreDlg').querySelectorAll('[data-bar]'))b.hidden=!bar}const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
 $('moreClose').addEventListener('click',()=>$('moreDlg').close());
 $('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))$('moreDlg').close()});
 $('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
@@ -3091,10 +3110,111 @@ function upsertLocal(r){
  if(RD===t.id)rdRender(t);
 }
 
+/* ---------- open a shared link in the app (#shared=<id>, or #shared=<id>/2 for the second route of a set) ----------
+   Its routes go in T as previews (t.shared): on the map with every tool, but never saved, synced or listed with the user's own.
+   Saving makes a separate copy. A route the user already has is never shown twice: theirs is opened instead. */
+let IN=null,inBusy=false,inRun=0; // IN: {id,owner,items:[{id,name,created,g,a,src,tid}]}; tid = the user's own route for this item
+const inLayer=L.layerGroup().addTo(map);
+const inSaved=()=>ls.get('shared.saved',{});
+function inFromHash(){const m=IN_HASH.exec(location.hash);if(m&&!(IN&&IN.id===m[1]))inOpen(m[1],m[2])}
+addEventListener('hashchange',inFromHash);
+function inRead(d){
+ let rs;if(d.text[0]==='{')rs=JSON.parse(d.text).routes.map(q=>({name:q.name,gpx:q.gpx,src:q.tid}));else rs=[{name:d.name,gpx:d.text}];
+ return rs.map(q=>{try{const g=parseGPX(q.gpx,'Shared route');if(g.pts.length<2)return null;return{name:String(q.name||g.name),src:q.src,g,a:analyse(g.pts)}}catch(e){return null}});
+}
+async function inOpen(id,k){
+ if(E){toast('Close the planner first, then open the link again',5000);return}
+ const run=++inRun;inClose();history.replaceState(null,'',location.pathname+location.search+'#shared='+id+(k?'/'+k:''));toast('Opening the shared routes…',15000);
+ let d=null,its;
+ try{[d]=await Promise.all([sync.loadShare(id),Promise.race([sync.ready,new Promise(ok=>setTimeout(ok,4000))])]);if(d)its=inRead(d)}
+ catch(e){if(run===inRun)toast('Could not open the shared routes. Check your connection, then open the link again.',7000);return}
+ if(run!==inRun)return;
+ if(!d){toast("This link isn't online, or was removed. If you just received it, try again in a few minutes.",7000);return}
+ const pick=its[k-1];its=its.map((q,i)=>q&&Object.assign(q,{id:`in.${id}.${i}`,created:d.created})).filter(Boolean);
+ if(!its.length){toast('There is no route in this link.',5000);return}
+ const sv=inSaved();for(const q of its)if(sv[q.id]&&T.has(sv[q.id]))q.tid=sv[q.id];
+ const cur={id,owner:d.owner,items:its};await inResolve(cur);if(run!==inRun)return;
+ $('toast').style.display='none';IN=cur;
+ $('q').value='';sideTab('routes');list();if(E)return;
+ for(const q of its){const t=inT(q);if(!t.visible){t.visible=true;trackShow(t);save(t)}}list();
+ const one=pick||(its.length===1?its[0]:null);if(one){select(inT(one).id,true);return}
+ if(RD)rdClose('back');side(true);map.invalidateSize();
+ map.fitBounds(L.latLngBounds(its.flatMap(q=>q.g.pts.map(p=>[p[0],p[1]]))),phone()?{paddingTopLeft:[30,80],paddingBottomRight:[60,60]}:{padding:[40,40]});
+}
+/* the owner's links lead back to the original, even when it was changed since */
+async function inResolve(c){
+ const u=c.uid=sync.uid();if(!u||c.owner!==u)return;
+ const own=ownT(),rc=ls.get('shares.recent',[]).find(r=>r.id===c.id);
+ for(const[i,q]of c.items.entries()){if(q.tid)continue;
+  let t=T.get(q.src)||(rc&&T.get(rc.tids?rc.tids[+q.id.split('.')[2]]:rc.tid));
+  if(!t&&c.items.length===1)for(const o of own)if(await pageId(o)===c.id){t=o;break}
+  if(!t)t=own.find(o=>inSame(o,q));
+  if(!t){const n=own.filter(o=>o.name===q.name);if(n.length===1)t=n[0]}
+  if(t&&!t.shared)q.tid=t.id}
+}
+const inSame=(t,q)=>{const a=t.pts,b=q.g.pts;return a.length===b.length&&a.every((p,i)=>Math.abs(p[0]-b[i][0])<2e-6&&Math.abs(p[1]-b[i][1])<2e-6)};
+/* the user's own route for this item, or undefined */
+function inMine(q){let t=T.get(q.tid);if(!t){t=ownT().find(o=>inSame(o,q));q.tid=t&&t.id}return t}
+const inT=q=>inMine(q)||T.get(q.id);
+/* keeps the previews and the box in step with the user's routes; called by list() */
+function inPaint(){
+ if(inBusy)return;const box=$('inBox');if(!IN){box.hidden=true;inMarks();return}
+ if(sync.uid()!==IN.uid){const c=IN;inResolve(c).then(()=>{if(IN===c)list()})}
+ inBusy=true;let go=null;
+ try{for(const q of IN.items){const own=inMine(q);
+  if(own){if(T.has(q.id)){if(RD===q.id||sel===q.id)go=own.id;removeLocal(q.id)}}
+  else if(!T.has(q.id)){const g=q.g,t={id:q.id,shared:true,name:q.name,folder:'',sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,gpx:'',added:q.created||Date.now(),visible:true,pts:g.pts,a:q.a};t.gpx=inGPX(t);T.set(t.id,t);draw(t)}}}
+ finally{inBusy=false}
+ if(go)setTimeout(()=>{if(T.has(go)&&!E)select(go,false)},0);
+ const its=IN.items,n=its.length,left=its.filter(q=>!inMine(q)).length,mine=!!IN.uid&&IN.owner===IN.uid,uid=sync.uid();
+ const ios=/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&'ontouchend'in document,app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ box.innerHTML=`<div class="inH"><h2 id="inTitle">${mine?'You shared '+(n>1?'these routes':'this route'):'Shared with you'}</h2><button type="button" data-x aria-label="Close the shared routes">✕</button></div>
+  <p class="note">${!left?`${n>1?'They are':'It is'} already in your routes. Tap to open.`:mine?'Some are no longer in your routes. You can save them again.':'Just a preview: nothing is added to your routes until you save.'}</p>
+  <ol id="inList">${its.map((q,i)=>{const own=inMine(q),t=own||T.get(q.id);return`<li><button type="button" class="inO${sel===t.id?' sel':''}" data-o="${i}">${n>1?`<span class="inN">${i+1}</span>`:''}<span class="nm"><b>${esc(t.name)}</b><span>${SPORT[spOf(t)].i} ${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''} · ${fmtDur(estimate(t).h)}</span></span></button>${own?left?'<span class="inOk">✓ In your routes</span>':'<span class="chev" aria-hidden="true">›</span>':`<button type="button" class="inS" data-s="${i}" aria-label="Save ${esc(t.name)} to my routes">Save</button>`}</li>`}).join('')}</ol>
+  ${left>1||n===1&&left?`<button id="inAll" type="button" class="primary">${left>1?`Save all ${left} to my routes`:'Save to my routes'}</button>`:''}
+  ${ios&&!app&&!uid?'<p class="note">Chamo on your Home Screen keeps its own routes. To open this there, <button type="button" class="link" data-c>copy the link</button> and paste it in its search box.</p>':''}`;
+ box.hidden=false;inMarks();
+}
+/* numbers on the map, where each line is farthest from the others: tours often share the same start */
+function inMarks(){
+ inLayer.clearLayers();if(!IN||E||IN.items.length<2)return;
+ const pick=(l,k)=>Array.from({length:Math.min(k,l.length)},(_,j)=>l[Math.floor(j*(l.length-1)/Math.max(1,Math.min(k,l.length)-1))]);
+ const some=IN.items.map(q=>pick(q.g.pts,120));
+ IN.items.forEach((q,i)=>{const t=inT(q);if(!t||!t.visible)return;
+  if(!q.at){const oth=some.filter((_,j)=>j!==i).flat();let best=-1;for(const p of pick(q.g.pts,60)){let m=1e12;for(const o of oth)m=Math.min(m,hav(p,o));if(m>best){best=m;q.at=[p[0],p[1]]}}}
+  L.marker(q.at,{icon:L.divIcon({className:'',html:`<span class="inN">${i+1}</span>`,iconSize:[26,26]}),title:t.name,zIndexOffset:500}).on('click',()=>{if(PK||E)return;const o=inT(q);if(o)select(o.id,false)}).addTo(inLayer)});
+}
+/* a clean copy: no recording times and no group name from the sender */
+const inGPX=t=>toGPX(t.name,'',t.pts.map(p=>[p[0],p[1],p[2]]),{sport:spOf(t),diff:t.diff,desc:t.desc,ways:t.ways});
+async function inSave(its){
+ its=its.filter(q=>!inMine(q)&&T.has(q.id));if(!IN||!its.length)return;
+ const now=Date.now(),uid=sync.uid(),wait=uid&&['pending','blocked'].includes(sync.member()),sv=inSaved();
+ for(const[i,q]of its.entries()){const o=T.get(q.id),pts=o.pts.map(p=>[p[0],p[1],p[2]]);
+  const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:o.name,folder:'',sport:spOf(o),diff:o.diff,desc:o.desc,ways:o.ways,gpx:inGPX(o),added:now-i,updated:now,visible:true,owner:uid,pts,a:o.a};
+  T.set(t.id,t);draw(t);q.tid=sv[q.id]=t.id;save(t);if(!wait)sync.push(t)}
+ ls.set('shared.saved',Object.fromEntries(Object.entries(sv).slice(-100)));
+ list();if(IN.items.every(inMine))inClose();
+ const n=its.length,it=n>1?'them':'it',web=/Apple/.test(navigator.vendor)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+ toast((n>1?n+' routes saved':'Route saved')+(wait?' on this device. Sync starts once your account is approved.':uid?' and synced to your account':web?` in this browser only. It can delete ${it} after 7 days without a visit: sign in to keep ${it}.`:` on this device. Sign in to have ${it} on your other devices too.`),uid&&!wait?4000:8000);
+}
+function inClose(){
+ if(!IN)return;const c=IN;IN=null;inLayer.clearLayers();
+ if(IN_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ for(const q of c.items)if(T.has(q.id))removeLocal(q.id);
+ list();
+}
+$('inBox').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!IN)return;
+ if('x'in b.dataset){inRun++;inClose()}
+ else if(b.dataset.o)select(inT(IN.items[b.dataset.o]).id,true);
+ else if(b.dataset.s)inSave([IN.items[b.dataset.s]]);
+ else if(b.id==='inAll')inSave(IN.items);
+ else if('c'in b.dataset){try{await navigator.clipboard.writeText(new URL('view.html#'+IN.id,location.href).href);toast('Link copied')}catch(err){toast('Copy failed: copy the link from the message you received')}}});
+$('rdInSave').addEventListener('click',()=>{const q=IN&&IN.items.find(q=>q.id===RD);if(q)inSave([q])});
+
 /* ---------- account + cloud sync (Firebase) ---------- */
 const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
- const off={stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},saveSet(){return Promise.reject(new Error('accounts are not set up'))},delShare(){},shareOnline(){return Promise.reject(new Error('signin'))}};
+ const off={stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},saveSet(){return Promise.reject(new Error('accounts are not set up'))},delShare(){},shareOnline(){return Promise.reject(new Error('signin'))},loadShare(){return Promise.reject(new Error('accounts are not set up'))},ready:Promise.resolve()};
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
@@ -3125,10 +3245,12 @@ const sync=(()=>{
  async function decode(d){if(d.gz)return gunz(d.gz.toUint8Array());return d.gpx||''}
  const state=()=>{paint();const el=$('syncState');if(!user){el.textContent='';return}if(syncErr){el.textContent=syncErr;return}el.textContent=pending?'Changes waiting, they will sync when online':(cached&&!navigator.onLine?'Offline, using tracks saved on this device':'All tracks synced')};
  async function push(t){
-  if(!user)return;
+  if(!user||t.shared)return;
   try{await col().doc(t.id).set(await body(t))}catch(e){if(e.code==='permission-denied'){syncErr='Sync stopped: Firebase refused to save (check the database rules).';state()}toast(e.message==='too big'?`${t.name} is too large to sync, kept on this device only`:`Sync failed for ${t.name}: ${e.message}`,6000)}
  }
  function del(t){if(!user||t.owner!==user.uid)return;col().doc(t.id).set({deleted:true,updated:Date.now()}).catch(()=>{})}
+ /* settles once the signed-in user's routes are here (or nobody is signed in) */
+ let readyOk;const ready=new Promise(ok=>readyOk=ok);
  let firstServer=false;
  function listen(){
   firstServer=false;
@@ -3145,7 +3267,8 @@ const sync=(()=>{
     for(const t of T.values())if(t.owner===user.uid&&(!remote.has(t.id)||((remote.get(t.id).updated||0)<(t.updated||0)&&!remote.get(t.id).deleted)))push(t);
    }
    if(changed)list();
-  },e=>{const f=()=>{syncErr=MEM==='blocked'?'Sync is off: the site owner blocked this account. Your routes stay on this device.':MEM==='pending'?'Sync starts once the site owner approves your account. Your routes stay on this device.':'Sync stopped: '+(e.code==='permission-denied'?'Firebase refused access (check the database rules).':e.message);state()};memberP.then(f,f)});
+   if(!snap.metadata.fromCache||!navigator.onLine)readyOk();
+  },e=>{readyOk();const f=()=>{syncErr=MEM==='blocked'?'Sync is off: the site owner blocked this account. Your routes stay on this device.':MEM==='pending'?'Sync starts once the site owner approves your account. Your routes stay on this device.':'Sync stopped: '+(e.code==='permission-denied'?'Firebase refused access (check the database rules).':e.message);state()};memberP.then(f,f)});
  }
  const inOut=on=>{$('outView').hidden=$('outNote').hidden=on;$('inView').hidden=$('pfSecRow').hidden=$('signOut').hidden=$('outWarn').hidden=!on;for(const id of['pwOld','pwNew','pwNew2'])$(id).value='';say('pwMsg','');say('pwMailMsg','');$('pwMail').disabled=false;
   if(on){$('secMail').textContent=$('pwUser').value=$('pf_sec').textContent=user.email||'';const c=user.metadata&&user.metadata.creationTime;$('secSince').textContent=c?new Date(c).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'–'}};
@@ -3155,13 +3278,13 @@ const sync=(()=>{
   if(u){
    inOut(true);$('meEmail').textContent=u.email||'Signed in';$('authMsg').textContent='';$('pass').value='';if(dlg.open&&prev===null&&signingIn){dlg.close();toast('Signed in as '+(u.email||''))}signingIn=false;
    try{localStorage.setItem('st.lastUid',JSON.stringify(u.uid))}catch(e){}
-   let adopted=0;for(const t of T.values())if(!t.owner){t.owner=u.uid;save(t);adopted++}
+   let adopted=0;for(const t of T.values())if(!t.owner&&!t.shared){t.owner=u.uid;save(t);adopted++}
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
    listen();memPaint();aiWatch(u);memberP=member(u);
    setTimeout(()=>{try{shareHeal()}catch(e){}},4000);
    fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists){STVC=d.data().strava||null;setProfile(d.data())}else if(PROF.updated)saveProfile(PROF);stvLoad().then(()=>{stvPaint();list_();window.rdRefresh&&rdRefresh();if(STVC)stvRefresh()})}).catch(()=>{});
   }else{
-   inOut(false);if(['sec','admin'].includes(pfAt))pfGo('home');if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
+   readyOk();inOut(false);if(['sec','admin'].includes(pfAt))pfGo('home');if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
   }
@@ -3232,21 +3355,23 @@ const sync=(()=>{
  /* several routes in one shares/{id} document, same fields as a single tour so the rules don't change: gz holds {"v":1,"routes":[...]}.
     The GPX is rebuilt from the points: no recording times, sensor data or group name go out. */
  async function saveSet(id,ts){
-  const txt=JSON.stringify({v:1,routes:ts.map(t=>({name:t.name,up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0),gpx:toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]),{sport:spOf(t),diff:t.diff,desc:t.desc,ways:t.ways})}))});
+  const txt=JSON.stringify({v:1,routes:ts.map(t=>({tid:t.id,name:t.name,up:Math.round(t.a.up||0),dn:Math.round(t.a.dn||0),gpx:toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]),{sport:spOf(t),diff:t.diff,desc:t.desc,ways:t.ways})}))});
   const d={name:ts.map(t=>t.name).join(' / ').slice(0,280),owner:user.uid,created:Date.now()};
   if(canGz){const u=await gz(txt);if(u.length>=MAX)throw new Error('too big');d.gz=fb.firestore.Blob.fromUint8Array(u)}else{if(txt.length>=MAX)throw new Error('too big');d.gpx=txt}
   await fs.collection('shares').doc(id).set(d);
  }
  function delShare(id){if(user)fs.collection('shares').doc(id).delete().catch(()=>{})}
  async function shareOnline(id){const d=await fs.collection('shares').doc(id).get({source:'server'});return d.exists}
- return{token,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,saveSet,delShare,shareOnline};
+ /* reads a shared link: no account needed */
+ async function loadShare(id){const s=await fs.collection('shares').doc(id).get();if(!s.exists)return null;const d=s.data();return{owner:d.owner,name:d.name,created:d.created,text:await decode(d)}}
+ return{ready,loadShare,token,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,saveSet,delShare,shareOnline};
 })();
 
 /* ---------- boot ---------- */
 (async()=>{
  const rows=await tx('tracks','readonly',s=>s.getAll()).catch(()=>null)||[];
  for(const r of rows){if(T.has(r.id))continue;try{const g=parseGPX(r.gpx,r.name);const t={...r,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
- list();storeInfo();sync.start();
+ list();storeInfo();sync.start();inFromHash();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
 /* ---------- MTB trails (OpenStreetMap extract, one file per area in mtb/, see tools/mtb_extract.py) ---------- */

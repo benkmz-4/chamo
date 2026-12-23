@@ -788,8 +788,13 @@ L.tileLayer(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2'),{maxNativeZoom:18,maxZoom:1
 const slope=L.tileLayer(ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN'),{maxNativeZoom:16,maxZoom:19,opacity:.5}).addTo(map);
 $('slopeBtn').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);on?slope.addTo(map):map.removeLayer(slope)});
 
-const fail=m=>{$('body').innerHTML=`<h1>Route not found</h1><p class="note">${esc(m)}</p>`};
+/* the app opens what is on screen: the whole set, or one of its routes */
+const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let ref=false;try{const u=new URL(document.referrer);ref=u.origin===location.origin&&!/view\.html$/.test(u.pathname)}catch(e){} // a reload makes this page its own referrer
+const appLink=ok=>{const a=$('backApp');a.textContent=sa||ref?'‹ Back to Chamo':ok?'Open in Chamo':'Open Chamo';a.href=ok&&!ref?'./#shared='+location.hash.slice(1):'./'};
+$('backApp').addEventListener('click',e=>{if(ref&&history.length>1&&!document.querySelector('.cards,#all')){e.preventDefault();history.back()}});appLink(false);
+const fail=m=>{appLink(false);$('body').innerHTML=`<h1>Route not found</h1><p class="note">${esc(m)}</p>`};
 const [id]=location.hash.slice(1).split('/'); // #id, or #id/2 for the second route of a set
+const same=()=>location.hash.slice(1).split('/')[0]===id;addEventListener('hashchange',()=>{if(!same())location.reload()}); // another link opened in this tab
 async function gunz(u){return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textContent.trim():''};
 
@@ -822,7 +827,7 @@ function read(gpx,d){
 }
 /* everything drawn for the page on screen; emptied when another one opens (fitBounds is never animated: Leaflet ignores one asked for during a zoom) */
 const G=L.layerGroup().addTo(map);let onMove=null;
-function clear(){G.clearLayers();if(onMove){map.off('mousemove',onMove);onMove=null}$('side').scrollTop=0}
+function clear(){appLink(true);G.clearLayers();if(onMove){map.off('mousemove',onMove);onMove=null}$('side').scrollTop=0}
 addEventListener('resize',()=>map.invalidateSize());
 
 /* full page of one route (back: shown when it is one of several) */
@@ -969,12 +974,10 @@ function showAll(rs){
   if(!rs.length){fail('This route is empty.');return}
   document.querySelector('.brand span').textContent='· shared routes';
   const go=()=>{const k=+location.hash.split('/')[1]-1;rs[k]?show(rs[k],true):showAll(rs)};
-  addEventListener('hashchange',()=>{if(location.hash.slice(1).split('/')[0]!==id)location.reload();else go()});go();return}
+  addEventListener('hashchange',()=>{if(same())go()});go();return}
  const r=read(gpx,d);r?show(r):fail('This route is empty.');
 })();
 }
 </script>
-<script>(()=>{const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let ref=false;try{ref=document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
-{const a=document.getElementById('backApp');a.textContent=sa||ref?'‹ Back to Chamo':'Open Chamo';a.addEventListener('click',e=>{if(ref&&history.length>1&&!document.querySelector('.cards,#all')){e.preventDefault();history.back()}})}})()</script>
 </body>
 </html>
