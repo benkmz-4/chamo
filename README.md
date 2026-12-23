@@ -176,3 +176,13 @@ Routes panel > ↗ (right of the search box), or route ⋯ > "Share with other r
 - One `shares/{id}` document holds them all, with the same fields as a single tour, so `firestore.rules` did not change. Its `gz` is `{"v":1,"routes":[{name,up,dn,gpx}]}` instead of a GPX; `view.html` tells them apart by the first character.
 - It is a copy at the time of sharing. The GPX is rebuilt from the points: recording times, sensor data and the group name are left out.
 - Same protection as a tour link: the send buttons unlock once the link is read back from the server, and links sent in the last 3 days are put back if missing (`shareHeal`).
+
+## Open a shared link in the app (v87)
+
+`view.html` > "Open in Chamo" opens `./#shared=<id>` (`#shared=<id>/2` for the second route of a set). It works for sets, tour links and public web pages. Pasting a link, or a message that contains one, in the search box does the same.
+
+- The routes are previews (`t.shared` in `T`): on the map with the slopes, 3D and Route details, but never written to the device, synced, or listed with the user's own (`ownT`). They can't be edited or shared before they are saved.
+- "Save" makes a separate copy with a new id, without recording times or the sender's group name. No account: on this device only. Account waiting for approval: on this device, synced once approved.
+- A route the user already has is opened instead of shown twice (`inMine`): same points, or saved earlier from this link on this device (`st.shared.saved`). For the owner of the link (`inResolve`) also the route id (in sets shared from v87), the public page id, recent shares, then a unique same name, so an original changed since is still found.
+- No change to `firestore.rules`: anyone with the link could already read a share. Nothing else of the sender's account is reachable.
+- iPhone: links open in the browser, and a Home Screen app has [its own storage](https://bugs.webkit.org/show_bug.cgi?id=181849), hence the paste option. Safari [deletes a site's storage](https://webkit.org/tracking-prevention/) after 7 days without a visit; Home Screen apps are exempt.
