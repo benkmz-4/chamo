@@ -163,3 +163,7 @@ Planner > "Remove a section": pick where the part begins and ends (on the map or
 - At the start or the end, the route just gets shorter. If the two ends are within 10 m of each other (a detour, a small loop), they are joined.
 - The rest of the line is kept point for point (`stopAt` splits a section without changing it). Undo and redo cover all of it.
 - Where the route passes twice (out and back), taps on the map take the shortest section; the chart picks an exact pass.
+
+## Other routes while editing (v80)
+
+The planner hides every other route, so only the one being drawn or edited is on the map. The eye in its top bar shows them again; the choice is remembered on the device (`st.planOthers`). The eye only appears when another route would be visible. The routes' own show/hide setting is not changed: closing the planner brings back what was there (`trackShow` decides for every route).
