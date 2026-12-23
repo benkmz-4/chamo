@@ -122,6 +122,15 @@ Strava types map to the route list filters: Backcountry Ski = Ski; Mountain Bike
 
 The pictures come from the real app with sample routes, a made-up account, bulletin and forecast, never a real user's data. When a screen changes, run `node tools/faq/shots.js` (all) or `node tools/faq/shots.js planner share` (some).
 
+## Pace from Strava (v74)
+
+Profile > Your pace > "Use my Strava averages" (shown when Strava is connected) fills in the pace of each sport. The numbers can be edited, and nothing is saved before Save.
+
+- Outings: the last 8 of each sport in the past 12 months, by Strava type: Backcountry Ski, Hike and Snowshoe, Trail Run, Mountain Bike Ride, E-Mountain Bike Ride. E-Bike Ride and Walk are left out (mopeds and commutes, town walks).
+- Calculation (`paceParts`, `paceAvg`): time, distance and altitude of each outing, cut in 100 m pieces. Uphill and downhill are metres of height per hour on pieces of 5% or more, flat is the speed under 3%. Standing time and climbs too fast for legs (lifts, shuttles) are left out. A number stays as it was when there is too little to go on (300 m of height, 2 km of flat).
+- Backend: `GET /strava/streams?id=` on the Worker. One tap makes up to 40 Strava requests; the limit is per app, not per user ([rate limits](https://developers.strava.com/docs/rate-limits/)).
+- Averages are saved apart from the pace typed by hand (`stvPace`, not `up`/`down`/`flat`/`paces`), and deleted when Strava is disconnected. The companion, "Copy for AI" and the Claude connector only use the typed pace (`ownPace`), because [Strava's API policy](https://www.strava.com/legal/api_policy) (5.3) forbids using its data, or figures derived from it, with AI.
+
 ## Claude connector (in `connector/`, not live yet)
 
 Lets a user ask Claude about their own saved routes ("Which of my tours suits Thursday?"). Read-only, one sign-in per user, a separate Cloudflare Worker from `worker/`. See [connector/README.md](connector/README.md).
