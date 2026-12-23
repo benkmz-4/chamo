@@ -4383,7 +4383,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-77';
+const APPV='2026.12.23-81';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -4446,7 +4446,7 @@ const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,m
 
 /* ---------- map ---------- */
 const view=ls.get('view',{c:[46.155,6.56],z:13});
-const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:true,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0,scrollWheelZoom:false}).setView(view.c,view.z);
+const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:false,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0,scrollWheelZoom:false}).setView(view.c,view.z);
 map.zoomControl.setPosition('bottomright');
 let base=null,back=null;
 /* backdrop: the same base map 3 levels coarser (2048 px tiles), kept wide and not reloaded mid-gesture, so a fast zoom out shows a soft map instead of grey while sharp tiles load */
@@ -4915,13 +4915,28 @@ function northUI(){const b=map.getBearing();$('needle').style.transform=`rotate(
 function followTo(h){fWant=(360-h)%360;if(fRaf)return;fRaf=requestAnimationFrame(()=>{fRaf=0;const cur=map.getBearing();let d=((fWant-cur+540)%360)-180;if(Math.abs(d)<1.5)return;setB=fWant;map.setBearing(fWant)})}
 function followOff(){FOLLOW=false;northUI()}
 /* smooth wheel / Magic Mouse / trackpad zoom: follow every scroll event (like a pinch) instead of Leaflet's stepped zoom */
-/* leaflet-rotate's Shift+scroll rotation calls scrollWheelZoom.enable() on every plain scroll, which brought Leaflet's stepped zoom back on top of this one: the two fought on each scroll. Keep it off for good. */
+/* Leaflet's stepped zoom must never come back on top of this one (the two fight on each scroll): keep it off for good. */
 map.scrollWheelZoom.disable();map.scrollWheelZoom.enable=function(){return this};
+/* laptop rotation. Shift + scroll turns by the distance scrolled (leaflet-rotate's own version jumps 5° per event, far too fast on a trackpad). Shift can turn a scroll sideways, so the larger axis counts.
+   A trackpad keeps scrolling a little after the fingers lift: if Shift is released by then, the rest still rotates instead of zooming. */
+let rotT=-1e9;const isRotScroll=e=>{const now=performance.now();if(e.ctrlKey||!(e.shiftKey||now-rotT<150))return false;rotT=now;return true};
+const rotBy=e=>{const d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);return Math.max(-40,Math.min(40,d))*.25};
+const LAPTOP=matchMedia('(hover:hover) and (pointer:fine)');
+const turnMap=(()=>{let sum=0,raf=0;return d=>{sum+=d;if(!raf)raf=requestAnimationFrame(()=>{raf=0;const s=sum;sum=0;if(s&&!document.body.classList.contains('saving'))map.setBearing(map.getBearing()+s)})}})();
+/* Ctrl + drag, or drag with the right button (two fingers pressed on a trackpad). Caught before Leaflet and the planner, so it never pans the map or moves a stop. The 3D view has its own. */
+{const el=map.getContainer();let d=null,movedT=-1e9;
+ el.addEventListener('pointerdown',e=>{if(d||e.pointerType!=='mouse'||!(e.button===2||e.button===0&&e.ctrlKey)||e.target.closest('#map3d,.leaflet-control,.leaflet-popup')||document.body.classList.contains('saving'))return;
+  e.preventDefault();e.stopPropagation();const b=el.getBoundingClientRect();d={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,k:e.clientY<b.top+b.height/2?.5:-.5,moved:false};el.setPointerCapture(e.pointerId)},true);
+ el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;e.stopPropagation();if(!d.moved){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<4)return;d.moved=true}turnMap((e.clientX-d.x)*d.k);d.x=e.clientX},true);
+ for(const ev of ['pointerup','pointercancel'])el.addEventListener(ev,e=>{if(!d||e.pointerId!==d.id)return;if(d.moved)movedT=performance.now();d=null},true);
+ el.addEventListener('contextmenu',e=>{if(d||performance.now()-movedT<300){e.preventDefault();e.stopPropagation()}},true);
+ el.addEventListener('click',e=>{if(performance.now()-movedT<300){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
 {const el=map.getContainer();let z=null,ll=null,pt=null,raf=0,endT=0,on=false;
  const apply=()=>{raf=0;if(z==null)return;const b=(map.getBearing()||0)*Math.PI/180,c=map.getSize().divideBy(2),off=pt.subtract(c),r=L.point(off.x*Math.cos(-b)-off.y*Math.sin(-b),off.x*Math.sin(-b)+off.y*Math.cos(-b));
   const ctr=map.unproject(map.project(ll,z).subtract(r),z);if(!on){map._stop();map._moveStart(true,false);on=true}map._move(ctr,z,{pinch:true,round:false});map._wz={ctr,z}};
  const end=()=>{if(!on)return;on=false;const w=map._wz;z=null;if(w)map._animateZoom(w.ctr,map._limitZoom(w.z),true,map.options.zoomSnap)};
- el.addEventListener('wheel',e=>{if(e.shiftKey)return;e.preventDefault();
+ el.addEventListener('wheel',e=>{e.preventDefault();if(isRotScroll(e)){turnMap(rotBy(e));return}
   let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);dy=Math.max(-120,Math.min(120,dy));
   const k=e.ctrlKey?100:260; /* ctrlKey = trackpad pinch */
   if(z==null){z=map.getZoom();pt=map.mouseEventToContainerPoint(e);ll=map.containerPointToLatLng(pt)}else{const p2=map.mouseEventToContainerPoint(e);if(p2.distanceTo(pt)>6){pt=p2;ll=map.containerPointToLatLng(pt)}}
@@ -4947,10 +4962,12 @@ map.on('rotate',()=>{if(document.body.classList.contains('saving')&&map.getBeari
 $('north').addEventListener('click',()=>{
  if(FOLLOW){followOff();map.setBearing(0);toast('North up');return}
  if(map.getBearing()!==0){map.setBearing(0);return}
+ if(LAPTOP.matches){toast('To rotate the map, hold Shift and swipe with two fingers (or scroll), or hold Ctrl and drag. The compass button puts north back up.',7000);return} /* a laptop has no compass to follow */
  if(wid==null)$('locate').click();else startCompass(); /* inside the tap so iPhone can ask for the compass */
  FOLLOW=true;setB=null;northUI();toast('Map follows the direction you face. Tap again for north up.',3500);if(hdg!=null&&hdgSrc==='compass')followTo(hdg);
 });
 northUI();
+if(LAPTOP.matches){const t='North up. To rotate the map: Shift + two-finger swipe (or scroll), or Ctrl + drag';$('north').title=t;$('north').setAttribute('aria-label',t)}
 const side=(o)=>{$('side').classList.toggle('open',o);$('shade').classList.toggle('on',o)};
 $('menu').addEventListener('click',()=>side(!$('side').classList.contains('open')));
 $('sideClose').addEventListener('click',()=>side(false));
@@ -6793,6 +6810,8 @@ const MTB=(()=>{
 const D3=(()=>{
  const DIR=new URL('vendor/maplibre/',location.href).href,box=document.createElement('div');box.id='map3d';box.hidden=true;map.getContainer().appendChild(box);
  for(const ev of ['mousedown','pointerdown','touchstart','wheel','click','dblclick','contextmenu'])box.addEventListener(ev,e=>e.stopPropagation()); /* the 2D map underneath must not react */
+ /* Shift + scroll rotates here too, as on the 2D map */
+ {let sum=0,raf=0;box.addEventListener('wheel',e=>{if(!m||!ready||!isRotScroll(e))return;e.preventDefault();e.stopPropagation();sum+=rotBy(e);if(!raf)raf=requestAnimationFrame(()=>{raf=0;const s=sum;sum=0;if(m&&ready&&s)m.setBearing(m.getBearing()-s)})},{capture:true,passive:false})}
  const CREDIT='3D heights © IGN, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles sources</a>';
  let gl=null,m=null,ready=false,busyOn=false,syncing=false,ids=new Map(),marks=new Map(),failT=0;
  const lib=()=>gl||(gl=(async()=>{
