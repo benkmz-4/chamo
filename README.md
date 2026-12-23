@@ -150,3 +150,7 @@ The magnifier button next to "Map content" finds peaks, passes, huts, lakes, vil
 - "Forgot password?" on the sign-in page and "Email me a reset link" in Profile use Firebase's own [password reset email](https://firebase.google.com/docs/auth/web/manage-users). No email service is needed. Limit on the free Spark plan: [150 reset emails a day](https://firebase.google.com/docs/auth/limits). The email and its page follow the browser's language. Sender name and text: Firebase console > Authentication > Templates.
 - The sign-in page never says whether an account exists for an email: with [email enumeration protection](https://docs.cloud.google.com/identity-platform/docs/admin/email-enumeration-protection), Firebase does not tell the app.
 - Changing or resetting a password [ends the sessions on other devices](https://firebase.google.com/docs/auth/admin/manage-sessions), including the Claude connector's.
+
+## Duplicate a route (v78)
+
+Route ⋯ > "Duplicate route" saves a copy as "Name (copy)" with the same group, sport, difficulty and description, then opens it in the planner. The copy exists (and syncs) before any edit, so closing the planner without saving keeps an identical copy; "Delete route" in the planner removes it.
