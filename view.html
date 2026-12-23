@@ -786,7 +786,7 @@ const tagNS=(x,n)=>{const e=x.getElementsByTagNameNS('*',n)[0];return e?e.textCo
 (async()=>{
  if(!id||!window.FIREBASE_CONFIG){fail('Ce lien est incomplet.');return}
  let d;
- try{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();if(window.FIREBASE_EMULATOR)db.useEmulator('127.0.0.1',8080);const snap=await db.collection('shares').doc(id).get();if(!snap.exists){fail("Ce lien n'existe plus ou a été supprimé.");return}d=snap.data()}catch(e){fail('Impossible de charger l’itinéraire (connexion ?).');return}
+ try{firebase.initializeApp(FIREBASE_CONFIG);const db=firebase.firestore();if(window.FIREBASE_EMULATOR)db.useEmulator('127.0.0.1',8080);const snap=await db.collection('shares').doc(id).get();if(!snap.exists){fail("Ce lien n'est pas encore en ligne, ou a été supprimé. Si on vient de vous l'envoyer, réessayez dans quelques minutes : il se met en ligne dès que le téléphone de l'expéditeur a du réseau.");return}d=snap.data()}catch(e){fail('Impossible de charger l’itinéraire (connexion ?).');return}
  const gpx=d.gz?await gunz(d.gz.toUint8Array()):(d.gpx||'');
  const x=new DOMParser().parseFromString(gpx,'application/xml');
  let pts=[...x.getElementsByTagName('trkpt')];if(!pts.length)pts=[...x.getElementsByTagName('rtept')];
