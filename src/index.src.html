@@ -85,6 +85,7 @@ dialog::backdrop{background:#0008}
 .profBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:var(--panel);padding:8px 0 0}.profBtns button{min-width:100px}
 #pMsg:empty{display:none}
 .ptab{width:100%;border-collapse:collapse;font-size:13px}.ptab th{font-weight:500;color:var(--mute);text-align:center;padding:0 2px 4px;line-height:1.1}.ptab td{padding:3px 2px;white-space:nowrap}.ptab input{font:inherit;font-size:16px;width:100%;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:6px;text-align:center}
+.ptab input.fromStv{border-color:#fc5200;border-width:2px}
 .pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pace label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .pace span{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
@@ -702,6 +703,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <table class="ptab"><tr><th></th><th>Uphill<br><small>m/h</small></th><th>Downhill<br><small>m/h</small></th><th>Flat<br><small>km/h</small></th></tr>
   <tr><td>⛷️ Ski touring</td><td><input id="pUp" type="number" inputmode="numeric" min="100" max="2000" step="10" aria-label="Ski touring uphill"></td><td><input id="pDown" type="number" inputmode="numeric" min="100" max="6000" step="50" aria-label="Ski touring downhill"></td><td><input id="pFlat" type="number" inputmode="decimal" min="1" max="30" step="0.5" aria-label="Ski touring flat"></td></tr>
   <tbody id="ppRows"></tbody></table>
+ <div id="stvPaceBox" hidden><div class="row" style="margin-top:8px"><button id="stvPaceGo" type="button">Use my Strava averages</button></div><p id="stvPaceMsg" class="note" role="status"></p></div>
  <div class="pace" style="margin-top:8px"><label>Breaks<span><input id="pBreak" type="number" inputmode="numeric" min="0" max="300" step="5"> min</span></label></div>
  <p class="note">Each route uses the pace of its sport. Uphill sections: the longer of climb time (D+ ÷ uphill pace) and distance time (km ÷ flat speed), plus half the shorter one (DIN 33466 rule). Downhill sections: drop ÷ downhill pace (for sports other than ski touring, at least the distance at 1.3 × flat speed). Breaks are added once.</p>
  <h3 class="dh">Safety contact</h3>
@@ -718,7 +720,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <div class="pace"><label>openrouteservice API key<span><input id="pOrs" type="password" autocomplete="off" spellcheck="false" placeholder="paste your key"></span></label></div><div class="orsT"><button id="pOrsTest" type="button" class="ghost">Test key</button><span id="pOrsRes" class="note"></span></div>
  <p class="note">Lets "Follow trails" snap new routes to paths. Free: sign up on <a href="https://account.heigit.org/" target="_blank" rel="noopener">account.heigit.org</a> (openrouteservice), then copy your API key (Standard plan, 2,000 routes a day). It is kept in your account only.</p>
  </div>
- <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown.</p></div>
+ <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown. Pace averages you save are kept in your account until you change them or disconnect.</p></div>
  <div id="pHeat"><h3 class="dh">My heatmap</h3><p class="note" style="margin-top:0">The heatmap in Map content draws your Strava rides when Strava is connected, and follows the sport picked in the route list. For full GPS detail and your whole history, import your Strava export (strava.com: Settings → My Account → Download your account). It stays on this device.</p>
   <div class="row"><label class="btn" style="display:flex;align-items:center;justify-content:center">Import Strava export<input id="heatFile" type="file" multiple hidden></label><button id="heatDel" type="button">Delete imported export</button></div>
   <div id="heatProg" class="prog2"><div></div></div>
@@ -1405,15 +1407,26 @@ map.on('click',()=>{if(innerWidth<=760){if(document.body.classList.contains('rdO
 
 /* ---------- profile (pace + safety contact) ---------- */
 const PACED={hike:[300,500,4],trail:[700,1500,9],mtb:[450,1500,14],emtb:[900,1500,18]};
-const PDEF={up:400,down:1500,flat:4,breaks:30,paces:PACED,wa:'',waName:'',mfKey:'',orsKey:'',cams:[],updated:0};
+const PDEF={up:400,down:1500,flat:4,breaks:30,paces:PACED,wa:'',waName:'',mfKey:'',orsKey:'',cams:[],stvPace:null,updated:0};
 let PROF={...PDEF,...ls.get('profile',{})};
 const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName',pMf:'mfKey',pOrs:'orsKey'};
 $('ppRows').innerHTML=Object.keys(PACED).map(k=>`<tr><td>${SPORT[k].i} ${SPORT[k].l}</td>${[0,1,2].map(j=>`<td><input id="pp_${k}_${j}" type="number" inputmode="decimal" step="${j<2?10:0.5}" aria-label="${SPORT[k].l} ${['uphill','downhill','flat'][j]}"></td>`).join('')}</tr>`).join('');
-const paceOf=sp=>sp==='ski'||!PACED[sp]?[PROF.up,PROF.down,PROF.flat]:((PROF.paces&&PROF.paces[sp])||PACED[sp]);
-const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k];for(const k in PACED){const v=paceOf(k);for(let j=0;j<3;j++)$(`pp_${k}_${j}`).value=v[j]}};
+/* The pace typed by hand (up, down, flat, paces) and the averages taken from Strava (stvPace: {sport:[up,down,flat]}, null = not from Strava)
+   are saved apart. Strava's API policy (5.3) forbids using its data, or figures derived from it, with any AI: whatever is sent to the
+   companion, copied for an AI or read by the Claude connector must use ownPace. */
+const ownPace=sp=>sp==='ski'||!PACED[sp]?[PROF.up,PROF.down,PROF.flat]:((PROF.paces&&PROF.paces[sp])||PACED[sp]);
+const stvPaceOf=sp=>(PROF.stvPace&&PROF.stvPace[sp in PACED?sp:'ski'])||[null,null,null];
+const paceOf=sp=>{const f=stvPaceOf(sp);return ownPace(sp).map((v,j)=>f[j]??v)};
+const PSPORTS=['ski',...Object.keys(PACED)],paceId=(k,j)=>k==='ski'?['pUp','pDown','pFlat'][j]:`pp_${k}_${j}`;
+const eachPace=f=>{for(const k of PSPORTS)for(let j=0;j<3;j++)f($(paceId(k,j)),k,j)};
+/* an input whose number came from Strava carries it in data-stv; typing another number makes it the user's own */
+const isStv=el=>el.dataset.stv!==undefined&&+el.value===+el.dataset.stv;
+const markStv=(el,v)=>{if(v==null)delete el.dataset.stv;else el.dataset.stv=v;el.classList.toggle('fromStv',isStv(el));el.title=isStv(el)?'Average from Strava':''};
+const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k];eachPace((el,k,j)=>{el.value=paceOf(k)[j];markStv(el,stvPaceOf(k)[j])})};
 paintProf();
-const profDirty=()=>Object.entries(PF).some(([id,k])=>String($(id).value).trim()!==String(PROF[k]))||Object.keys(PACED).some(k=>[0,1,2].some(j=>String($(`pp_${k}_${j}`).value).trim()!==String(paceOf(k)[j])));
-for(const id of [...Object.keys(PF),...Object.keys(PACED).flatMap(k=>[0,1,2].map(j=>`pp_${k}_${j}`))])$(id).addEventListener('input',()=>{$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
+const profDirty=()=>{let d=Object.entries(PF).some(([id,k])=>!['up','down','flat'].includes(k)&&String($(id).value).trim()!==String(PROF[k]));
+ eachPace((el,k,j)=>{if(String(el.value).trim()!==String(paceOf(k)[j])||isStv(el)!==(stvPaceOf(k)[j]!=null))d=true});return d};
+for(const id of new Set([...Object.keys(PF),...PSPORTS.flatMap(k=>[0,1,2].map(j=>paceId(k,j)))]))$(id).addEventListener('input',()=>{const el=$(id);if(el.dataset.stv!==undefined)el.classList.toggle('fromStv',isStv(el));$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
 $('pOrsTest').addEventListener('click',async()=>{const k=$('pOrs').value.trim(),o=$('pOrsRes');if(!k){o.textContent='Paste a key first.';return}
  o.textContent='Testing…';try{const r=await orsRoute({lat:45.9046,lng:6.4239},{lat:45.9070,lng:6.4300},'hike',k);routeCache.clear();o.textContent=`✓ Works: trail found (${r.pts.length} points).`}
  catch(e){o.textContent=e.status===401||e.status===403?'✕ Key refused ('+e.status+'). Copy it again from account.heigit.org.':e instanceof TypeError?'✕ Could not reach openrouteservice (blocked or offline): '+e.message:'✕ '+String(e.message).slice(0,120)}});
@@ -1427,20 +1440,23 @@ $('apiTest').addEventListener('click',async()=>{const o=$('apiRes');o.textConten
 $('pSave').addEventListener('click',()=>{
  const next={...PROF};
  for(const[id,k]of Object.entries(PF)){let v=$(id).value.trim();
-  if(!['wa','waName','mfKey','orsKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${$(id).closest('label').firstChild.textContent.trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
+  if(!['wa','waName','mfKey','orsKey'].includes(k)){v=+v;const lim={up:[100,2000],down:[100,6000],flat:[1,30],breaks:[0,300]}[k];if(!isFinite(v)||v<lim[0]||v>lim[1]){$('pMsg').textContent=`${($(id).closest('label')?.firstChild.textContent||$(id).ariaLabel).trim()} must be between ${lim[0]} and ${lim[1]}.`;$(id).focus();return}}
   next[k]=v}
  {const pc={};for(const k in PACED){pc[k]=[0,1,2].map(j=>+$(`pp_${k}_${j}`).value);const lim=[[100,3000],[100,6000],[1,40]];const bad=pc[k].findIndex((v,j)=>!isFinite(v)||v<lim[j][0]||v>lim[j][1]);if(bad>=0){$('pMsg').textContent=`${SPORT[k].l} ${['uphill','downhill','flat'][bad]} must be between ${[[100,3000],[100,6000],[1,40]][bad].join(' and ')}.`;$(`pp_${k}_${bad}`).focus();return}}next.paces=pc}
+ /* numbers from Strava go to stvPace; the user's own number under them stays as it was */
+ {const f={};let any=false;eachPace((el,k,j)=>{(f[k]=f[k]||[null,null,null]);if(!isStv(el))return;any=true;f[k][j]=+el.value;
+   if(k==='ski'){const q=['up','down','flat'][j];next[q]=PROF[q]}else next.paces[k][j]=ownPace(k)[j]});next.stvPace=any?f:null}
  if(next.wa&&next.wa.replace(/[^0-9]/g,'').length<8){$('pMsg').textContent='The WhatsApp number looks too short. Use the international format, e.g. +33 6 12 34 56 78.';$('pWa').focus();return}
  if(next.mfKey!==PROF.mfKey)beraReset();
  next.updated=Date.now();PROF=next;ls.set('profile',PROF);sync.saveProfile(PROF);
  $('pSave').disabled=true;$('acctDlg').close();toast('Profile saved');
 });
 $('pCancel').addEventListener('click',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent='';$('acctDlg').close()});
-$('acctDlg').addEventListener('close',()=>{paintProf();$('pSave').disabled=true;$('pMsg').textContent=''});
+$('acctDlg').addEventListener('close',()=>{stvPaceReset();paintProf();$('pSave').disabled=true;$('pMsg').textContent=''});
 function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();if(window.camRender)camRender()}
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
-function estimate(t,sport){
- const sp_=sport||spOf(t),sk=sp_==='ski',[pUp,pDn,pFl]=paceOf(sp_);
+function estimate(t,sport,own){
+ const sp_=sport||spOf(t),sk=sp_==='ski',[pUp,pDn,pFl]=(own?ownPace:paceOf)(sp_);
  const a=t.a,P=t.pts;if(!a.hasEle)return{h:a.len/1000/pFl+PROF.breaks/60,noEle:true};
  const secs=[];let i0=0,ref=a.ele[0],dir=0,acc=[0,0,0];
  const ele=a.ele.map((e,i)=>isFinite(e)?e:(i?a.ele[i-1]:0));
@@ -1491,7 +1507,7 @@ async function stvRefresh(force){
  finally{STV.busy=false;stvPaint()}
 }
 const list_=()=>{try{list()}catch(e){}};
-async function stvForget(){STV.acts=null;STV.t=0;STV.done.clear();await kvPut('strava.acts',null);try{await sync.stravaSet(null)}catch(e){}list_();window.rdRefresh&&rdRefresh();stvPaint()}
+async function stvForget(){stvPaceReset();if(PROF.stvPace){PROF={...PROF,stvPace:null,updated:Date.now()};ls.set('profile',PROF);sync.saveProfile(PROF);paintProf()}STV.acts=null;STV.t=0;STV.done.clear();await kvPut('strava.acts',null);try{await sync.stravaSet(null)}catch(e){}list_();window.rdRefresh&&rdRefresh();stvPaint()}
 /* a route counts as done when at least 80% of points sampled every 100 m lie within 120 m of one activity's track */
 function stvDone(t){
  if(!STV.acts||!t||t.pts.length<2)return null;const k=t.id+':'+(t.updated||0)+':'+STV.t;const c=STV.done.get(k);if(c!==undefined)return c;
@@ -1511,6 +1527,7 @@ function stvDoneHTML(t){
  const day=d=>new Date(String(d).slice(0,10)+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
  return r.n?`<div class="rdone on">✓ Done ${r.n===1?'once':r.n+' times'}, last on ${esc(day(r.last.d))} · <a href="https://www.strava.com/activities/${encodeURIComponent(r.last.id)}" target="_blank" rel="noopener">View on Strava</a></div>`:`<div class="rdone">Not done yet, checked against ${STV.acts.length} Strava activities.</div>`}
 function stvPaint(){typeof heatStv==='function'&&heatStv();
+ $('stvPaceBox').hidden=!(stvOn()&&sync.uid()&&sync.stravaCached());
  const box=$('stvBox');if(!box)return;$('pStrava').hidden=!stvOn();if(!stvOn())return;
  if(!sync.uid()){box.innerHTML='<p class="note">Sign in first, then connect Strava.</p>';return}
  const s=sync.stravaCached();
@@ -1521,6 +1538,61 @@ function stvPaint(){typeof heatStv==='function'&&heatStv();
   try{const s2=await sync.stravaGet();if(s2&&s2.rt)await apiFetch('/strava/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s2.rt})}).catch(()=>{})}catch(err){}
   await stvForget();toast('Strava disconnected and its data removed from this app')});
 }
+/* ---------- pace averages from past Strava outings: they only fill the Profile form, nothing is saved before Save ---------- */
+/* EBikeRide is left out (often mopeds or commutes) and so is Walk (town walks) */
+const PACE_TYPES={ski:['BackcountrySki'],hike:['Hike','Snowshoe'],trail:['TrailRun'],mtb:['MountainBikeRide'],emtb:['EMountainBikeRide']};
+const PACE_N=8,PACE_LIM={ski:[[100,2000],[100,6000],[1,30]]},PACE_LIM0=[[100,3000],[100,6000],[1,40]];
+/* faster climbs than this (m/h) are a lift or a shuttle, not legs */
+const PACE_LIFT={ski:1500,hike:1500,trail:2200,mtb:1600,emtb:2300};
+/* one outing cut in 100 m pieces: climbing (5% and more), descending (5% and more), flat (under 3%). Standing time is left out.
+   Climbs are then checked as a whole against PACE_LIFT. On skis only flat ground before the top counts: after it, you glide. */
+function paceParts(st,sp){
+ const T=st.time,D=st.distance,A=st.altitude,M=st.moving,r={up:[0,0],dn:[0,0],fl:[0,0]};if(!T||!D||!A||T.length<10)return r;
+ const n=Math.min(T.length,D.length,A.length);let top=0;for(let i=1;i<n;i++)if(A[i]>A[top])top=i;
+ let i0=0,mv=0,climb=null;const endClimb=()=>{if(climb&&climb[0]/(climb[1]/3600)<=PACE_LIFT[sp]){r.up[0]+=climb[0];r.up[1]+=climb[1]}climb=null};
+ for(let i=1;i<n;i++){const dt=T[i]-T[i-1],dd=D[i]-D[i-1];if((!M||M[i])&&!(dt>20&&dd/dt<.15))mv+=dt;
+  const len=D[i]-D[i0];if(len<100)continue;const dz=A[i]-A[i0],g=dz/len;
+  if(mv>0){if(g>=.05){climb=climb||[0,0];climb[0]+=dz;climb[1]+=mv}else{if(g<=-.03)endClimb();if(g<=-.05){r.dn[0]-=dz;r.dn[1]+=mv}else if(Math.abs(g)<.03&&(sp!=='ski'||i<=top)){r.fl[0]+=len;r.fl[1]+=mv}}}
+  i0=i;mv=0}
+ endClimb();return r}
+/* all outings together (total metres ÷ total hours); null where there is too little to go on */
+function paceAvg(parts,sp){const s={up:[0,0],dn:[0,0],fl:[0,0]};for(const p of parts)for(const k in s){s[k][0]+=p[k][0];s[k][1]+=p[k][1]}
+ const lim=PACE_LIM[sp]||PACE_LIM0;return[['up',300,10],['dn',300,10],['fl',2000,.5]].map(([k,min,step],j)=>{const[m,t]=s[k];if(m<min||!t)return null;
+  const v=Math.round(m/(t/3600)/(k==='fl'?1000:1)/step)*step;return Math.min(lim[j][1],Math.max(lim[j][0],v))})}
+let stvPaceRun=0;const stvPaceReset=()=>{stvPaceRun++;$('stvPaceGo').disabled=false;$('stvPaceMsg').textContent=''};
+async function stvPaceFill(){
+ stvPaceReset();const run=stvPaceRun,msg=$('stvPaceMsg'),btn=$('stvPaceGo');const say=x=>{if(run===stvPaceRun)msg.textContent=x};
+ if(!navigator.onLine)return say('You need a connection for this.');
+ btn.disabled=true;say('Reading your Strava activities…');
+ try{
+  if(!STV.acts){await stvRefresh(true);for(let i=0;i<120&&STV.busy;i++)await new Promise(r=>setTimeout(r,500))}
+  if(run!==stvPaceRun)return;if(!STV.acts)return say('Your Strava activities could not be loaded. Try again.');
+  const from=new Date(Date.now()-365*864e5).toISOString(),jobs=[];
+  for(const k of PSPORTS)for(const a of STV.acts.filter(a=>PACE_TYPES[k].includes(a.s)&&a.d>=from).sort((x,y)=>String(y.d).localeCompare(String(x.d))).slice(0,PACE_N))jobs.push({k,id:a.id});
+  if(!jobs.length)return say('No ski touring, hiking, trail running or mountain biking with GPS in the last 12 months on Strava.');
+  const at=await stvToken();if(!at)throw new Error('Connect Strava again in Profile.');
+  const parts={};let done=0,stop=null;const total=jobs.length;
+  await Promise.all([0,1,2,3].map(async()=>{while(jobs.length&&!stop&&run===stvPaceRun){const{k,id}=jobs.shift();
+   try{const r=await apiFetch('/strava/streams?id='+encodeURIComponent(id),{headers:{'X-Strava-Token':at}});
+    if(r.status===429)throw new Error('Strava is busy (rate limit). Try again in 15 minutes.');
+    if(r.status===401)throw new Error('Strava refused the request. Try again, or connect Strava again.');
+    const j=await r.json().catch(()=>({}));
+    if(r.status===404&&j.error==='Not found')throw new Error('The site backend needs its update first (site owner: worker/worker.js).');
+    if(r.ok){const st={};for(const q of['time','distance','altitude','moving'])st[q]=j[q]&&j[q].data;(parts[k]=parts[k]||[]).push(paceParts(st,k))}
+    else if(r.status!==404)throw new Error('Strava answered '+r.status+'. Try again later.');
+   }catch(e){stop=stop||e}
+   done++;if(!stop)say(`Reading your Strava activities… ${done} of ${total}`)}}));
+  if(run!==stvPaceRun)return;if(stop)throw stop;
+  const ok=[],no=[];
+  for(const k of PSPORTS){const v=parts[k]?paceAvg(parts[k],k):[null,null,null];if(v.every(x=>x==null)){no.push(SPORT[k].l);continue}
+   const kept=['uphill','downhill','flat'].filter((_,j)=>v[j]==null);
+   v.forEach((x,j)=>{if(x==null)return;const el=$(paceId(k,j));el.value=x;markStv(el,x)});
+   ok.push(`${SPORT[k].l} (${parts[k].length} outing${parts[k].length>1?'s':''}${kept.length?`, ${kept.join(' and ')} not changed`:''})`)}
+  $('pSave').disabled=!profDirty();$('pMsg').textContent='';
+  say((ok.length?`Filled in: ${ok.join(', ')}. Change any number you like, then Save.`:'')+(no.length?`${ok.length?' ':''}Not enough on Strava, not changed: ${no.join(', ')}.`:''))}
+ catch(e){say(e instanceof TypeError?'Could not reach Strava. Check your connection.':e.message)}
+ finally{if(run===stvPaceRun)btn.disabled=false}}
+$('stvPaceGo').addEventListener('click',stvPaceFill);
 function stvConnect(){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('stvState',st);
  location.href=`https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(window.STRAVA_ID)}&redirect_uri=${encodeURIComponent(location.origin+location.pathname)}&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state=${st}`}
 /* back from Strava with ?code=…&state=… (runs once the whole script, including sync, has loaded) */
@@ -2047,7 +2119,7 @@ async function claudeText(t){
  L.push(`Distance ${(a.len/1000).toFixed(2)} km`+(a.hasEle?`, D+ ${r(a.up)} m, D- ${r(a.dn)} m, highest ${r(a.max)} m, lowest ${r(a.min)} m, steepest ~${r(a.steep)}° (over 50 m)`:', no elevation data'));
  if(a.hasEle){const bins=[[0,15],[15,25],[25,30],[30,35],[35,40],[40,45],[45,90]],tot=bins.map(()=>0);for(let i=1;i<n;i++){const s=a.slope[i],dd=a.d[i]-a.d[i-1];if(!isFinite(s))continue;const k=bins.findIndex(([lo,hi])=>s>=lo&&s<hi);if(k>=0)tot[k]+=dd}
   L.push('Distance by slope of the track itself (15 m window): '+bins.map(([lo,hi],k)=>`${hi===90?'>'+lo:lo+'-'+hi}°: ${(tot[k]/1000).toFixed(2)} km`).join(', '));
-  const e=estimate(t);const[pu,pd,pf]=paceOf(spOf(t));L.push(`Time estimate with my ${SPORT[spOf(t)].l.toLowerCase()} pace (up ${pu} m/h, down ${pd} m/h, flat ${pf} km/h, ${PROF.breaks} min breaks): ${fmtDur(e.h)}`)}
+  const e=estimate(t,null,true);const[pu,pd,pf]=ownPace(spOf(t));L.push(`Time estimate with my ${SPORT[spOf(t)].l.toLowerCase()} pace (up ${pu} m/h, down ${pd} m/h, flat ${pf} km/h, ${PROF.breaks} min breaks): ${fmtDur(e.h)}`)}
  L.push(`Start ${P[0][0].toFixed(5)}, ${P[0][1].toFixed(5)} · End ${P[n-1][0].toFixed(5)}, ${P[n-1][1].toFixed(5)}`);
  const bt=await beraForTrack(t);
  if(bt&&bt.c&&bt.c.b&&!bt.c.b.off){const b=bt.c.b;L.push(`Météo-France avalanche bulletin, massif ${b.massif}, issued ${b.date}, valid until ${b.valid}: max risk ${b.max}/5${b.r2&&b.alt?` (below ${b.alt} m: ${b.r1}, above: ${b.r2})`:''}. Dangerous slopes: ${b.slopes.join(' ')||'n/a'}. ${b.resume.replace(/\s+/g,' ')} ${b.com}`.trim());
@@ -2118,11 +2190,11 @@ function altParts(t,ok){const a=t.a,G=[];if(!a.hasEle)return G;const n=Math.max(
  for(let k=0;k<=n;k++){const d=a.len*k/n,e=alongAt(t,d)[2];if(isFinite(e)&&ok(e)){if(g)g[1]=d;else G.push(g=[d,d])}else g=null}
  return G.filter(x=>x[1]-x[0]>=40)}
 const kmTx=G=>G.slice(0,8).map(([x,y])=>`${(x/1000).toFixed(1)}–${(y/1000).toFixed(1)}`).join(', ')+(G.length>8?' and shorter parts':'');
-/* durations in hours and the last start / last departure from the top that end one hour before sunset */
+/* only for the companion, so with ownPace: durations in hours and the last start / last departure from the top that end one hour before sunset */
 function tourTimes(t){
  const a=t.a,n=t.pts.length,sp=spOf(t),top=topIdx(t),q=PROF.breaks/60,loop=n>1&&hav(t.pts[0],t.pts[n-1])<300;if(!a.hasEle||n<2)return null;
- const sub=(i,j)=>{const d=a.d.slice(i,j+1);return estimate({pts:t.pts.slice(i,j+1),a:{hasEle:true,ele:a.ele.slice(i,j+1),d,len:a.d[j]-a.d[i]}},sp).h-q};
- const all=estimate(t).h,back=loop?0:estimate({pts:[...t.pts].reverse(),a:{hasEle:true,ele:[...a.ele].reverse(),d:a.d.map(d=>a.len-d).reverse(),len:a.len}},sp).h-q;
+ const sub=(i,j)=>{const d=a.d.slice(i,j+1);return estimate({pts:t.pts.slice(i,j+1),a:{hasEle:true,ele:a.ele.slice(i,j+1),d,len:a.d[j]-a.d[i]}},sp,true).h-q};
+ const all=estimate(t,null,true).h,back=loop?0:estimate({pts:[...t.pts].reverse(),a:{hasEle:true,ele:[...a.ele].reverse(),d:a.d.map(d=>a.len-d).reverse(),len:a.len}},sp,true).h-q;
  const hm=m=>{m=Math.floor(m);return m<0?'the day before':`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`},tot=all+back,down=loop?(top<n-1?sub(top,n-1):0):back;
  return{loop,all,back,tot,top,hm,toTop:top>0?sub(0,top)+q:0,limits(day){const s=sunTimes(t.pts[0][0],t.pts[0][1],day);if(!s)return null;const end=s[1].split(':').reduce((h,m)=>+h*60+ +m)-60;return{rise:s[0],set:s[1],end:hm(end),start:hm(end-tot*60),leave:top>0?hm(end-down*60):''}}};
 }
@@ -2181,7 +2253,7 @@ function aiCard(t,day,b,ter,wxT,wxD,why){
  const Z=wxD&&wxD.j&&wxD.j.hourly,zi=Z?Z.time.indexOf(day+'T12:00'):-1,z0=zi>=0?Z.freezing_level_height[zi]:null;
  rows.push(['Weather up top',W.length?W.join('\n')+(z0==null?'':`\n0 °C level at noon: ${r(z0/50)*50} m`)+(wxT.stale?`\nOld copy saved ${fDT(wxT.t)}`:''):'No forecast loaded for this day']);
  const T_=tourTimes(t),l=T_&&T_.limits(day);
- if(T_)rows.push(['Time at your pace',`${fmtDur(T_.tot)} ${T_.loop?'in all':`there and back, ${fmtDur(T_.all)} to the end of the line`}, with breaks`+(l?`\nDaylight limits, not a plan: start by ${l.start}${l.leave?`, off the top by ${l.leave}`:''} (sunset ${l.set}). Warming can mean much earlier.`:'')]);
+ if(T_)rows.push([stvPaceOf(spOf(t)).some(v=>v!=null)?'Time at the pace you typed (Strava averages are never used with AI)':'Time at your pace',`${fmtDur(T_.tot)} ${T_.loop?'in all':`there and back, ${fmtDur(T_.all)} to the end of the line`}, with breaks`+(l?`\nDaylight limits, not a plan: start by ${l.start}${l.leave?`, off the top by ${l.leave}`:''} (sunset ${l.set}). Warming can mean much earlier.`:'')]);
  return{day,danger:!!b||spOf(t)==='ski',title:dayTx(day),head:on?b.title||'':'',valid:on?fDT(b.valid):'',warn,rows,haz,full};
 }
 const cardTx=c=>[c.warn,...c.rows.map(x=>x[0]+': '+x[1].replace(/\n0 °C level.*/,'').replace(/\n/g,'; ')),...c.haz.map(x=>`Bulletin hazard${x[2]?` (${x[2]})`:''}: "${x[0]}" ${x[3]?`Signs: ${x[3]}. `:''}${x[4]||x[1]}`),c.danger?'Danger line: '+DANGER:''].filter(Boolean).map(x=>'- '+x).join('\n');
@@ -2220,8 +2292,8 @@ async function aiData(t,day){
  const loop=n>1&&hav(P[0],P[n-1])<300;
  L.push(`Distance ${k1(a.len)} km, ${loop?'loop':'one way'}`+(a.hasEle?`, climb ${r(a.up)} m, descent ${r(a.dn)} m, highest ${r(a.max)} m at km ${k1(a.d[top])}, lowest ${r(a.min)} m, steepest part of the track about ${r(a.steep)}°`:', no heights in the file'));
  L.push(`Start ${P[0][0].toFixed(4)}, ${P[0][1].toFixed(4)}${town?' near '+town:''}`);
- const[pu,pd,pf]=paceOf(sp);L.push(`User's pace: up ${pu} m/h, down ${pd} m/h, flat ${pf} km/h. Estimated total ${fmtDur(estimate(t).h)} including ${PROF.breaks} min of breaks.`);
- if(a.hasEle&&top>0&&top<n-1){const part=(i,j)=>{const d=a.d.slice(i,j+1);return estimate({pts:P.slice(i,j+1),a:{hasEle:true,ele:a.ele.slice(i,j+1),d,len:a.d[j]-a.d[i]}},sp).h-PROF.breaks/60};L.push(`Without breaks: start to highest point ${fmtDur(part(0,top))}, highest point to end ${fmtDur(part(top,n-1))}.`)}
+ const[pu,pd,pf]=ownPace(sp);L.push(`User's pace: up ${pu} m/h, down ${pd} m/h, flat ${pf} km/h. Estimated total ${fmtDur(estimate(t,null,true).h)} including ${PROF.breaks} min of breaks.`);
+ if(a.hasEle&&top>0&&top<n-1){const part=(i,j)=>{const d=a.d.slice(i,j+1);return estimate({pts:P.slice(i,j+1),a:{hasEle:true,ele:a.ele.slice(i,j+1),d,len:a.d[j]-a.d[i]}},sp,true).h-PROF.breaks/60};L.push(`Without breaks: start to highest point ${fmtDur(part(0,top))}, highest point to end ${fmtDur(part(top,n-1))}.`)}
  if(a.hasEle){const step=Math.max(200,a.len/30);L.push('','PROFILE (km: altitude m, slope of the track °)');let last=-1e9;const row=[];for(let i=0;i<n;i++)if((a.d[i]-last>=step||i===n-1)&&isFinite(a.ele[i])){last=a.d[i];row.push(`${k1(a.d[i])}: ${r(a.ele[i])}${isFinite(a.slope[i])?', '+r(a.slope[i]):''}`)}L.push(row.join(' | '))}
  const b=bra.c&&bra.c.b&&!bra.c.b.off?bra.c.b:null;
  L.push('',`TERRAIN OF 30° OR MORE UNDER THE ROUTE (IGN heights, checked every ${r(ter.step||40)} m)`);

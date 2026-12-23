@@ -171,6 +171,13 @@ export default {
         const r = await fetch('https://www.strava.com/api/v3/athlete/activities?' + q, { headers: { Authorization: 'Bearer ' + tk } });
         return new Response(r.body, { status: r.status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
       }
+      // one activity's time, distance and altitude, for the pace averages in Profile
+      if (url.pathname === '/strava/streams' && req.method === 'GET') {
+        const id = url.searchParams.get('id') || '';
+        if (!/^\d{1,20}$/.test(id)) return json(req, 400, { error: 'activity id needed' });
+        const r = await fetch(`https://www.strava.com/api/v3/activities/${id}/streams?keys=time,distance,altitude,moving&key_by_type=true`, { headers: { Authorization: 'Bearer ' + (req.headers.get('X-Strava-Token') || '') } });
+        return new Response(r.body, { status: r.status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
+      }
       return json(req, 404, { error: 'Not found' });
     }
 
