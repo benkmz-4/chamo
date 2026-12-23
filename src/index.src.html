@@ -830,6 +830,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <div class="dlgHead"><h2 id="moreTitle">Route</h2><button id="moreClose" type="button" aria-label="Close">✕</button></div>
  <div class="moreList">
   <button id="mEdit" type="button" data-bar="1"><i>✎</i>Edit route</button>
+  <button id="mDup" type="button"><i>⧉</i>Duplicate route</button>
   <button id="mShare" type="button" data-bar="1"><i>↗</i>Share tour (times and safety contact)</button>
   <button id="mOffline" type="button" data-bar="1"><i>⤓</i>Save the map around this route</button>
   <button id="mPage" type="button" data-bar="1"><i>🌐</i>Public web page</button>
@@ -1837,6 +1838,7 @@ $('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))$('moreDlg'
 $('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
 $('mOffline').addEventListener('click',()=>{$('moreDlg').close();svOpen(true)});
 $('mEdit').addEventListener('click',()=>{$('moreDlg').close();$('pedit').click()});
+$('mDup').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close();if(t)dupRoute(t)});
 $('mShare').addEventListener('click',()=>{$('moreDlg').close();$('pshare').click()});
 $('pdet').addEventListener('click',()=>{const t=T.get(sel);if(t)rdOpen(t)});
 $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=!$('aspOn').checked;ls.set('aspOn',$('aspOn').checked);aspUpdate();if(!$('aspOn').checked)toast('Dangerous-slope flags off')});
@@ -2844,6 +2846,14 @@ $('pnRound').addEventListener('click',()=>{if(E.stops.length<2)return;addStop(L.
 $('pnToggle').addEventListener('click',()=>$('plan').classList.toggle('open'));
 $('pnClose').addEventListener('click',()=>{editEnd();list()});
 addEventListener('keydown',e=>{if(!E||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const z=(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z';if(z){e.preventDefault();(e.shiftKey?$('pnRedo'):$('pnUndo')).click()}});
+/* Duplicate: the copy is a route of its own from the start (saved and synced), then opens in the planner. The original is not touched. */
+function copyName(name){const base=name.replace(/ \(copy(?: \d+)?\)$/,''),used=new Set([...T.values()].map(t=>t.name));let c=base+' (copy)';for(let i=2;used.has(c);i++)c=`${base} (copy ${i})`;return c}
+async function dupRoute(o){
+ const now=Date.now(),name=copyName(o.name),folder=o.folder||'',pts=o.pts.map(q=>q.slice()),meta={sport:spOf(o),diff:o.diff||'',desc:o.desc||'',ways:o.ways||''};
+ const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name,folder,gpx:toGPX(name,folder,pts,meta),...meta,added:now,updated:now,visible:true,owner:sync.uid(),pts,a:analyse(pts)};
+ T.set(t.id,t);draw(t);await save(t);sync.push(t);
+ if(RD)rdClose('hide');editStart(t.id);toast(`Saved as "${name}"`);
+}
 $('newRoute').addEventListener('click',()=>{sel=null;editStart(null)});
 /* live elevation profile while editing: each segment sampled every ~25 m, heights from IGN altimetry (cached) */
 const eleCache=new Map();const ek=(a,b)=>a.toFixed(5)+','+b.toFixed(5);let eleTimer=null,eleBusy=false;
