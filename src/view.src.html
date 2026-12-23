@@ -41,6 +41,10 @@ h1{font-size:25px;line-height:1.15;margin:10px 0 6px;overflow-wrap:anywhere}
 @container (max-width:370px){.stats{grid-template-columns:1fr 1fr}}
 .acts{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
 .acts a,.acts button{flex:1 1 0;display:inline-flex;justify-content:center;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap}
+/* same window as "Directions" in the app */
+#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}#goDlg::backdrop{background:#0006}
+.dlgHead{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}.dlgHead h2{margin:0;font-size:18px;color:var(--ink)}.dlgHead button{min-width:44px;min-height:44px;margin-right:-10px;background:none;border:0;color:var(--ink);font-size:18px;cursor:pointer}
+#goName{margin:0;font-weight:600;overflow-wrap:anywhere}.goBtns{display:grid;gap:8px;margin:12px 0 8px}.goBtns a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-weight:600;text-decoration:none}.goBtns #goG{background:var(--acc);border-color:var(--acc);color:#fff}
 .acts .go{flex:1 0 100%;background:var(--acc);border-color:var(--acc);color:#fff;font-size:16px;padding:12px}
 h2{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:24px 0 10px;font-weight:700}
 .note{color:var(--mute);font-size:13px}
@@ -86,6 +90,12 @@ footer a{color:inherit}
 <body>
 <aside id="side"><div class="top"><div class="brand"><img src="logo-96.png" alt=""><b>CHAMO</b><span>· shared route</span></div><a id="backApp" href="./">Open Chamo</a></div><div id="body"><p id="msg">Loading the route…</p></div></aside>
 <div id="map" style="position:relative"><div class="lt"><button id="slopeBtn" type="button" aria-pressed="true">Slopes</button></div></div>
+<dialog id="goDlg" aria-labelledby="goTitle">
+ <div class="dlgHead"><h2 id="goTitle">Directions to the start</h2><button id="goClose" type="button" aria-label="Close">✕</button></div>
+ <p id="goName"></p>
+ <div class="goBtns"><a id="goG" target="_blank" rel="noopener">Google Maps</a><a id="goW" target="_blank" rel="noopener">Waze</a></div>
+ <p id="goLL" class="note"></p>
+</dialog>
 <script>/*LEAFLET_JS*/</script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
@@ -161,6 +171,9 @@ function read(gpx,d){
 }
 /* everything drawn for the page on screen; emptied when another one opens (fitBounds is never animated: Leaflet ignores one asked for during a zoom) */
 const G=L.layerGroup().addTo(map);let onMove=null;
+$('goClose').addEventListener('click',()=>$('goDlg').close());
+for(const a of [$('goG'),$('goW')])a.addEventListener('click',()=>setTimeout(()=>$('goDlg').close(),300));
+$('goDlg').addEventListener('click',e=>{if(e.target===$('goDlg'))$('goDlg').close()});
 function clear(){appLink(true);G.clearLayers();if(onMove){map.off('mousemove',onMove);onMove=null}$('side').scrollTop=0}
 addEventListener('resize',()=>map.invalidateSize());
 
@@ -177,7 +190,7 @@ function show(r,back){
   <div class="meta">${diff?`<span class="df" style="background:${DIFF[diff][1]};color:${DIFF[diff][2]}">${DIFF[diff][0]}</span>`:''}<span>${loop?'Loop':'One way'}</span>${d.created?`<span>· shared on ${esc(new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))}</span>`:''}</div>
   ${st?`<div class="times"><div><span>Departure</span><b>${fT(st)}</b><span>${esc(fD(st))}</span></div><div><span>Expected back</span><b>around ${en?fT(en):'?'}</b><span>${en&&st.toDateString()===en.toDateString()?'same day':en?esc(fD(en)):''}</span></div></div>`:''}
   <div class="stats">${stat(km(len),'distance')}${has?stat('+'+nf(up)+' m','−'+nf(dn)+' m'):stat('–','no heights')}${stat(dur(est),'estimated')}${ski?stat(has?Math.round(steep)+'°':'–','max slope'):stat(has?nf(mx)+' m':'–','highest point')}</div>
-  <div class="acts"><a class="go" id="go" target="_blank" rel="noopener">➤ Directions to the start</a><button id="dl" type="button">⤓ GPX</button><button id="sh" type="button">↗ Share</button></div>
+  <div class="acts"><button class="go" id="go" type="button" aria-haspopup="dialog">➤ Directions to the start</button><button id="dl" type="button">⤓ GPX</button><button id="sh" type="button">↗ Share</button></div>
   <div id="cond"></div>
   <h2>Weather at the start</h2><div class="wx" id="wx"><div style="grid-column:1/-1" class="note">Loading the forecast…</div></div><p class="note" id="wxNote"></p>
   ${has?'<h2>Elevation</h2><div id="chartBox"><canvas id="pc"></canvas></div>':''}
@@ -188,8 +201,10 @@ function show(r,back){
   <footer>Maps and slopes © IGN. Weather: Open-Meteo (CC BY 4.0). ${ski?'Avalanche bulletin: Météo-France. ':''}Addresses: Base Adresse Nationale. Time estimated at an average pace, breaks included. Always check the conditions before you go.</footer>`;
  if(back)$('all').addEventListener('click',()=>{location.hash=id});
  /* actions */
- const apple=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
- $('go').href=apple?`https://maps.apple.com/?daddr=${P[0][0]},${P[0][1]}`:`https://www.google.com/maps/dir/?api=1&destination=${P[0][0]},${P[0][1]}`;
+ $('go').addEventListener('click',()=>{const q=P[0],at=q[0].toFixed(6)+'%2C'+q[1].toFixed(6);
+  $('goName').textContent=d.name;$('goLL').textContent=`Start point: ${q[0].toFixed(5)}, ${q[1].toFixed(5)}`;
+  $('goG').href=`https://www.google.com/maps/dir/?api=1&destination=${at}&travelmode=driving`;$('goW').href=`https://waze.com/ul?ll=${at}&navigate=yes`;
+  try{$('goDlg').showModal()}catch(e){$('goDlg').setAttribute('open','')}});
  $('dl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([gpx],{type:'application/gpx+xml'}));a.download=(d.name||'route').replace(/[\\/:*?"<>|]/g,'_')+'.gpx';document.body.appendChild(a);a.click();a.remove()});
  $('sh').addEventListener('click',async e=>{const b=e.currentTarget;try{if(navigator.share){await navigator.share({title:d.name,url:location.href});return}await navigator.clipboard.writeText(location.href);b.textContent='✓ Link copied'}catch(err){}});
  /* infos */
