@@ -29,7 +29,7 @@ Good to know: Firebase has no read-only sessions. The connector only contains re
 ## Put it online
 
 1. Cloudflare dashboard > Workers & Pages > Create > import the `chamo` repository.
-2. Name `chamo-connector`, root directory `connector`, no build command, deploy command `npx wrangler deploy`.
+2. Name `chamo-connector`, root directory `connector` (without it Cloudflare publishes the map app instead), no build command, deploy command `npx wrangler deploy`.
 3. Deploy. The storage and the link to the existing backend (`misty-king-2118`) come from `wrangler.jsonc`. There is no secret to enter.
 4. In Claude: Customize > Connectors > Add custom connector, paste the address above, sign in with a Chamo account.
 
