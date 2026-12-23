@@ -731,7 +731,8 @@ button:disabled{opacity:.5;cursor:default}
 .av.big{width:44px;height:44px;font-size:18px}
 #acctFab{top:64px}
 @media(min-width:761px){#acctFab{display:none!important}#beraFab{top:64px!important}}
-dialog#acctDlg{border:0;border-radius:16px;padding:0 18px 12px;max-height:calc(100dvh - 24px);overflow-y:auto;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
+/* no padding below: the sticky Cancel/Save bar sits on the bottom edge, or the form shows under it */
+dialog#acctDlg{border:0;border-radius:16px;padding:0 18px;max-height:calc(100dvh - 24px);overflow-y:auto;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 dialog::backdrop{background:#0008}
 .dlgHead{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
 .dlgHead h2{margin:0;font-size:18px;color:var(--ink)}
@@ -743,7 +744,7 @@ dialog::backdrop{background:#0008}
 #signOut{width:100%}
 #authForm{display:grid;gap:8px}
 .dh{font-size:15px;margin:18px 0 8px}
-.profBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:var(--panel);padding:8px 0 0}.profBtns button{min-width:100px}
+.profBtns{display:flex;gap:8px;justify-content:flex-end;margin:14px -18px 0;position:sticky;bottom:0;background:var(--panel);padding:10px 18px 14px;border-top:1px solid var(--line);z-index:1}.profBtns button{min-width:100px}
 #pMsg:empty{display:none}
 .ptab{width:100%;border-collapse:collapse;font-size:13px}.ptab th{font-weight:500;color:var(--mute);text-align:center;padding:0 2px 4px;line-height:1.1}.ptab td{padding:3px 2px;white-space:nowrap}.ptab input{font:inherit;font-size:16px;width:100%;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:6px;text-align:center}
 .ptab .stvTag{display:block;font-size:11px;line-height:1.2;color:var(--mute);padding-left:22px}
