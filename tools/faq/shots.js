@@ -93,7 +93,7 @@ async function route(body) {
   await shot('slopes', { x: 0, y: 150, width: 330, height: 330 });
   await js(() => { document.getElementById('lyr').style.visibility = '' });
   // planner: three taps on the map
-  await js(() => { for (const t of __st.T.values()) __st.map.removeLayer(t.group); __st.map.setView([45.5955, 6.09], 13.6, { animate: false }); document.getElementById('newRoute').click() }); await p.waitForTimeout(800); await p.locator('#eSport').selectOption('hike'); await js(() => { const c = document.getElementById('pnFollow'); if (!c.checked) c.click() });
+  await js(() => { __st.map.setView([45.5955, 6.09], 13.6, { animate: false }); document.getElementById('newRoute').click() }); await p.waitForTimeout(800); await p.locator('#eSport').selectOption('hike'); await js(() => { const c = document.getElementById('pnFollow'); if (!c.checked) c.click() });
   for (const q of [[45.6101, 6.1075], [45.6085, 6.0830], [45.5985, 6.0785]]) { await p.evaluate(q => __st.map.fire('click', { latlng: L.latLng(q[0], q[1]) }), q); await p.waitForTimeout(3000) }
   await shot('planner');
   await br.close(); srv.close();

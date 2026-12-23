@@ -1117,6 +1117,7 @@ body.editing.noProf #profile{display:none}
 .ptop #pnTitle{font:700 17px/1.2 var(--hfont);padding-left:2px}
 .ptop>button{width:36px;height:36px;min-height:36px;border-radius:10px;padding:0;display:grid;place-items:center;color:var(--ink)}
 .ptop>button:hover:not(:disabled){background:var(--bg)}
+#pnOthers.off{color:var(--mute)}#pnOthers:not(.off) .sl{display:none}
 .pbody{padding:14px 16px 0;gap:10px}
 .pbody>*{margin:0!important}
 .pmeta{display:grid;gap:8px}
@@ -1256,7 +1257,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <div id="map"></div>
   <div id="plan" hidden>
    <div class="ptop"><button id="pnClose" type="button" aria-label="Close without saving">✕</button><b id="pnTitle">Plan a route</b>
-    <button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button></div>
+    <button id="pnOthers" type="button" aria-pressed="false" aria-label="My other routes on the map"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 3l16 18"/></svg></button><button id="pnUndo" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button><button id="pnRedo" type="button" aria-label="Redo" title="Redo (Shift+Ctrl/Cmd+Z)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button></div>
    <div class="pbody">
     <div class="pmore pmeta">
      <div class="erow"><select id="eSport" aria-label="Sport"></select></div>
@@ -4559,8 +4560,12 @@ function draw(t){
  hit.on('mouseout',()=>{if(sel===t.id)hover(-1)});
  const dot=(q,c)=>L.circleMarker([q[0],q[1]],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(g);
  dot(p[0],'#22a36b');dot(p[p.length-1],'#e3035b');
- t.group=g;if(t.visible)g.addTo(map);
+ t.group=g;trackShow(t);
 }
+/* a route's saved line is on the map when its eye is on; in the planner, never the route being edited, and the others only if asked (pnOthers) */
+let othersOn=ls.get('planOthers',false);
+function trackShow(t){if(!t.group)return;t.visible&&(!E||(othersOn&&E.id!==t.id))?t.group.addTo(map):map.removeLayer(t.group)}
+const tracksShow=()=>{for(const t of T.values())trackShow(t)};
 const nearest=(t,ll)=>{let b=-1,bd=Infinity;t.pts.forEach((q,i)=>{const dd=(q[0]-ll.lat)**2+((q[1]-ll.lng)*Math.cos(q[0]*rad))**2;if(dd<bd){bd=dd;b=i}});return b};
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
 const fold=new Set(ls.get('fold',[]));
@@ -4598,11 +4603,11 @@ map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
  const gh=e.target.closest('li.gh');if(!gh)return;const k=gh.dataset.g;
  if(e.target.closest('.fold')){fold.has(k)?fold.delete(k):fold.add(k);ls.set('fold',[...fold]);list();return}
- if(e.target.closest('.gvis')){const ts=[...T.values()].filter(t=>(t.folder||'')===k);const on=!ts.some(t=>t.visible);for(const t of ts){t.visible=on;on?t.group.addTo(map):map.removeLayer(t.group);save(t)}list()}
+ if(e.target.closest('.gvis')){const ts=[...T.values()].filter(t=>(t.folder||'')===k);const on=!ts.some(t=>t.visible);for(const t of ts){t.visible=on;trackShow(t);save(t)}list()}
 });
 $('tracks').addEventListener('click',e=>{
  const li=e.target.closest('li[data-id]');if(!li)return;const t=T.get(li.dataset.id);if(!t)return;
- if(e.target.closest('.eye')){t.visible=!t.visible;t.visible?t.group.addTo(map):map.removeLayer(t.group);save(t);list();return}
+ if(e.target.closest('.eye')){t.visible=!t.visible;trackShow(t);save(t);list();return}
  select(t.id,true);
 });
 /* ---------- drag a route onto a group (mouse: drag; touch: press and hold, then drag) ---------- */
@@ -4663,7 +4668,7 @@ function delTrack(t){
  list();aspUpdate();
 }
 function select(id,fit){
- sel=id;const t=T.get(id);if(!t.visible){t.visible=true;t.group.addTo(map);save(t)}
+ sel=id;const t=T.get(id);if(!t.visible){t.visible=true;trackShow(t);save(t)}
  if(fit)map.fitBounds(L.latLngBounds(t.pts.map(q=>[q[0],q[1]])),innerWidth<=760?{paddingTopLeft:[30,70],paddingBottomRight:[30,innerHeight*.48]}:{padding:[30,30]});
  $('dlTrack').disabled=false;list();aspUpdate();
  $('profile').classList.add('on');map.invalidateSize();prof();
@@ -6237,7 +6242,8 @@ function editStart(id){
  const rs=t?spOf(t):(SPORT[sportF]?sportF:(SPORT[ls.get('lastSport','ski')]?ls.get('lastSport','ski'):'ski'));
  E={id,name:t?t.name:'',folder:t?(t.folder||''):'',stops:[],legs:[],undo:[],redo:[],cut:null,fill:null,rs,sport:SPORT[rs].trail,follow:rs==='ski'?false:ls.get('planFollow',true),open:false};$('eSport').value=rs;
  if(t&&t.pts.length>1)autoStops(t);
- if(t){map.removeLayer(t.group);if(sel!==id){sel=id;list()}}
+ if(t&&sel!==id){sel=id;list()}
+ tracksShow();othersBtn();
  hover(-1);$('profile').classList.add('on');
  $('eName').value=E.name;$('eFolder').value=E.folder;$('eDel').hidden=!t;$('eDel').textContent='Delete route';$('eDel').dataset.sure='';
  $('pnTitle').textContent=t?'Edit route':'Plan a route';planMsg('');
@@ -6247,10 +6253,13 @@ function editStart(id){
  renderPlan();
  if(t&&E.follow&&hasOrs()&&E.legs.length)snapOffer(E.legs.length);
 }
+/* eye in the planner's top bar: the other routes stay hidden while editing unless it is on (remembered on this device) */
+function othersBtn(){const b=$('pnOthers'),l=othersOn?'Hide my other routes':'Show my other routes';b.hidden=![...T.values()].some(t=>t.visible&&t.id!==E.id);b.classList.toggle('off',!othersOn);b.setAttribute('aria-pressed',othersOn);b.title=l}
+$('pnOthers').addEventListener('click',()=>{othersOn=!othersOn;ls.set('planOthers',othersOn);tracksShow();othersBtn();toast(othersOn?'Other routes shown':'Other routes hidden')});
 function editEnd(){
  if(!E)return;const t=E.id?T.get(E.id):null;cutEnd(true);eLayer.clearLayers();
- if(t){t._b=null;if(t.visible)t.group.addTo(map)}
- E=null;$('plan').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();hover(-1);
+ if(t)t._b=null;
+ E=null;tracksShow();$('plan').hidden=true;document.body.classList.remove('editing');map.doubleClickZoom.enable();hover(-1);
  if(sel&&T.get(sel)){$('profile').classList.add('on');prof()}else $('profile').classList.remove('on');setTimeout(()=>map.invalidateSize(),30);
 }
 const legTrail=l=>!!l&&(l.mode==='route'||l.mode==='pending'||(l.mode==='line'&&l.want==='route'));
@@ -6505,7 +6514,7 @@ function upsertLocal(r){
  const t={id:r.id,name:r.name||g.name,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,gpx:r.gpx,added:r.added||Date.now(),updated:r.updated||Date.now(),visible:old?old.visible:true,owner:r.owner,pts:g.pts,a:analyse(g.pts)};
  if(old&&old.group)map.removeLayer(old.group);
  T.set(t.id,t);draw(t);save(t);
- if(E&&E.id===t.id)map.removeLayer(t.group);
+ if(E)othersBtn();
  if(RD===t.id)rdRender(t);
 }
 

@@ -1,9 +1,9 @@
-const V='chamo-v79';
+const V='chamo-v80';
 const SHELL=['./','index.html','view.html','faq.html','config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','logo-96.png','fonts/archivo.woff2','fonts/inter.woff2','vendor/fflate.js','vendor/firebase-app-compat.js','vendor/firebase-auth-compat.js','vendor/firebase-firestore-compat.js'];
 // 3D library: kept in its own cache, so a new release does not download it again. Change the name when vendor/maplibre changes.
 const GL='chamo-maplibre-6.23.1';
 // FAQ pictures: also in their own cache, so a new release does not download them again. Change the name when a picture in faq/ changes.
-const FAQ='chamo-faq-2',FAQ_PICS=['planner','offline','slopes','bulletin','share','companion'].map(n=>`faq/${n}.webp`);
+const FAQ='chamo-faq-3',FAQ_PICS=['planner','offline','slopes','bulletin','share','companion'].map(n=>`faq/${n}.webp`);
 // Always fetch fresh copies when installing (skip the browser's HTTP cache).
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
   // not needed for the app itself: a failed picture must not block the new version
