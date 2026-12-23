@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseXML } from '../src/xml.js';
-import { alongAt, altParts, analyse, makeRoute, paceOf, sunTimes, tourTimes } from '../src/route.js';
+import { alongAt, altParts, analyse, makeRoute, paceOf, sunTimes, terrain, tourTimes } from '../src/route.js';
 import { covers, massifAt, parseBRA } from '../src/bulletin.js';
 import { conditionsText, dayOf, defaultDay, routeText } from '../src/tools.js';
 import { bra, climb, gpx, massifs } from './fixtures.mjs';
@@ -55,4 +55,12 @@ test('bulletin: every hazard kept, days it does not cover flagged', () => {
 test('days', () => {
   assert.equal(defaultDay(Date.parse('2026-12-22T08:00:00Z')), '2026-12-22'); assert.equal(defaultDay(Date.parse('2026-12-22T18:00:00Z')), '2026-12-23');
   assert.equal(dayOf('2026-12-24'), '2026-12-24'); for (const bad of ['2026-02-30', 'soon', '']) assert.throws(() => dayOf(bad), RangeError);
+});
+
+test('heights: asks IGN again when it is too busy, gives up on other errors', async t => {
+  const real = globalThis.fetch; let calls = 0; t.after(() => { globalThis.fetch = real; });
+  globalThis.fetch = async u => ++calls === 1 ? new Response('', { status: 429 }) : Response.json({ elevations: new URL(u).searchParams.get('lat').split('|').map(() => 1500) });
+  const ter = await terrain(route()); assert.equal(ter.missing, 0); assert.ok(calls > 1);
+  calls = 0; globalThis.fetch = async () => { calls++; return new Response('', { status: 500 }); };
+  await assert.rejects(terrain(route()), /answered 500/); assert.equal(calls, 1);
 });

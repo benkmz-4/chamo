@@ -166,7 +166,14 @@ export async function terrain(r) {
   const z = new Array(q.length).fill(NaN);
   for (let s = 0; s < q.length; s += 100) {
     const g = q.slice(s, s + 100);
-    const res = await fetch(`https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${g.map(x => x[1].toFixed(6)).join('|')}&lat=${g.map(x => x[0].toFixed(6)).join('|')}&resource=ign_rge_alti_wld&zonly=true`);
+    const url = `https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon=${g.map(x => x[1].toFixed(6)).join('|')}&lat=${g.map(x => x[0].toFixed(6)).join('|')}&resource=ign_rge_alti_wld&zonly=true`;
+    let res = await fetch(url);
+    // IGN limits how many requests come in per second: two questions at once can pass that
+    for (let k = 1; res.status === 429 && k <= 3; k++) {
+      await res.body?.cancel();
+      await new Promise(f => setTimeout(f, 1000 * k + Math.random() * 500));
+      res = await fetch(url);
+    }
     if (!res.ok) throw new Error(`IGN heights answered ${res.status}`);
     const j = await res.json();
     g.forEach((_, k) => { const v = j.elevations && j.elevations[k]; if (typeof v === 'number' && v > -1000) z[s + k] = v; });
