@@ -85,7 +85,7 @@ dialog::backdrop{background:#0008}
 .profBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;position:sticky;bottom:0;background:var(--panel);padding:8px 0 0}.profBtns button{min-width:100px}
 #pMsg:empty{display:none}
 .ptab{width:100%;border-collapse:collapse;font-size:13px}.ptab th{font-weight:500;color:var(--mute);text-align:center;padding:0 2px 4px;line-height:1.1}.ptab td{padding:3px 2px;white-space:nowrap}.ptab input{font:inherit;font-size:16px;width:100%;min-width:0;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:38px;padding:6px;text-align:center}
-.ptab input.fromStv{border-color:#fc5200;border-width:2px}
+.ptab .stvTag{display:block;font-size:11px;line-height:1.2;color:var(--mute);padding-left:22px}
 .pace{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pace label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .pace span{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px}
@@ -1421,12 +1421,15 @@ const PSPORTS=['ski',...Object.keys(PACED)],paceId=(k,j)=>k==='ski'?['pUp','pDow
 const eachPace=f=>{for(const k of PSPORTS)for(let j=0;j<3;j++)f($(paceId(k,j)),k,j)};
 /* an input whose number came from Strava carries it in data-stv; typing another number makes it the user's own */
 const isStv=el=>el.dataset.stv!==undefined&&+el.value===+el.dataset.stv;
-const markStv=(el,v)=>{if(v==null)delete el.dataset.stv;else el.dataset.stv=v;el.classList.toggle('fromStv',isStv(el));el.title=isStv(el)?'Average from Strava':''};
+/* a quiet "from Strava" under the sport's name, while at least one of its numbers is an average (an outline on the inputs read as an error) */
+const stvTag=el=>{el.title=isStv(el)?'Average from Strava':'';const tr=el.closest('tr'),on=[...tr.querySelectorAll('input')].some(isStv);let g=tr.querySelector('.stvTag');
+ if(on&&!g){g=document.createElement('small');g.className='stvTag';g.textContent='from Strava';tr.cells[0].append(g)}else if(!on&&g)g.remove()};
+const markStv=(el,v)=>{if(v==null)delete el.dataset.stv;else el.dataset.stv=v;stvTag(el)};
 const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k];eachPace((el,k,j)=>{el.value=paceOf(k)[j];markStv(el,stvPaceOf(k)[j])})};
 paintProf();
 const profDirty=()=>{let d=Object.entries(PF).some(([id,k])=>!['up','down','flat'].includes(k)&&String($(id).value).trim()!==String(PROF[k]));
  eachPace((el,k,j)=>{if(String(el.value).trim()!==String(paceOf(k)[j])||isStv(el)!==(stvPaceOf(k)[j]!=null))d=true});return d};
-for(const id of new Set([...Object.keys(PF),...PSPORTS.flatMap(k=>[0,1,2].map(j=>paceId(k,j)))]))$(id).addEventListener('input',()=>{const el=$(id);if(el.dataset.stv!==undefined)el.classList.toggle('fromStv',isStv(el));$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
+for(const id of new Set([...Object.keys(PF),...PSPORTS.flatMap(k=>[0,1,2].map(j=>paceId(k,j)))]))$(id).addEventListener('input',()=>{const el=$(id);if(el.dataset.stv!==undefined)stvTag(el);$('pSave').disabled=!profDirty();$('pMsg').textContent=''});
 $('pOrsTest').addEventListener('click',async()=>{const k=$('pOrs').value.trim(),o=$('pOrsRes');if(!k){o.textContent='Paste a key first.';return}
  o.textContent='Testing…';try{const r=await orsRoute({lat:45.9046,lng:6.4239},{lat:45.9070,lng:6.4300},'hike',k);routeCache.clear();o.textContent=`✓ Works: trail found (${r.pts.length} points).`}
  catch(e){o.textContent=e.status===401||e.status===403?'✕ Key refused ('+e.status+'). Copy it again from account.heigit.org.':e instanceof TypeError?'✕ Could not reach openrouteservice (blocked or offline): '+e.message:'✕ '+String(e.message).slice(0,120)}});
