@@ -167,3 +167,11 @@ Planner > "Remove a section": pick where the part begins and ends (on the map or
 ## Other routes while editing (v80)
 
 The planner hides every other route, so only the one being drawn or edited is on the map. The eye in its top bar shows them again; the choice is remembered on the device (`st.planOthers`). The eye only appears when another route would be visible. The routes' own show/hide setting is not changed: closing the planner brings back what was there (`trackShow` decides for every route).
+
+## Share several routes (v83)
+
+Routes panel > ↗ (right of the search box), or route ⋯ > "Share with other routes": pick 2 to 4 routes and send one link. `view.html#<id>` shows them numbered on one map with a card each; `view.html#<id>/2` is the full page of the second one.
+
+- One `shares/{id}` document holds them all, with the same fields as a single tour, so `firestore.rules` did not change. Its `gz` is `{"v":1,"routes":[{name,up,dn,gpx}]}` instead of a GPX; `view.html` tells them apart by the first character.
+- It is a copy at the time of sharing. The GPX is rebuilt from the points: recording times, sensor data and the group name are left out.
+- Same protection as a tour link: the send buttons unlock once the link is read back from the server, and links sent in the last 3 days are put back if missing (`shareHeal`).
