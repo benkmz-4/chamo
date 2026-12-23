@@ -513,6 +513,8 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 #pnStops .hd{min-width:28px;min-height:36px;display:grid;place-items:center;border-radius:8px}
 #pnStops .hd:hover{background:var(--bg)}
 
+@media(max-width:760px){body.editing #ptip{top:8px}}
+#ptip b{font-size:14px;font-variant-numeric:tabular-nums}#ptip span{color:var(--mute);margin-left:10px}
 /* ---------- planner: remove a section ---------- */
 #toast{pointer-events:none}
 #pnCutBtn{min-height:40px;border-radius:12px;font-weight:600;font-size:14px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:8px}
@@ -1222,7 +1224,7 @@ function prof(){
  const t=curT();if(!t)return;const a=t.a,ctx=pc.getContext('2d'),dpr=devicePixelRatio||1;
  const W=pc.clientWidth,Hh=pc.clientHeight;pc.width=W*dpr;pc.height=Hh*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
  const cs=getComputedStyle(document.body),ink=cs.color,dark=matchMedia('(prefers-color-scheme: dark)').matches,mute=dark?'#98a8a0':'#5a6670',line=dark?'#3d4a57':cs.getPropertyValue('--line');
- const L0=58,R0=14,T0=innerWidth<=760?66:40,B0=20,w=W-L0-R0,h=Hh-T0-B0;
+ const L0=58,R0=14,T0=innerWidth>760?40:E?38:70,B0=20,w=W-L0-R0,h=Hh-T0-B0;
  if(!a.hasEle||t.pts.length<2){ctx.fillStyle=mute;ctx.font='14px system-ui';ctx.fillText(E?(t.pts.length<2?'Add points to see the elevation profile.':(navigator.onLine?'Loading heights…':'Heights need a connection; they will be estimated on save.')):'This GPX has no elevation data, so there is no profile.',L0,Hh/2);$('ptip').textContent=t.name;return}
  /* Komoot-like: soft tinted area, slope-coloured line, slope strip under the area, light dashed grid */
  let lo=a.min,hi=a.max;const pad=Math.max(25,(hi-lo)*.12);lo=Math.max(0,lo-pad);hi+=pad;
@@ -1253,13 +1255,11 @@ function prof(){
  path();ctx.strokeStyle=dark?'#0b1117':'#ffffff';ctx.lineWidth=5;ctx.stroke();
  if(lc){path();ctx.strokeStyle=lc;ctx.lineWidth=2.5;ctx.stroke()}
  else{let i0=0;for(let i=1;i<=a.d.length;i++){if(i===a.d.length||a.col[i]!==a.col[i0]){ctx.beginPath();let st=false;for(let k=Math.max(0,i0-1);k<Math.min(i+1,a.d.length);k++){if(!isFinite(a.ele[k]))continue;const x=X(a.d[k]),y=Y(a.ele[k]);st?ctx.lineTo(x,y):ctx.moveTo(x,y);st=true}ctx.strokeStyle=a.col[i0]==='#7d8790'?acc:a.col[i0];ctx.lineWidth=2.5;ctx.stroke();i0=i}}}
- /* hover: guide, dot and a pill with distance, height and slope */
+ /* hover: guide and dot on the line; distance, height and slope go in the title row, so nothing covers the line */
  if(hoverI>=0&&isFinite(a.ele[hoverI])){const x=X(a.d[hoverI]),y=Y(a.ele[hoverI]);
   ctx.strokeStyle=ink;ctx.globalAlpha=.35;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+.5,T0);ctx.lineTo(x+.5,base);ctx.stroke();ctx.globalAlpha=1;
   ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=ink;ctx.stroke();
-  const txt=`${km(a.d[hoverI])} · ${nfmt(a.ele[hoverI])} m${isFinite(a.slope[hoverI])?' · '+Math.round(a.slope[hoverI])+'°':''}`;ctx.font='600 12px system-ui';const tw=ctx.measureText(txt).width+16;
-  let bx=x-tw/2;bx=Math.max(L0,Math.min(W-R0-tw,bx));const by=Math.max(T0-2,y-32);ctx.fillStyle=dark?'#e8edf1':'#13202b';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,tw,22,11):ctx.rect(bx,by,tw,22);ctx.fill();ctx.fillStyle=dark?'#13202b':'#fff';ctx.fillText(txt,bx+8,by+15);
-  $('ptip').textContent=t.name}
+  $('ptip').innerHTML=`<b>${km(a.d[hoverI])} · ${nfmt(a.ele[hoverI])} m${isFinite(a.slope[hoverI])?' · '+Math.round(a.slope[hoverI])+'°':''}</b><span>${esc(t.name)}</span>`}
  else $('ptip').textContent=`${t.name} · ${km(a.len)} · +${nfmt(a.up)} m · steepest ${Math.round(a.steep)}°`;
  pc._X=X;pc._L0=L0;pc._w=w;
 }
