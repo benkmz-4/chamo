@@ -125,7 +125,7 @@ label.wa textarea{resize:vertical;line-height:1.4}
 #inAll{width:100%;margin-top:8px;min-height:44px}#inBox .link{background:none;border:0;min-height:0;padding:4px 0;color:var(--link);text-decoration:underline;font-size:13px}
 #rdIn{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--panel))}#rdIn[hidden]{display:none}#rdIn div{flex:1;min-width:0;font-size:12.5px;color:var(--mute)}#rdIn b{display:block;font-size:14px;color:var(--ink)}#rdIn button{flex:none;min-height:42px}
 /* a preview can't be changed or shared again before it is saved */
-#rd.pv #rdEdit,#rd.pv #rdShare,#rd.pv #rdWeb,#rd.pv #rdDescEdit,#rd.pv .spsel::after,#rd.pv #rdDiff:not(.set),#moreDlg.pv :is(#mEdit,#mDup,#mShare,#mShareN,#mPage,#mDel){display:none!important}
+#rd.pv #rdEdit,#rd.pv #rdShare,#rd.pv #rdWeb,#rd.pv #rdDescEdit,#rd.pv .spsel::after,#rd.pv #rdDiff:not(.set),#moreDlg.pv :is(#mEdit,#mDup,#mShare,#mShareN,#mPage,#mEle,#mDel){display:none!important}
 #shList{margin:0 0 10px;padding-left:22px}#shList li{margin:4px 0;overflow-wrap:anywhere}#shList span{color:var(--mute);font-size:13px;white-space:nowrap}
 #shareDlg [hidden]{display:none!important}
 dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;max-height:calc(100dvh - 24px)}
@@ -316,7 +316,7 @@ label.sw.mtbR{grid-template-columns:1fr auto;padding:9px 0;border-bottom:1px sol
 .appRow{display:flex;gap:8px;align-items:center;margin-top:10px}
 #drop{position:absolute;inset:0;z-index:900;background:#007d75cc;color:#fff;display:none;place-items:center;font-size:22px;font-weight:600}
 #drop.on{display:grid}
-#toast{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:950;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
+#toast{position:absolute;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);z-index:1001;background:#13202b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90%}
 .leaflet-container{font:inherit;background:#e8e6df}.backdrop img{image-rendering:auto}
 .me{width:16px;height:16px;border-radius:50%;background:#0a6cff;border:3px solid #fff;box-shadow:0 0 0 2px #0a6cff66;position:absolute;left:0;top:0;box-sizing:content-box}
 .mew{position:relative;width:22px;height:22px}
@@ -881,6 +881,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="mAI" type="button"><i>✦</i>Copy for AI (route summary)</button>
   <button id="mAsp" type="button"><i>⚠</i><span>Flag dangerous slopes (BERA)</span></button>
   <button id="mGarmin" type="button"><i>⤓</i>Export GPX / Send to Garmin</button>
+  <button id="mEle" type="button"><i>⛰</i><span>Recalculate elevation (IGN)</span></button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
  </div>
 </dialog>
@@ -1197,6 +1198,34 @@ function gpxMeta(t,ch){
  if('group' in ch)t.folder=(ch.group||'').trim();for(const k of ['sport','diff','desc','ways'])if(k in ch)t[k]=(ch[k]||'').trim();
  t.updated=Date.now();save(t);sync.push(t);
 }
+/* ---------- heights from IGN for a saved route ----------
+   Some files carry 0 instead of a missing height (or no height at all), which gives a flat line at sea level and then a wall.
+   eleGaps lists those points; eleFix writes IGN heights into the route's own file and leaves the line, times and the rest as they are. */
+function eleGaps(pts){return pts.map((q,i)=>!isFinite(q[2])||q[2]===0?i:-1).filter(i=>i>=0)}
+async function ignHeights(pts){const out=[]; // NaN where IGN has no height (outside France)
+ for(let s=0;s<pts.length;s+=2000){const g=pts.slice(s,s+2000);
+  const r=await fetch('https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(30000),body:JSON.stringify({lon:g.map(q=>q[1].toFixed(6)).join('|'),lat:g.map(q=>q[0].toFixed(6)).join('|'),resource:'ign_rge_alti_wld',zonly:'true',delimiter:'|'})});
+  if(!r.ok)throw new Error('HTTP '+r.status);const z=(await r.json()).elevations;if(!Array.isArray(z)||z.length!==g.length)throw new Error('Unexpected answer');
+  for(const v of z)out.push(typeof v==='number'&&v>-1000?v:NaN)}
+ return out}
+/* idx: the points to change. Returns 'ok', 'none' (nothing to correct), 'outside' (IGN does not cover them all) or 'changed' (the route was edited or deleted meanwhile); nothing is written unless 'ok' */
+async function eleFix(t,idx){
+ const g0=t.gpx,z=await ignHeights(idx.map(i=>t.pts[i]));if(T.get(t.id)!==t||t.gpx!==g0||(E&&E.id===t.id))return'changed';
+ if(z.some(v=>!isFinite(v)))return'outside';
+ if(idx.every((i,k)=>isFinite(t.pts[i][2])&&Math.abs(t.pts[i][2]-z[k])<5))return'none'; // a real walk along the sea
+ const x=new DOMParser().parseFromString(g0,'application/xml');let el=[...x.getElementsByTagName('trkpt')];if(!el.length)el=[...x.getElementsByTagName('rtept')];
+ el=el.filter(e=>isFinite(+e.getAttribute('lat'))&&isFinite(+e.getAttribute('lon')));if(el.length!==t.pts.length)throw new Error('Unexpected file'); // same points as parseGPX
+ idx.forEach((i,k)=>{const v=Math.round(z[k]*10)/10;let h=el[i].getElementsByTagName('ele')[0];if(!h){h=x.createElementNS(el[i].namespaceURI,'ele');el[i].insertBefore(h,el[i].firstChild)}h.textContent=v;t.pts[i][2]=v});
+ t.gpx=new XMLSerializer().serializeToString(x);t.a=analyse(t.pts);t._b=null;t.updated=Date.now();
+ await tx('kv','readwrite',s=>s.delete(aspKey(t))).catch(()=>{}); // the slope check keeps the route's old heights
+ draw(t);await save(t);sync.push(t);list();rdRefresh();if(sel===t.id){hover(-1);prof();aspUpdate()}
+ return'ok'}
+$('mEle').addEventListener('click',async e=>{const b=e.currentTarget,t=T.get(sel);if(!t||t.shared)return;
+ if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Tap again to replace all heights';return}
+ $('moreDlg').close();if(!navigator.onLine){toast('Recalculating the elevation needs a connection');return}
+ toast('Getting heights from IGN…',30000);
+ try{const w=await eleFix(t,t.pts.map((q,i)=>i));toast(w==='ok'?'Elevation recalculated':w==='none'?'The heights already match IGN':w==='outside'?'Part of this route is outside France, where IGN has no heights. Nothing changed.':'The route changed meanwhile. Try again.',5000)}
+ catch(err){toast('IGN heights could not be loaded. Nothing changed.',5000)}});
 function setGroup(t,folder){folder=(folder||'').trim();if((t.folder||'')===folder)return;
  gpxMeta(t,{group:folder});if(folder&&fold.delete(folder))ls.set('fold',[...fold]);list();if(window.rdRefresh)rdRefresh();toast(folder?`Moved to ${folder}`:'Removed from its group')}
 {const ul=$('tracks'),sc=$('scroll');let D=null,suppress=false,grpFor=null;
@@ -1244,15 +1273,16 @@ function select(id,fit){
  rdOpen(t);
 }
 async function addFiles(files){
- let ok=0,last=null;
+ let ok=0,last=null;const gaps=[];
  for(const f of files){
   try{const txt=await f.text();const g=parseGPX(txt,f.name.replace(/\.gpx$/i,''));
    const now=Date.now();
    const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:g.name,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,gpx:txt,added:now,updated:now,visible:true,owner:sync.uid(),pts:g.pts,a:analyse(g.pts)};
-   T.set(t.id,t);if(!t.sport){const sp=ls.get('lastSport','ski');try{gpxMeta(t,{sport:SPORT[sp]?sp:'ski'})}catch(e){t.sport='ski'}}draw(t);await save(t);sync.push(t);ok++;last=t;
+   T.set(t.id,t);if(!t.sport){const sp=ls.get('lastSport','ski');try{gpxMeta(t,{sport:SPORT[sp]?sp:'ski'})}catch(e){t.sport='ski'}}draw(t);await save(t);sync.push(t);ok++;last=t;if(eleGaps(t.pts).length)gaps.push(t);
   }catch(e){toast(f.name+': '+e.message,5000)}
  }
  if(last){list();select(last.id,true);toast(ok+' track'+(ok>1?'s':'')+' added'+(sync.uid()?' and synced to your account':' and saved on this device'))}
+ if(navigator.onLine)for(const t of gaps)try{if(await eleFix(t,eleGaps(t.pts))==='ok')toast(`Heights were missing in ${t.name}: filled in from IGN`,6000)}catch(e){} // the track stays as it was in the file
 }
 $('file').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 let dc=0;
@@ -1919,7 +1949,7 @@ function goOpen(t){
 }
 $('pgo').addEventListener('click',()=>{const t=T.get(sel);if(t)goOpen(t)});
 $('pedit').addEventListener('click',()=>{if(sel&&T.get(sel))editStart(sel)});
-$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('moreDlg').classList.toggle('pv',!!t.shared);$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging dangerous slopes':'Flag dangerous slopes (BERA)';{const bar=!RD;for(const b of $('moreDlg').querySelectorAll('[data-bar]'))b.hidden=!bar}const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
+$('pmore').addEventListener('click',()=>{const t=T.get(sel);if(!t)return;$('moreTitle').textContent=t.name;$('moreDlg').classList.toggle('pv',!!t.shared);$('mAsp').lastChild.textContent=$('aspOn').checked?'Stop flagging dangerous slopes':'Flag dangerous slopes (BERA)';{const bar=!RD;for(const b of $('moreDlg').querySelectorAll('[data-bar]'))b.hidden=!bar}const d=$('mDel');d.dataset.sure='';d.lastChild.textContent='Delete route';{const h=$('mEle');h.dataset.sure='';h.lastChild.textContent='Recalculate elevation (IGN)'}try{$('moreDlg').showModal()}catch(e){$('moreDlg').setAttribute('open','')}});
 $('moreClose').addEventListener('click',()=>$('moreDlg').close());
 $('moreDlg').addEventListener('click',e=>{if(e.target===$('moreDlg'))$('moreDlg').close()});
 $('mPage').addEventListener('click',()=>{$('moreDlg').close();pageOpen()});
@@ -2208,9 +2238,10 @@ const aspLayer=L.layerGroup().addTo(map);const ASPK=['N','NE','E','SE','S','SW',
 /* position and height at a distance along the route, between its points */
 function alongAt(t,d){const D=t.a.d,P=t.pts,n=P.length;let i=1;while(i<n-1&&D[i]<d)i++;if(n<2)return[P[0][0],P[0][1],P[0][2],0];
  const w=D[i]-D[i-1],f=w>0?Math.min(1,Math.max(0,(d-D[i-1])/w)):0,m=k=>P[i-1][k]+(P[i][k]-P[i-1][k])*f;return[m(0),m(1),m(2),f<.5?i-1:i]}
+const aspKey=t=>'asp2.'+t.id+':'+t.pts.length+':'+Math.round(t.a.len)+':'+t.pts[0][0].toFixed(5)+':'+t.pts[t.pts.length-1][1].toFixed(5);
 /* checked every 40 m along the line, also between points that are far apart (drawn routes); wider steps above 24 km */
 async function aspTerrain(t){
- const key='asp2.'+t.id+':'+t.pts.length+':'+Math.round(t.a.len)+':'+t.pts[0][0].toFixed(5)+':'+t.pts[t.pts.length-1][1].toFixed(5);
+ const key=aspKey(t);
  const c=await kvGet(key);if(c)return c;
  const a=t.a,cnt=Math.max(1,Math.min(599,Math.ceil(a.len/40))),step=a.len/cnt,S=[];for(let k=0;k<=cnt;k++){const d=a.len*k/cnt;S.push([d,...alongAt(t,d)])}
  const q=[];for(const[,la,lo]of S){const dl=15/111320,dn=15/(111320*Math.cos(la*rad));q.push([la,lo+dn],[la,lo-dn],[la+dl,lo],[la-dl,lo])}
