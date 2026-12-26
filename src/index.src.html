@@ -131,7 +131,7 @@ label.wa textarea{resize:vertical;line-height:1.4}
 dialog#shareDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(420px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;max-height:calc(100dvh - 24px)}
 .est{font-size:15px;margin:10px 0 0;font-weight:600}
 .shBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.shBtns>*{flex:1 1 auto;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
-.shBtns a[aria-disabled=true],.shBtns button:disabled{opacity:.5;pointer-events:none}#shStatus.ok{color:#1d7a3e;font-weight:600}#shStatus.bad{color:#e3035b;font-weight:600}
+.shBtns a[aria-disabled=true],.pgBtns a[aria-disabled=true],.shBtns button:disabled{opacity:.5;pointer-events:none}#shStatus.ok{color:#1d7a3e;font-weight:600}#shStatus.bad{color:#e3035b;font-weight:600}
 #pbtns{position:absolute;top:6px;right:48px;display:flex;gap:6px}#pbtns [hidden]{display:none}#pdet{background:var(--acc);color:#fff;border-color:var(--acc)}#pbtns button i{font-style:normal;margin-right:4px}#pbtns button{min-height:32px;padding:2px 12px;font-weight:600}
 #beraFab{top:116px;font-size:12px;font-weight:700;width:auto;padding:0 8px;min-width:44px}
 #beraFab{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13.5px;font-weight:600;color:var(--ink)}#beraFab .ico{color:var(--acc);flex:none}#beraFab .lbL{display:none}@media(min-width:761px){#beraFab .lbS{display:none}#beraFab .lbL{display:inline}}#beraFab .rk{min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 5px;margin-right:-3px}#beraFab .rk[hidden]{display:none}#beraFab .lbS,#beraFab .lbL{display:none!important}#beraFab{padding:0;width:44px;min-width:44px;justify-content:center}#beraFab .rk{position:absolute;top:-7px;right:-7px;width:18px;min-width:0;height:18px;font-size:11px;margin:0;border:2px solid var(--panel);box-sizing:content-box;padding:0;border-radius:50%}#beraFab .ico{width:20px;height:20px}
@@ -2293,12 +2293,25 @@ $('aspOn').checked=ls.get('aspOn',false);
 $('aspOn').addEventListener('change',e=>{ls.set('aspOn',e.target.checked);aspUpdate()});
 
 /* ---------- public web page + summary for AI ---------- */
-/* ↗ in Route details: first time = dialog that publishes and explains; afterwards opens the page directly (and updates it in the background) */
+/* ↗ in Route details: first time = dialog that publishes and explains. Afterwards it opens the page directly, but a route whose page
+   isn't online yet is put online first: the page would open before its route has arrived and say "Route not found". */
+const webPub=id=>ls.get('web.pub',[]).includes(id); // pages this device has seen reach the server
+const webSave=(id,t)=>sync.saveShare(id,t,null,null).then(()=>{if(!webPub(id))ls.set('web.pub',[id,...ls.get('web.pub',[])].slice(0,500))});
+const within=(p,ms)=>Promise.race([p,new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),ms))]);
+let webBusy=false;
+/* under 5 s: after that, browsers no longer link the new window to the tap and block it. Then the dialog takes over, with its own button */
+async function webFirst(id,t,url){
+ if(webBusy)return;if(!navigator.onLine){pageOpen();return}
+ webBusy=true;toast('Putting the web page online…',4000);let w=null;
+ try{await within(webSave(id,t),4000);if(RD===t.id){w=window.open(url,'_blank');if(w)w.opener=null}}catch(e){}
+ webBusy=false;if(!w&&RD===t.id)pageOpen();
+}
 async function rdWebSet(t){const a=$('rdWeb');a.hidden=false;if(!sync.uid()){a.removeAttribute('href');return}const id=await pageId(t);if(RD===t.id){a.href=new URL('view.html#'+id,location.href).href;a.dataset.id=id}}
 $('rdWeb').addEventListener('click',e=>{const t=T.get(RD);if(!t){e.preventDefault();return}
  if(!sync.uid()){e.preventDefault();toast('Sign in (Profile) to get a public web page for this route',4000);return}
  if(!ls.get('webOk',false)||!$('rdWeb').dataset.id){e.preventDefault();pageOpen();return}
- sync.saveShare($('rdWeb').dataset.id,t,null,null).catch(()=>{})});
+ const id=$('rdWeb').dataset.id;if(!webPub(id)){e.preventDefault();webFirst(id,t,$('rdWeb').href);return}
+ webSave(id,t).catch(()=>{})});
 let PG=null;
 async function pageId(t){const u=sync.uid();const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':route:'+t.id)));return 'r'+[...h.slice(0,16)].map(b=>b.toString(36).padStart(2,'0')).join('')}
 async function pageOpen(){
@@ -2308,8 +2321,9 @@ async function pageOpen(){
  const has=!!sync.uid();for(const id of['pgLink','pgOpen','pgCopy'])$(id).hidden=!has;
  if(!has){$('pgStatus').textContent='Sign in (Profile) to get a page for this route that opens on any device.';return}
  const id=await pageId(t);const url=new URL('view.html#'+id,location.href).href;PG.url=url;
- $('pgLink').value=url;$('pgOpen').href=url;$('pgStatus').textContent='Updating the page…';
- try{await Promise.race([sync.saveShare(id,t,null,null),new Promise((_,ko)=>setTimeout(()=>ko(new Error('offline')),8000))]);if(PG&&PG.t===t){$('pgStatus').textContent='View only. Anyone with this link can see the route. The link stays the same and the page updates by itself. Next time, the ↗ button at the top of the route opens it straight away.';ls.set('webOk',true);rdWebSet(t)}}
+ $('pgLink').value=url;$('pgStatus').textContent='Updating the page…';
+ const lock=on=>{const a=$('pgOpen');if(on){a.removeAttribute('href');a.setAttribute('aria-disabled','true')}else{a.href=url;a.removeAttribute('aria-disabled')}};lock(!webPub(id)); // opens once the page is online
+ try{await within(webSave(id,t).then(()=>{if(PG&&PG.t===t)lock(false)}),8000);if(PG&&PG.t===t){$('pgStatus').textContent='View only. Anyone with this link can see the route. The link stays the same and the page updates by itself. Next time, the ↗ button at the top of the route opens it straight away.';ls.set('webOk',true);rdWebSet(t)}}
  catch(e){if(PG&&PG.t===t)$('pgStatus').textContent=e.message==='offline'?'No connection: the page will be updated once you are back online.':'Could not update the page: '+e.message}
 }
 async function claudeText(t){
