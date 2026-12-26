@@ -28,7 +28,7 @@ The BERA button opens "Mountain conditions": Avalanche, Snow (bulletin snow dept
 ## Route page and "Copy for Claude"
 "Page" on a route makes a fixed view-only link (view.html#id, same link every time for that route) and copies a text summary of the route to paste into a Claude chat.
 
-The ↗ button in Route details opens that page. A page that this device has not yet seen online (`web.pub`) is saved to the server first and opened after (v89): opening it at once showed "Route not found", because the page loaded before the route had arrived. If saving takes over 4 s or the browser blocks the new window, the "Public web page" dialog takes over, and its button unlocks once the page is online.
+The ↗ button in Route details opens that page. A page that this device has not yet seen online (`web.pub`) is saved to the server first and opened after (v91): opening it at once showed "Route not found", because the page loaded before the route had arrived. If saving takes over 4 s or the browser blocks the new window, the "Public web page" dialog takes over, and its button unlocks once the page is online.
 
 ## My heatmap
 Import your Strava bulk export (.zip, or the GPX/TCX/FIT files). Stays on the device.
