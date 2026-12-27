@@ -2705,12 +2705,28 @@ function heatUI(){
  $('heatCtl').hidden=!all.length;$('heatDel').hidden=!HEAT.length;
  if(HEAT.length&&(!$('heatInfo').textContent||/on this device\.$/.test($('heatInfo').textContent)))$('heatInfo').textContent=`${HEAT.length} activities from your export on this device.`;
 }
+/* Solid violet lines with a white edge, to stand out on the slope colours and on aerial photos; every further passage on the same ground darkens the line.
+   Each activity is stroked once (quick even with years of rides): the solid line and its edge are made from that one drawing. */
+const HEATC={edge:'#fff',line:'#8b35ff',more:'rgba(45,0,110,.2)'};
 const HeatLayer=L.GridLayer.extend({createTile(c){
- const cv=document.createElement('canvas'),ts=this.getTileSize();cv.width=ts.x;cv.height=ts.y;const ctx=cv.getContext('2d');
- const nw=map.unproject(c.scaleBy(ts),c.z),se=map.unproject(c.add([1,1]).scaleBy(ts),c.z);const pad=.002;
- const origin=c.scaleBy(ts);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=c.z>=15?3:c.z>=13?2:1.5;ctx.strokeStyle='rgba(252,76,2,0.45)';ctx.globalCompositeOperation='source-over';
- const sf=sportF;for(const r of heatAll()){if(sf&&heatSport(r.type)!==sf)continue;const b=r.bb;if(b[0]>nw.lat+pad||b[2]<se.lat-pad||b[1]>se.lng+pad||b[3]<nw.lng-pad)continue;
-  ctx.beginPath();const P=r.pts;for(let i=0;i<P.length;i+=2){const pt=map.project([P[i],P[i+1]],c.z);const x=pt.x-origin.x,y=pt.y-origin.y;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ const ts=this.getTileSize(),k=Math.min(3,Math.max(1,Math.ceil(devicePixelRatio||1))),w=c.z>=15?5:c.z>=13?4:c.z>=11?3:2,edge=c.z>=13?1.5:1,m=8; /* m: margin, so lines and edges join up between tiles */
+ const canvas=(W,H)=>{const e=document.createElement('canvas');e.width=W*k;e.height=H*k;return[e,e.getContext('2d')]};
+ const[cv,out]=canvas(ts.x,ts.y),W=ts.x+2*m,H=ts.y+2*m,origin=c.scaleBy(ts).subtract([m,m]),nw=map.unproject(origin,c.z),se=map.unproject(origin.add([W,H]),c.z);
+ const sf=sportF;let A=null,ctx=null;
+ for(const r of heatAll()){if(sf&&heatSport(r.type)!==sf)continue;const b=r.bb;if(b[0]>nw.lat||b[2]<se.lat||b[1]>se.lng||b[3]<nw.lng)continue;
+  if(!A){[A,ctx]=canvas(W,H);ctx.scale(k,k);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=w;ctx.strokeStyle=HEATC.more}
+  const P=r.pts,n=P.length;let px=0,py=0,on=false,any=false;ctx.beginPath();
+  for(let i=0;i<n;i+=2){const pt=map.project([P[i],P[i+1]],c.z),x=pt.x-origin.x,y=pt.y-origin.y;
+   if(i){if(i<n-2&&Math.abs(x-px)<1&&Math.abs(y-py)<1)continue; /* step under a pixel */
+    if(x<-w&&px<-w||y<-w&&py<-w||x>W+w&&px>W+w||y>H+w&&py>H+w)on=false;else{if(!on)ctx.moveTo(px,py);ctx.lineTo(x,y);on=any=true}}
+   px=x;py=y}
+  if(any)ctx.stroke()}
+ if(!A)return cv;
+ const[S,sx]=canvas(W,H),[E,ex]=canvas(W,H),tint=(x,col)=>{x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,W*k,H*k);x.globalCompositeOperation='source-over'};
+ sx.drawImage(A,0,0);for(let i=0;i<4;i++)sx.drawImage(S,0,0);
+ for(let i=0;i<12;i++){const t=i*Math.PI/6;ex.drawImage(S,Math.cos(t)*edge*k,Math.sin(t)*edge*k)}
+ tint(ex,HEATC.edge);tint(sx,HEATC.line);
+ for(const e of[E,S,A])out.drawImage(e,-m*k,-m*k);
  return cv}});
 const heatLayer=new HeatLayer({zIndex:8,maxZoom:19});
 $('heatFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)heatImport(f).catch(er=>{$('heatProg').style.display='none';$('heatInfo').textContent='Import failed: '+er.message})});
