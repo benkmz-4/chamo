@@ -937,6 +937,7 @@ body.editing .plPin i.x,body:not(.editing) .plPin i.add{display:none}
 .mcPanel[hidden],.lyrPop[hidden]{display:none}
 .mcHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--panel);padding:10px 0 4px;z-index:1}.mcHead b{font-size:18px}.mcHead button{border:0;background:none;font-size:18px;min-height:36px;padding:0 6px}
 .mcPanel h3{font-size:13px;font-weight:650;color:var(--mute);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+#heatCol i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:7px;vertical-align:middle}#heatCol [data-c=violet] i{background:#8b35ff}#heatCol [data-c=orange] i{background:#fc4c02}#heatCol .on{color:var(--ink)}#heatCtl:not(:has(#heatOn:checked)) #heatCol{display:none}
 label.sw{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;padding:7px 0;cursor:pointer}
 .sw .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px}
 .sw .tx{line-height:1.25}.sw b{font-weight:600;font-size:15px}.sw small{display:block;color:var(--mute);font-size:12.5px}
@@ -1366,6 +1367,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
     </details>
     <div id="heatCtl" hidden>
      <label class="sw"><span class="ic" aria-hidden="true">🔥</span><span class="tx"><b>My heatmap</b><small id="heatSub">From your Strava export, this device only</small></span><input id="heatOn" type="checkbox"></label>
+     <div id="heatCol" class="seg" role="group" aria-label="Heatmap colour"><button type="button" data-c="violet"><i></i>Violet</button><button type="button" data-c="orange"><i></i>Orange</button></div>
     </div>
     <select id="base" aria-label="Base map" hidden><option value="plan">Plan IGN</option><option value="ortho">Aerial photos (IGN)</option><option value="otm">OpenTopoMap (world)</option></select>
    </div>
@@ -6182,15 +6184,34 @@ function heatUI(){
  $('heatCtl').hidden=!all.length;$('heatDel').hidden=!HEAT.length;
  if(HEAT.length&&(!$('heatInfo').textContent||/on this device\.$/.test($('heatInfo').textContent)))$('heatInfo').textContent=`${HEAT.length} activities from your export on this device.`;
 }
+/* Solid lines with a white edge, to stand out on the slope colours and on aerial photos; every further passage on the same ground darkens the line.
+   Each activity is stroked once (quick even with years of rides): the solid line and its edge are made from that one drawing. */
+const HEATCOL={violet:{line:'#8b35ff',more:'rgba(45,0,110,.2)'},orange:{line:'#fc4c02',more:'rgba(110,0,0,.2)'}}; /* the user picks one, kept on the device */
+let heatCol=HEATCOL[ls.get('heatCol','violet')]?ls.get('heatCol','violet'):'violet';
 const HeatLayer=L.GridLayer.extend({createTile(c){
- const cv=document.createElement('canvas'),ts=this.getTileSize();cv.width=ts.x;cv.height=ts.y;const ctx=cv.getContext('2d');
- const nw=map.unproject(c.scaleBy(ts),c.z),se=map.unproject(c.add([1,1]).scaleBy(ts),c.z);const pad=.002;
- const origin=c.scaleBy(ts);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=c.z>=15?3:c.z>=13?2:1.5;ctx.strokeStyle='rgba(252,76,2,0.45)';ctx.globalCompositeOperation='source-over';
- const sf=sportF;for(const r of heatAll()){if(sf&&heatSport(r.type)!==sf)continue;const b=r.bb;if(b[0]>nw.lat+pad||b[2]<se.lat-pad||b[1]>se.lng+pad||b[3]<nw.lng-pad)continue;
-  ctx.beginPath();const P=r.pts;for(let i=0;i<P.length;i+=2){const pt=map.project([P[i],P[i+1]],c.z);const x=pt.x-origin.x,y=pt.y-origin.y;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+ const ts=this.getTileSize(),k=Math.min(3,Math.max(1,Math.ceil(devicePixelRatio||1))),w=c.z>=15?5:c.z>=13?4:c.z>=11?3:2,edge=c.z>=13?1.5:1,m=8; /* m: margin, so lines and edges join up between tiles */
+ const canvas=(W,H)=>{const e=document.createElement('canvas');e.width=W*k;e.height=H*k;return[e,e.getContext('2d')]};
+ const[cv,out]=canvas(ts.x,ts.y),W=ts.x+2*m,H=ts.y+2*m,origin=c.scaleBy(ts).subtract([m,m]),nw=map.unproject(origin,c.z),se=map.unproject(origin.add([W,H]),c.z);
+ const sf=sportF;let A=null,ctx=null;
+ for(const r of heatAll()){if(sf&&heatSport(r.type)!==sf)continue;const b=r.bb;if(b[0]>nw.lat||b[2]<se.lat||b[1]>se.lng||b[3]<nw.lng)continue;
+  if(!A){[A,ctx]=canvas(W,H);ctx.scale(k,k);ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=w;ctx.strokeStyle=HEATCOL[heatCol].more}
+  const P=r.pts,n=P.length;let px=0,py=0,on=false,any=false;ctx.beginPath();
+  for(let i=0;i<n;i+=2){const pt=map.project([P[i],P[i+1]],c.z),x=pt.x-origin.x,y=pt.y-origin.y;
+   if(i){if(i<n-2&&Math.abs(x-px)<1&&Math.abs(y-py)<1)continue; /* step under a pixel */
+    if(x<-w&&px<-w||y<-w&&py<-w||x>W+w&&px>W+w||y>H+w&&py>H+w)on=false;else{if(!on)ctx.moveTo(px,py);ctx.lineTo(x,y);on=any=true}}
+   px=x;py=y}
+  if(any)ctx.stroke()}
+ if(!A)return cv;
+ const[S,sx]=canvas(W,H),[E,ex]=canvas(W,H),tint=(x,col)=>{x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,W*k,H*k);x.globalCompositeOperation='source-over'};
+ sx.drawImage(A,0,0);for(let i=0;i<4;i++)sx.drawImage(S,0,0);
+ for(let i=0;i<12;i++){const t=i*Math.PI/6;ex.drawImage(S,Math.cos(t)*edge*k,Math.sin(t)*edge*k)}
+ tint(ex,'#fff');tint(sx,HEATCOL[heatCol].line);
+ for(const e of[E,S,A])out.drawImage(e,-m*k,-m*k);
  return cv}});
 const heatLayer=new HeatLayer({zIndex:8,maxZoom:19});
 $('heatFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length)heatImport(f).catch(er=>{$('heatProg').style.display='none';$('heatInfo').textContent='Import failed: '+er.message})});
+const heatColPaint=()=>{for(const b of $('heatCol').children){const on=b.dataset.c===heatCol;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};heatColPaint();
+$('heatCol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c===heatCol)return;heatCol=b.dataset.c;ls.set('heatCol',heatCol);heatColPaint();heatLayer.redraw()});
 $('heatOn').addEventListener('change',e=>{ls.set('heatOn',e.target.checked);e.target.checked?heatLayer.addTo(map):map.removeLayer(heatLayer)});
 $('heatDel').addEventListener('click',e=>{const b=e.target;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.sure='';b.textContent='Delete heatmap data'},3000);return}
  tx('heat','readwrite',st=>st.clear()).then(()=>{HEAT.length=0;hstvKey='';heatStv();if(!HSTV.length)map.removeLayer(heatLayer);$('heatInfo').textContent='Imported export deleted from this device.';b.hidden=true;b.dataset.sure='';b.textContent='Delete heatmap data'})});
