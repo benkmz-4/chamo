@@ -48,13 +48,9 @@ Optional ("Flag dangerous slopes on the selected route"). For the selected route
 - Rotation uses [leaflet-rotate](https://github.com/Raruto/leaflet-rotate) 0.6.2, GPL-3.0, vendored with its licence in `vendor/leaflet-rotate/` and inlined by `build.py`.
 - The app now opens from its saved copy straight away, even on weak 3G, and refreshes in the background. A new release still shows the "Reload" banner.
 
-## Send to Garmin (v26)
-
-Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmin Connect (Garmin Connect does not appear in the share sheet of a Home Screen web app, tested by Ben on iPhone). Save the course, then Send to Device. The GPX has no timestamps and no app extension.
-
 ## Send to watch (v93)
 
-Route ⋯ → "Send to watch" uploads the route to the user's own [Ride with GPS](https://ridewithgps.com) account and pins it. Ride with GPS [syncs pinned routes to Garmin Connect](https://support.ridewithgps.com/hc/en-us/articles/12212873378075-Garmin-Connect), so the route reaches the watch as a course. A free account is enough for [sending to a device](https://support.ridewithgps.com/hc/en-us/articles/7135435357851-Send-to-Device) and for [the API](https://ridewithgps.com/api/v1/doc/terms).
+Route details → Export → "Send to watch" (one Export button for the watch and the GPX file since v94) uploads the route to the user's own [Ride with GPS](https://ridewithgps.com) account and pins it. Ride with GPS [syncs pinned routes to Garmin Connect](https://support.ridewithgps.com/hc/en-us/articles/12212873378075-Garmin-Connect), so the route reaches the watch as a course. A free account is enough for [sending to a device](https://support.ridewithgps.com/hc/en-us/articles/7135435357851-Send-to-Device) and for [the API](https://ridewithgps.com/api/v1/doc/terms).
 
 - Setup, once for the site: create an API client on [ridewithgps.com/api/api_clients](https://ridewithgps.com/api/api_clients) with the redirect URI `https://benkmz-4.github.io/chamo/`, add its two values to the Worker as secrets `RWGPS_ID` and `RWGPS_SECRET`, and deploy `worker/worker.js`. Until then the app says it is not set up.
 - Setup, once per user: a Ride with GPS account with Garmin Connect linked under Settings > Connected Services, then "Connect Ride with GPS" in Chamo (OAuth).
