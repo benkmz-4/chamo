@@ -2,6 +2,7 @@
 // It keeps the openrouteservice and Météo-France keys secret and only serves approved users.
 // Secrets to add in Cloudflare (Settings > Variables and Secrets, type "Secret"): ORS_KEY, MF_KEY,
 // and for the Strava link: STRAVA_ID (the app's Client ID) and STRAVA_SECRET (its Client Secret).
+// "Send to watch": RWGPS_ID and RWGPS_SECRET, the client_id and client_secret of a Ride with GPS API client.
 // Route companion (built-in assistant): add a "Workers AI" binding named AI (Bindings > Add). It uses the account's free daily
 // allowance; on the Workers Free plan Cloudflare stops answering when it is used up, so it never costs anything.
 // Public (no account): GET /public/massifs and /public/bra/{id}, read-only avalanche bulletins for shared route pages, cached.
@@ -11,6 +12,10 @@ const PROJECT = 'slope-tracks';
 const ORIGINS = ['https://benkmz-4.github.io', 'http://127.0.0.1:8766', 'http://localhost:8766'];
 const ORS = 'https://api.heigit.org/openrouteservice';
 const MF = 'https://public-api.meteofrance.fr/public/DPBRA/v1';
+const RW = 'https://ridewithgps.com';
+// The only Ride with GPS calls the app may relay: upload or update a route, follow the upload, pin or unpin a route. No reading of rides, no deleting of routes.
+const RW_CALLS = { POST: /^(routes|collections\/pinned\/items\.json)$/, PUT: /^routes\/\d{1,15}(\.json)?$/, GET: /^tasks\/\d{1,15}\.json$/, DELETE: /^collections\/pinned\/items\/route\/\d{1,15}\.json$/ };
+const RW_MAX = 8e6; // bytes in one upload
 const seen = new Map(); // token -> {uid, ok, until}
 const mem = new Map(); // Météo-France answers kept in this Worker instance: url -> {until, body, type, status}
 
@@ -37,8 +42,8 @@ function cors(req) {
   const o = req.headers.get('Origin');
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
-    'Access-Control-Allow-Headers': 'authorization, content-type, x-strava-token',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, content-type, x-strava-token, x-rwgps-token',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Max-Age': '86400',
     'Access-Control-Expose-Headers': 'x-st-cache',
     'Vary': 'Origin',
@@ -140,7 +145,7 @@ export default {
     const who = await check(tok, isAi);
     if (!who.ok) return json(req, who.why === 'signin' ? 401 : 403, { st: who.why, error: who.why === 'signin' ? 'Sign in again.' : who.why === 'blocked' ? 'This account is blocked.' : 'Waiting for approval by the owner.' });
 
-    if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY, strava: !!(env.STRAVA_ID && env.STRAVA_SECRET), ai: !!env.AI });
+    if (url.pathname === '/status') return json(req, 200, { ok: true, ors: !!env.ORS_KEY, mf: !!env.MF_KEY, strava: !!(env.STRAVA_ID && env.STRAVA_SECRET), rwgps: !!(env.RWGPS_ID && env.RWGPS_SECRET), ai: !!env.AI });
 
     // Route companion: POST /ai/chat {messages:[{role, content}]} -> {text, model, cut, left}
     if (isAi && req.method === 'POST') return who.ai ? aiChat(req, env, who.uid) : json(req, 403, { code: 'owneroff', error: 'The site owner has turned the companion off.' });
@@ -179,6 +184,40 @@ export default {
         return new Response(r.body, { status: r.status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
       }
       return json(req, 404, { error: 'Not found' });
+    }
+
+    // Ride with GPS ("Send to watch"): sign-in needs the client secret, the rest is relayed with the user's own token.
+    if (url.pathname.startsWith('/rwgps/')) {
+      if (!env.RWGPS_ID || !env.RWGPS_SECRET) return json(req, 503, { code: 'off', error: 'The site owner has not set up Ride with GPS yet.' });
+      const call = url.pathname.slice(7), app = { client_id: env.RWGPS_ID, client_secret: env.RWGPS_SECRET };
+      const post = (path, b) => fetch(RW + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(b) });
+      if (call === 'client' && req.method === 'GET') return json(req, 200, { id: env.RWGPS_ID }); // the client_id is public
+      if (call === 'token' && req.method === 'POST') {
+        let b = {}; try { b = await req.json(); } catch (e) {}
+        if (!b.code || !b.redirect_uri) return json(req, 400, { error: 'code and redirect_uri needed' });
+        const r = await post('/oauth/token.json', { ...app, grant_type: 'authorization_code', code: String(b.code), redirect_uri: String(b.redirect_uri) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.access_token) return json(req, 502, { error: j.error_description || 'Ride with GPS refused the connection (' + r.status + ')' });
+        return json(req, 200, { access_token: j.access_token });
+      }
+      if (call === 'revoke' && req.method === 'POST') {
+        let b = {}; try { b = await req.json(); } catch (e) {}
+        if (!b.token) return json(req, 400, { error: 'token needed' });
+        const r = await post('/oauth/revoke.json', { ...app, token: String(b.token) });
+        return json(req, r.ok ? 200 : 502, { ok: r.ok });
+      }
+      if (!RW_CALLS[req.method] || !RW_CALLS[req.method].test(call)) return json(req, 404, { error: 'Not found' });
+      const tk = req.headers.get('X-Rwgps-Token') || '';
+      if (!tk) return json(req, 400, { error: 'Ride with GPS token needed' });
+      const headers = { Authorization: 'Bearer ' + tk, Accept: 'application/json' };
+      let body;
+      if (req.method === 'POST' || req.method === 'PUT') {
+        body = await req.arrayBuffer();
+        if (body.byteLength > RW_MAX) return json(req, 413, { error: 'This route is too large.' });
+        headers['Content-Type'] = req.headers.get('Content-Type') || 'application/json'; // keeps the multipart boundary
+      }
+      const r = await fetch(RW + '/api/v1/' + call, { method: req.method, headers, body });
+      return new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { ...cors(req), 'Content-Type': r.headers.get('Content-Type') || 'application/json' } });
     }
 
     // openrouteservice directions: POST /ors/v2/directions/{profile}/geojson

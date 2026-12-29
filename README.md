@@ -52,6 +52,17 @@ Optional ("Flag dangerous slopes on the selected route"). For the selected route
 
 Route ⋯ → Send to Garmin: Save GPX to Files, then in Files share it to Garmin Connect (Garmin Connect does not appear in the share sheet of a Home Screen web app, tested by Ben on iPhone). Save the course, then Send to Device. The GPX has no timestamps and no app extension.
 
+## Send to watch (v93)
+
+Route ⋯ → "Send to watch" uploads the route to the user's own [Ride with GPS](https://ridewithgps.com) account and pins it. Ride with GPS [syncs pinned routes to Garmin Connect](https://support.ridewithgps.com/hc/en-us/articles/12212873378075-Garmin-Connect), so the route reaches the watch as a course. A free account is enough for [sending to a device](https://support.ridewithgps.com/hc/en-us/articles/7135435357851-Send-to-Device) and for [the API](https://ridewithgps.com/api/v1/doc/terms).
+
+- Setup, once for the site: create an API client on [ridewithgps.com/api/api_clients](https://ridewithgps.com/api/api_clients) with the redirect URI `https://benkmz-4.github.io/chamo/`, add its two values to the Worker as secrets `RWGPS_ID` and `RWGPS_SECRET`, and deploy `worker/worker.js`. Until then the app says it is not set up.
+- Setup, once per user: a Ride with GPS account with Garmin Connect linked under Settings > Connected Services, then "Connect Ride with GPS" in Chamo (OAuth).
+- The Worker relays only the calls in `RW_CALLS`: upload, update, follow an upload, pin, unpin. The user's token is kept in `users/{uid}.rwgps`, with the Ride with GPS id of each route sent. No rule change.
+- The route is set to private right after the upload. The API has no privacy setting for the upload itself: until then it has the account's default privacy.
+- Sending again updates the same route, then unpins and pins it, because only a new pin starts a sync.
+- Limit: 50 routes on a Fenix, says Ride with GPS.
+
 ## Route planner (v32)
 
 "Draw a route" and Edit open a Komoot-style planner: tap the map to add stops, drag a stop to move it, drag the line to add a stop and reshape, undo/redo (also Ctrl/Cmd+Z), reverse, back to start, sport (Hike, Ski tour, MTB, Road bike). With "Follow trails" on, each leg between two stops is routed by [openrouteservice](https://openrouteservice.org) (free Standard plan: 2,000 routes a day, 40 a minute) with the user's own key from Profile (stored in their account, never in the repo). Without a key, offline, or with Follow trails off, stops are joined by straight lines. Editing an existing route puts a stop about every km and keeps the recorded line between stops; only the legs next to a moved or added stop are recalculated. Live stats (distance, time at your pace, climb, steepest), way types (from openrouteservice) and the elevation profile update as you edit.
