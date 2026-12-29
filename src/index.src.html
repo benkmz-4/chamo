@@ -157,6 +157,7 @@ table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
 .barl{display:flex;gap:4px;font-size:11px;color:var(--mute)}.barl span{flex:1;text-align:center}
 dialog#moreDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .moreList{display:grid;gap:6px}.moreList button[hidden]{display:none!important}.moreList button{min-height:44px;text-align:left;padding:4px 14px;display:flex;gap:10px;align-items:center}.moreList button i{font-style:normal;width:22px;text-align:center}
+#watBody a{color:var(--link)}dialog#watDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}#watBody p{margin:8px 0;font-size:14px;line-height:1.45}#watBody .ok{font-weight:600}#watBody .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;font-size:13px}
 dialog#garDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}#garDlg .goBtns button{flex:1}.garTypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.garTypes button{min-height:40px;font-size:13.5px}.garTypes button.ok{border-color:#22a36b;box-shadow:0 0 0 1px #22a36b inset}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
@@ -833,12 +834,17 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <div class="goBtns"><a id="goG" class="btn primary" target="_blank" rel="noopener">Google Maps</a><a id="goW" class="btn" target="_blank" rel="noopener">Waze</a></div>
  <p id="goLL" class="note"></p>
 </dialog>
+<dialog id="watDlg" aria-labelledby="watTitle">
+ <div class="dlgHead"><h2 id="watTitle">Send to watch</h2><button id="watClose" type="button" aria-label="Close">✕</button></div>
+ <p id="watName" class="who"></p>
+ <div id="watBody" role="status"></div>
+</dialog>
 <dialog id="garDlg" aria-labelledby="garTitle">
- <div class="dlgHead"><h2 id="garTitle">Export GPX / Send to Garmin</h2><button id="garClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><h2 id="garTitle">Export GPX</h2><button id="garClose" type="button" aria-label="Close">✕</button></div>
  <p id="garName" class="who"></p>
  <ol class="garSteps">
   <li><b>Save GPX</b> downloads the route file. On iPhone, save it to <b>Files</b> (if a preview opens, tap its share icon, then <b>Save to Files</b>).</li>
-  <li>For Garmin: open the <b>Files</b> app, find the file, touch and hold it, then tap <b>Share</b> and choose <b>Garmin Connect</b>.</li>
+  <li>For Garmin by hand: open the <b>Files</b> app, find the file, touch and hold it, then tap <b>Share</b> and choose <b>Garmin Connect</b>.</li>
   <li>In Garmin Connect, save the course, then tap <b>Send to Device</b>.</li>
  </ol>
  <div class="goBtns"><button id="garSave" type="button" class="primary">Save GPX</button></div>
@@ -882,7 +888,8 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="mAsk" type="button" data-bar="1"><i>✦</i>Ask about this route</button>
   <button id="mAI" type="button"><i>✦</i>Copy for AI (route summary)</button>
   <button id="mAsp" type="button"><i>⚠</i><span>Flag dangerous slopes (BERA)</span></button>
-  <button id="mGarmin" type="button"><i>⤓</i>Export GPX / Send to Garmin</button>
+  <button id="mWatch" type="button"><i>⌚</i>Send to watch</button>
+  <button id="mGarmin" type="button"><i>⤓</i>Export GPX</button>
   <button id="mEle" type="button"><i>⛰</i><span>Recalculate elevation (IGN)</span></button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
  </div>
@@ -1645,7 +1652,7 @@ $('pSave').addEventListener('click',()=>{
 });
 $('pCancel').addEventListener('click',()=>{pfReset();pfGo('home')});
 $('acctDlg').addEventListener('close',()=>{pfReset();pfGo('home')});
-function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();pfSum();if(window.camRender)camRender()}
+function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,rwgps,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();pfSum();if(window.camRender)camRender()}
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
 function estimate(t,sport,own){
  const sp_=sport||spOf(t),sk=sp_==='ski',[pUp,pDn,pFl]=(own?ownPace:paceOf)(sp_);
@@ -1788,7 +1795,7 @@ $('stvPaceGo').addEventListener('click',stvPaceFill);
 function stvConnect(){const st=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('stvState',st);
  location.href=`https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(window.STRAVA_ID)}&redirect_uri=${encodeURIComponent(location.origin+location.pathname)}&response_type=code&approval_prompt=auto&scope=read,activity:read_all&state=${st}`}
 /* back from Strava with ?code=…&state=… (runs once the whole script, including sync, has loaded) */
-setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!q.has('state')||(!q.has('code')&&!q.has('error')))return;
+setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!q.has('state')||/^rw/.test(q.get('state'))||(!q.has('code')&&!q.has('error')))return;
  history.replaceState(null,'',location.pathname+location.hash);
  if(q.get('state')!==ls.get('stvState',''))return toast('Strava sign-in did not match, please try again.',5000);
  if(q.get('error'))return toast('Strava connection cancelled.',4000);
@@ -1966,6 +1973,97 @@ $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=
    Garmin Connect does not show up in the share sheet of a Home Screen web app, so the main path is Files. */
 function garFile(){const t=T.get(sel);if(!t)return null;return{t,fn:t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx',txt:toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]))}}
 $('mGarmin').addEventListener('click',()=>{const g=garFile();if(!g)return;$('moreDlg').close();$('garName').textContent=g.t.name;$('garMore').hidden=!navigator.canShare;$('garMsg').textContent='';$('garDlg').showModal()});
+/* Send to watch: uploads the route to the user's Ride with GPS account and pins it there; Ride with GPS then syncs pinned
+   routes to Garmin Connect by itself. Sending again updates the same route, then unpins and pins it, which is what makes them sync it again. */
+const RW_ACT={ski:'snow:generic',mtb:'cycling:mountain',emtb:'cycling:mountain',trail:'running:generic',hike:'walking:hiking'};
+let rwRun=0,rwBusy=false;
+const rwBack=()=>location.origin+location.pathname;
+const rwHash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('');
+async function rwCall(at,method,path,body){
+ const h={'X-Rwgps-Token':at};if(body&&!(body instanceof FormData)){h['Content-Type']='application/json';body=JSON.stringify(body)}
+ const r=await apiFetch('/rwgps/'+path,{method,headers:h,body});
+ if(r.status===401){await sync.rwSet(null);throw Object.assign(new Error('Ride with GPS no longer accepts this connection. Connect it again.'),{code:'reconnect'})}
+ const j=r.status===204?{}:await r.json().catch(()=>({}));
+ if(!r.ok)throw Object.assign(new Error(typeof j.error==='string'?j.error:`Ride with GPS answered ${r.status}.`),{status:r.status});
+ return j}
+/* follows an upload until Ride with GPS has processed it, and gives the id of the route */
+async function rwTask(at,j,known){
+ let t=j.task||j;const id=t.id;
+ for(let i=0,w=1000;t.status!=='completed';i++){
+  if(!id||i>=14)throw new Error('Ride with GPS is taking longer than usual. Try again in a few minutes.');
+  await new Promise(r=>setTimeout(r,w));w=Math.min(w*1.3,5000);
+  j=await rwCall(at,'GET',`tasks/${id}.json`);t=j.task||j}
+ const hit=(t.items||[]).find(x=>x.item_type==='route'&&x.item_id);if(hit)return hit.item_id;
+ const er=(t.errors||[])[0];
+ if(er&&er.code==='duplicate'&&er.item_id&&(er.item_type||'route')==='route')return er.item_id;
+ if(!er&&known)return known;
+ throw new Error('Ride with GPS could not read this route'+(er&&er.message?': '+er.message:'.'))}
+async function rwSend(t,say){
+ const link=await sync.rwGet();if(!link||!link.at)throw Object.assign(new Error('Connect Ride with GPS first.'),{code:'reconnect'});
+ const at=link.at,sport=spOf(t),txt=toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]),{sport}),h=await rwHash(txt),old=(link.sent||{})[t.id];
+ const file=new Blob([txt],{type:'application/gpx+xml'}),fn='route.gpx',set={name:t.name,visibility:'private',activity_types:[RW_ACT[sport]]};
+ let id=null;
+ if(old&&old.id){say('Updating the route on Ride with GPS…');
+  try{
+   if(old.h!==h){const f=new FormData();f.append('file',file,fn);id=await rwTask(at,await rwCall(at,'PUT','routes/'+old.id,f),old.id)}
+   else id=old.id;
+   await rwCall(at,'PUT',`routes/${id}.json`,{route:set})}
+  catch(e){if(e.status!==404)throw e;id=null}} // deleted over there: send it as a new route
+ if(!id){say('Sending the route to Ride with GPS…');
+  const f=new FormData();f.append('file',file,fn);f.append('name',t.name);
+  id=await rwTask(at,await rwCall(at,'POST','routes',f));
+  await sync.rwSent(t.id,{id,h}); // remembered at once, so a failure below never leads to a second copy
+  await rwCall(at,'PUT',`routes/${id}.json`,{route:set})}
+ else if(old.h!==h)await sync.rwSent(t.id,{id,h});
+ say('Pinning it for your watch…');
+ await rwCall(at,'DELETE',`collections/pinned/items/route/${id}.json`);
+ await rwCall(at,'POST','collections/pinned/items.json',{item:{type:'route',id}});
+ return id}
+async function rwConnect(){
+ const r=await apiFetch('/rwgps/client');const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.id)throw new Error(r.status===404||r.status===503?'Ride with GPS is not set up on this site yet.':j.error||'Ride with GPS answered '+r.status);
+ const st='rw'+[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ ls.set('rwState',{st,route:sel,t:Date.now()});
+ location.href=`https://ridewithgps.com/oauth/authorize?client_id=${encodeURIComponent(j.id)}&redirect_uri=${encodeURIComponent(rwBack())}&response_type=code&state=${st}`}
+const rwErr=e=>e instanceof TypeError?'No connection. Try again when you are online.':e.message;
+function watConnect(msg){
+ const b=$('watBody');
+ if(!API()||!sync.uid()){b.innerHTML='<p>Sign in to Chamo first (Profile), then connect Ride with GPS.</p>';return}
+ b.innerHTML=`${msg?`<p class="bad">${esc(msg)}</p>`:''}<p>Chamo sends the route to your <b>Ride with GPS</b> account, which passes it on to Garmin Connect and your watch.</p><ol class="garSteps"><li>Create a free account on <a href="https://ridewithgps.com" target="_blank" rel="noopener">ridewithgps.com</a>.</li><li>There, open <b>Settings</b>, then <b>Connected Services</b>, and connect <b>Garmin Connect</b>.</li><li>Come back and connect Chamo. You only do this once.</li></ol><div class="goBtns"><button id="watGo" type="button" class="primary">Connect Ride with GPS</button></div>`;
+ $('watGo').addEventListener('click',async e=>{const x=e.currentTarget;x.disabled=true;try{await rwConnect()}catch(err){watConnect(rwErr(err))}})}
+async function watOpen(t){
+ if(rwBusy){if(!$('watDlg').open)$('watDlg').showModal();return}
+ const run=++rwRun,b=$('watBody');$('watName').textContent=t.name;if(!$('watDlg').open)$('watDlg').showModal();
+ if(!API()||!sync.uid())return watConnect();
+ if(!navigator.onLine){b.innerHTML='<p class="bad">No connection. Try again when you are online.</p>';return}
+ const say=m=>{b.innerHTML=`<p>${esc(m)}</p>`};
+ if(!sync.rwCached()){say('Checking…');let l=null;try{l=await sync.rwGet()}catch(e){if(run===rwRun)b.innerHTML='<p class="bad">Could not reach your Chamo account. Try again.</p>';return}if(run!==rwRun)return;if(!l)return watConnect()}
+ rwBusy=true;
+ try{const id=await rwSend(t,say);
+  b.innerHTML=`<p class="ok">✓ Sent and pinned on Ride with GPS</p><p>Open <b>Garmin Connect</b> on your phone and let the watch sync. The route is then on the watch under <b>Courses</b>.</p><p>Changed the route later? Send it again: it replaces this one.</p><div class="foot"><a href="https://ridewithgps.com/routes/${encodeURIComponent(id)}" target="_blank" rel="noopener">See it on Ride with GPS</a><button id="watOff" type="button" class="link">Disconnect</button></div>`;
+  $('watOff').addEventListener('click',watOff)}
+ catch(e){if(e.code==='reconnect')watConnect(e.message);
+  else{b.innerHTML=`<p class="bad">${esc(rwErr(e))}</p><div class="goBtns"><button id="watAgain" type="button" class="primary">Try again</button></div><div class="foot"><span></span><button id="watOff" type="button" class="link">Disconnect</button></div>`;$('watAgain').addEventListener('click',()=>watOpen(t));$('watOff').addEventListener('click',watOff)}}
+ finally{rwBusy=false}}
+async function watOff(e){const x=e.currentTarget;if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Tap again to disconnect';return}
+ x.disabled=true;
+ try{const l=sync.rwCached();if(l&&l.at)await apiFetch('/rwgps/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:l.at})}).catch(()=>{});await sync.rwSet(null);$('watDlg').close();toast('Ride with GPS disconnected. The routes already sent stay there.',5000)}
+ catch(err){toast(rwErr(err),5000);x.disabled=false}}
+$('mWatch').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close();if(t)watOpen(t)});
+$('watClose').addEventListener('click',()=>$('watDlg').close());
+/* back from Ride with GPS with ?code=…&state=rw… */
+setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!/^rw/.test(q.get('state')||''))return;
+ history.replaceState(null,'',location.pathname+location.hash);
+ const w=ls.get('rwState',null);ls.set('rwState',null);
+ if(!w||w.st!==q.get('state')||Date.now()-w.t>30*60e3)return toast('Ride with GPS sign-in did not match, please try again.',5000);
+ if(!q.get('code'))return toast('Ride with GPS connection cancelled.',4000);
+ for(let i=0;i<50&&!sync.uid();i++)await new Promise(r=>setTimeout(r,300));
+ if(!sync.uid())return toast('Sign in first, then connect Ride with GPS again.',5000);
+ try{const r=await apiFetch('/rwgps/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),redirect_uri:rwBack()})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Ride with GPS answered '+r.status);
+  await sync.rwSet({at:j.access_token,since:Date.now(),sent:{}});
+  const t=w.route&&T.get(w.route);
+  if(t){select(t.id,false);toast('Ride with GPS connected.',3000);watOpen(t)}else toast('Ride with GPS connected. Open a route, then ⋯ and "Send to watch".',6000)}
+ catch(e){toast('Ride with GPS: '+rwErr(e),6000)}},0);
 $('garClose').addEventListener('click',()=>$('garDlg').close());
 $('garSave').addEventListener('click',()=>{const g=garFile();if(!g)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toGPX(g.t.name,g.t.folder||'',g.t.pts)],{type:'application/gpx+xml'}));a.download=g.fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)});
 $('garTypes').addEventListener('click',async e=>{const btn=e.target.closest('button');if(!btn)return;const g=garFile();if(!g)return;const type=btn.dataset.t;const f=new File([g.txt],g.fn,{type});
@@ -3280,7 +3378,7 @@ $('rdInSave').addEventListener('click',()=>{const q=IN&&IN.items.find(q=>q.id===
 /* ---------- account + cloud sync (Firebase) ---------- */
 const sync=(()=>{
  const cfg=window.FIREBASE_CONFIG,fb=window.firebase;
- const off={stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},saveSet(){return Promise.reject(new Error('accounts are not set up'))},delShare(){},shareOnline(){return Promise.reject(new Error('signin'))},loadShare(){return Promise.reject(new Error('accounts are not set up'))},ready:Promise.resolve()};
+ const off={rwGet:async()=>null,rwSet:async()=>{},rwSent:async()=>{},rwCached:()=>null,stravaGet:async()=>null,stravaSet:async()=>{},stravaCached:()=>null,token:()=>Promise.reject(new Error('signin')),member:()=>null,uid:()=>null,push(){},del(){},start(){},saveProfile(){},saveShare(){return Promise.reject(new Error('accounts are not set up'))},saveSet(){return Promise.reject(new Error('accounts are not set up'))},delShare(){},shareOnline(){return Promise.reject(new Error('signin'))},loadShare(){return Promise.reject(new Error('accounts are not set up'))},ready:Promise.resolve()};
  if(!cfg||!fb)return off;
  let mode='in';
  const dlg=$('acctDlg');
@@ -3348,9 +3446,9 @@ const sync=(()=>{
    if(adopted)toast(adopted+' track'+(adopted>1?'s':'')+' from this device added to your account');
    listen();memPaint();aiWatch(u);memberP=member(u);
    setTimeout(()=>{try{shareHeal()}catch(e){}},4000);
-   fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists){STVC=d.data().strava||null;setProfile(d.data())}else if(PROF.updated)saveProfile(PROF);stvLoad().then(()=>{stvPaint();list_();window.rdRefresh&&rdRefresh();if(STVC)stvRefresh()})}).catch(()=>{});
+   fs.collection('users').doc(u.uid).get().then(d=>{if(d.exists){STVC=d.data().strava||null;RWC=d.data().rwgps||null;setProfile(d.data())}else if(PROF.updated)saveProfile(PROF);stvLoad().then(()=>{stvPaint();list_();window.rdRefresh&&rdRefresh();if(STVC)stvRefresh()})}).catch(()=>{});
   }else{
-   readyOk();inOut(false);if(['sec','admin'].includes(pfAt))pfGo('home');if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
+   readyOk();inOut(false);if(['sec','admin'].includes(pfAt))pfGo('home');if(aiUn){aiUn();aiUn=null}aiSetOn(false);MEM=null;OWN=false;memPaint();STVC=null;RWC=null;if(typeof STV!=='undefined'){STV.acts=null;STV.done.clear();kvPut('strava.acts',null);stvPaint()}
    const lastUid=prev?prev.uid:ls.get('lastUid',null);
    if(lastUid){for(const t of [...T.values()])if(t.owner===lastUid)removeLocal(t.id);try{localStorage.removeItem('st.lastUid')}catch(e){}}
   }
@@ -3409,7 +3507,7 @@ const sync=(()=>{
   try{const q=await fs.collection('members').get({source:'server'}),b=fs.batch();for(const d of q.docs)b.update(d.ref,{ai:on});await b.commit();toast(on?'Companion on for everyone':'Companion off for everyone')}catch(err){w.checked=!on;toast('Could not change it: '+err.message,5000)}w.disabled=false});
  $('copyRules').addEventListener('click',async()=>{if(!user)return;try{const t=(await (await fetch('firestore.rules',{cache:'no-store'})).text()).replace('OWNER_UID',user.uid);await navigator.clipboard.writeText(t);toast('Rules copied, with your user ID. Paste them in the Firestore rules page and Publish.',6000)}catch(e){toast('Could not copy the rules: '+e.message)}});
  const token=()=>user?user.getIdToken():Promise.reject(new Error('signin'));
- function saveProfile(p){if(user){const{strava,...q}=p;fs.collection('users').doc(user.uid).set(q,{merge:true}).catch(()=>{})}}
+ function saveProfile(p){if(user){const{strava,rwgps,...q}=p;fs.collection('users').doc(user.uid).set(q,{merge:true}).catch(()=>{})}}
  let STVC=null;
  async function stravaGet(){if(!user)return null;try{const d=await fs.collection('users').doc(user.uid).get({source:'server'});STVC=d.exists&&d.data().strava||null}catch(e){}return STVC}
  async function stravaSet(v){if(!user)return;STVC=v;await fs.collection('users').doc(user.uid).set({strava:v?v:fb.firestore.FieldValue.delete()},{merge:true})}
@@ -3430,7 +3528,12 @@ const sync=(()=>{
  async function shareOnline(id){const d=await fs.collection('shares').doc(id).get({source:'server'});return d.exists}
  /* reads a shared link: no account needed */
  async function loadShare(id){const s=await fs.collection('shares').doc(id).get();if(!s.exists)return null;const d=s.data();return{owner:d.owner,name:d.name,created:d.created,text:await decode(d)}}
- return{ready,loadShare,token,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,saveSet,delShare,shareOnline};
+ /* Ride with GPS link ("Send to watch"): {at: token, sent: {route id: {id: their route id, h: fingerprint of what was sent}}} */
+ let RWC=null;
+ async function rwGet(){if(!user)return null;const d=await fs.collection('users').doc(user.uid).get({source:'server'});RWC=d.exists&&d.data().rwgps||null;return RWC}
+ async function rwSet(v){if(!user)return;RWC=v;await fs.collection('users').doc(user.uid).set({rwgps:v?v:fb.firestore.FieldValue.delete()},{merge:true})}
+ async function rwSent(k,v){if(!user||!RWC)return;RWC={...RWC,sent:{...RWC.sent,[k]:v}};await fs.collection('users').doc(user.uid).set({rwgps:{sent:{[k]:v}}},{merge:true})}
+ return{ready,loadShare,token,rwGet,rwSet,rwSent,rwCached:()=>RWC,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,saveSet,delShare,shareOnline};
 })();
 
 /* ---------- boot ---------- */
