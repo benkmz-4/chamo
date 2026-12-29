@@ -819,7 +819,7 @@ table.cond{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
 dialog#moreDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .moreList{display:grid;gap:6px}.moreList button[hidden]{display:none!important}.moreList button{min-height:44px;text-align:left;padding:4px 14px;display:flex;gap:10px;align-items:center}.moreList button i{font-style:normal;width:22px;text-align:center}
 #watBody a{color:var(--link)}dialog#watDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}#watBody p{margin:8px 0;font-size:14px;line-height:1.45}#watBody .ok{font-weight:600}#watBody .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;font-size:13px}
-dialog#garDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(380px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}#garDlg .goBtns button{flex:1}.garTypes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.garTypes button{min-height:40px;font-size:13.5px}.garTypes button.ok{border-color:#22a36b;box-shadow:0 0 0 1px #22a36b inset}
+.garSteps{padding-left:20px;margin:6px 0 12px;font-size:14px;line-height:1.4}.garSteps li{margin:4px 0}.exps{display:grid;gap:8px;margin-top:10px}.exps button{display:grid;gap:2px;justify-items:start;text-align:left;min-height:60px;padding:10px 16px}.exps button{font-weight:600}.exps small{font-weight:400;font-size:13px;opacity:.85}
 dialog#goDlg{border:0;border-radius:16px;padding:0 18px 18px;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005}
 .goBtns{display:grid;gap:8px;margin-top:8px}.goBtns a{text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600}
 #authForm input,#pwForm input[type=password]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
@@ -1042,7 +1042,7 @@ body.rdOn #sideTabs,body.rdOn #scroll,body.rdOn #side header{display:none}
 .rdSub{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #rdDiff{min-height:0;padding:1px 6px;font-size:13px;border-radius:8px;background:var(--bg);color:var(--mute)}#rdDiff.set{color:var(--ink);font-weight:600}
 .rstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.rstats div{background:var(--bg);border-radius:10px;padding:8px}.rstats b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rstats div{min-width:0}.rstats span{font-size:11.5px;color:var(--mute)}
-.racts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.racts button{flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;white-space:nowrap}#rdGo{flex:1 0 100%}#rdMore{flex:0 0 44px}
+.racts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.racts button{flex:1 1 0;min-width:0;min-height:38px;padding:6px 8px;white-space:nowrap}.racts button:has(i){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:5px 2px;font-size:13px;line-height:1.2}.racts i{font-style:normal;font-size:17px;line-height:18px;height:18px;display:flex;align-items:center}#rdGo{flex:1 0 100%}#rdMore{flex:0 0 44px}
 .noai #rdAsk,.noai #mAsk{display:none!important}.aiAsk{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}.aiAsk i{font-style:normal;font-size:18px;color:var(--link)}.aiAsk b{display:block;font-size:14px}.aiAsk small{display:block;color:var(--mute);font-size:12.5px;font-weight:400}
 dialog#aiDlg{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px));max-height:none;background:var(--panel);color:var(--ink);box-shadow:0 10px 40px #0005;overflow:hidden}
 dialog#aiDlg[open]{display:flex;flex-direction:column}
@@ -1265,7 +1265,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
     <div class="sub rdSub"><select id="rdDiff" aria-label="Difficulty"><option value="">Difficulty…</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="difficult">Difficult</option></select><span id="rdShape"></span></div>
     <div id="rdStats" class="rstats"></div>
     <div id="rdDone"></div>
-    <div class="racts"><button id="rdGo" type="button" class="primary">➤ Directions</button><button id="rdEdit" type="button">✎ Edit</button><button id="rdShare" type="button">↗ Share</button><button id="rdOff" type="button">⤓ Offline</button><button id="rdMore" type="button" aria-label="More actions">⋯</button></div>
+    <div class="racts"><button id="rdGo" type="button" class="primary">➤ Directions</button><button id="rdEdit" type="button"><i aria-hidden="true">✎</i>Edit</button><button id="rdShare" type="button"><i aria-hidden="true">↗</i>Share</button><button id="rdOff" type="button"><i aria-hidden="true">⤓</i>Offline</button><button id="rdExp" type="button"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M12 9.5V12l1.6 1.2M9 6.6 9.6 2.5h4.8l.6 4.1M9 17.4l.6 4.1h4.8l.6-4.1"/></svg></i>Export</button><button id="rdMore" type="button" aria-label="More actions">⋯</button></div>
     <button id="rdAsk" type="button" class="aiAsk" aria-haspopup="dialog"><i aria-hidden="true">✦</i><span><b>Ask about this route</b><small>Conditions, risks, when to start</small></span></button>
     <div id="rdCond"></div>
     <h3 class="rh">Weather at the start</h3><div id="rdWx" class="rwx"></div><p id="rdWxNote" class="note"></p>
@@ -1496,24 +1496,9 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
  <p id="goLL" class="note"></p>
 </dialog>
 <dialog id="watDlg" aria-labelledby="watTitle">
- <div class="dlgHead"><h2 id="watTitle">Send to watch</h2><button id="watClose" type="button" aria-label="Close">✕</button></div>
+ <div class="dlgHead"><h2 id="watTitle">Export route</h2><button id="watClose" type="button" aria-label="Close">✕</button></div>
  <p id="watName" class="who"></p>
  <div id="watBody" role="status"></div>
-</dialog>
-<dialog id="garDlg" aria-labelledby="garTitle">
- <div class="dlgHead"><h2 id="garTitle">Export GPX</h2><button id="garClose" type="button" aria-label="Close">✕</button></div>
- <p id="garName" class="who"></p>
- <ol class="garSteps">
-  <li><b>Save GPX</b> downloads the route file. On iPhone, save it to <b>Files</b> (if a preview opens, tap its share icon, then <b>Save to Files</b>).</li>
-  <li>For Garmin by hand: open the <b>Files</b> app, find the file, touch and hold it, then tap <b>Share</b> and choose <b>Garmin Connect</b>.</li>
-  <li>In Garmin Connect, save the course, then tap <b>Send to Device</b>.</li>
- </ol>
- <div class="goBtns"><button id="garSave" type="button" class="primary">Save GPX</button></div>
- <details class="mcMore" id="garMore" open><summary>Or share straight away</summary>
-  <p class="note" style="margin-top:0">The iPhone picks which apps it lists from the file type. Try each button: the one that shows Garmin Connect in the share sheet (also check under More) is remembered.</p>
-  <div class="garTypes" id="garTypes"><button type="button" data-t="application/gpx+xml">Share as GPX</button><button type="button" data-t="application/xml">Share as XML</button><button type="button" data-t="text/xml">Share as text XML</button><button type="button" data-t="application/octet-stream">Share as file</button></div>
-  <p id="garMsg" class="note"></p>
- </details>
 </dialog>
 <dialog id="grpDlg" aria-labelledby="grpTitle">
  <div class="dlgHead"><h2 id="grpTitle">New group</h2><button id="grpClose" type="button" aria-label="Close">✕</button></div>
@@ -1549,8 +1534,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <button id="mAsk" type="button" data-bar="1"><i>✦</i>Ask about this route</button>
   <button id="mAI" type="button"><i>✦</i>Copy for AI (route summary)</button>
   <button id="mAsp" type="button"><i>⚠</i><span>Flag dangerous slopes (BERA)</span></button>
-  <button id="mWatch" type="button"><i>⌚</i>Send to watch</button>
-  <button id="mGarmin" type="button"><i>⤓</i>Export GPX</button>
+  <button id="mExport" type="button" data-bar="1"><i>⤓</i>Export (watch or GPX)</button>
   <button id="mEle" type="button"><i>⛰</i><span>Recalculate elevation (IGN)</span></button>
   <button id="mDel" type="button" class="danger"><i>🗑</i><span>Delete route</span></button>
  </div>
@@ -5446,10 +5430,7 @@ $('mShareN').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close
 $('mShare').addEventListener('click',()=>{$('moreDlg').close();$('pshare').click()});
 $('pdet').addEventListener('click',()=>{const t=T.get(sel);if(t)rdOpen(t)});
 $('mAsp').addEventListener('click',()=>{$('moreDlg').close();$('aspOn').checked=!$('aspOn').checked;ls.set('aspOn',$('aspOn').checked);aspUpdate();if(!$('aspOn').checked)toast('Dangerous-slope flags off')});
-/* Send to Garmin: a clean GPX (no times, no app extension) to open in Garmin Connect and save as a course.
-   Garmin Connect does not show up in the share sheet of a Home Screen web app, so the main path is Files. */
-function garFile(){const t=T.get(sel);if(!t)return null;return{t,fn:t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx',txt:toGPX(t.name,'',t.pts.map(q=>[q[0],q[1],q[2]]))}}
-$('mGarmin').addEventListener('click',()=>{const g=garFile();if(!g)return;$('moreDlg').close();$('garName').textContent=g.t.name;$('garMore').hidden=!navigator.canShare;$('garMsg').textContent='';$('garDlg').showModal()});
+/* Export: one dialog with two choices, "Send to watch" (Ride with GPS) and "Save GPX file" */
 /* Send to watch: uploads the route to the user's Ride with GPS account and pins it there; Ride with GPS then syncs pinned
    routes to Garmin Connect by itself. Sending again updates the same route, then unpins and pins it, which is what makes them sync it again. */
 const RW_ACT={ski:'snow:generic',mtb:'cycling:mountain',emtb:'cycling:mountain',trail:'running:generic',hike:'walking:hiking'};
@@ -5526,7 +5507,14 @@ async function watOff(e){const x=e.currentTarget;if(x.dataset.sure!=='1'){x.data
  x.disabled=true;
  try{const l=sync.rwCached();if(l&&l.at)await apiFetch('/rwgps/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:l.at})}).catch(()=>{});await sync.rwSet(null);$('watDlg').close();toast('Ride with GPS disconnected. The routes already sent stay there.',5000)}
  catch(err){toast(rwErr(err),5000);x.disabled=false}}
-$('mWatch').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close();if(t)watOpen(t)});
+function gpxSave(t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toGPX(t.name,t.folder||'',t.pts)],{type:'application/gpx+xml'}));a.download=t.name.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function expOpen(t){
+ $('watName').textContent=t.name;if(!$('watDlg').open)$('watDlg').showModal();if(rwBusy)return;
+ rwRun++;$('watBody').innerHTML='<div class="exps"><button id="expWatch" type="button" class="primary">Send to watch<small>Garmin, through Ride with GPS</small></button><button id="expGpx" type="button">Save GPX file<small>For another app or device</small></button></div>'+(/iPhone|iPad/.test(navigator.userAgent)?'<p class="note">If iPhone shows a preview of the file, tap its share icon, then Save to Files.</p>':'');
+ $('expWatch').addEventListener('click',()=>watOpen(t));
+ $('expGpx').addEventListener('click',()=>gpxSave(t))}
+$('mExport').addEventListener('click',()=>{const t=T.get(sel);$('moreDlg').close();if(t)expOpen(t)});
+$('rdExp').addEventListener('click',()=>{const t=T.get(sel);if(t)expOpen(t)});
 $('watClose').addEventListener('click',()=>$('watDlg').close());
 /* back from Ride with GPS with ?code=…&state=rw… */
 setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!/^rw/.test(q.get('state')||''))return;
@@ -5539,16 +5527,8 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!/^rw/.test
  try{const r=await apiFetch('/rwgps/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),redirect_uri:rwBack()})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Ride with GPS answered '+r.status);
   await sync.rwSet({at:j.access_token,since:Date.now(),sent:{}});
   const t=w.route&&T.get(w.route);
-  if(t){select(t.id,false);toast('Ride with GPS connected.',3000);watOpen(t)}else toast('Ride with GPS connected. Open a route, then ⋯ and "Send to watch".',6000)}
+  if(t){select(t.id,false);toast('Ride with GPS connected.',3000);watOpen(t)}else toast('Ride with GPS connected. Open a route, then Export and "Send to watch".',6000)}
  catch(e){toast('Ride with GPS: '+rwErr(e),6000)}},0);
-$('garClose').addEventListener('click',()=>$('garDlg').close());
-$('garSave').addEventListener('click',()=>{const g=garFile();if(!g)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([toGPX(g.t.name,g.t.folder||'',g.t.pts)],{type:'application/gpx+xml'}));a.download=g.fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)});
-$('garTypes').addEventListener('click',async e=>{const btn=e.target.closest('button');if(!btn)return;const g=garFile();if(!g)return;const type=btn.dataset.t;const f=new File([g.txt],g.fn,{type});
- let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(err){}
- if(!ok){$('garMsg').textContent='This phone refuses to share this file type from the app. Try another one, or use Save GPX.';return}
- try{await navigator.share({files:[f]});ls.set('garType',type);garMark();$('garMsg').textContent='Shared. If Garmin Connect was listed with this button, it is now the first one.'}catch(err){$('garMsg').textContent=err.name==='AbortError'?'Share sheet closed. No Garmin Connect? Try the next button.':'Could not share: '+err.message}});
-function garMark(){const t=ls.get('garType','');const box=$('garTypes');for(const b of box.children)b.classList.toggle('ok',b.dataset.t===t);const f=[...box.children].find(b=>b.dataset.t===t);if(f)box.prepend(f)}
-garMark();
 $('mDel').addEventListener('click',e=>{const b=e.currentTarget,t=T.get(sel);if(!t)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.lastChild.textContent='Tap again to delete '+t.name;return}$('moreDlg').close();delTrack(t);toast('Route deleted')});
 $('goClose').addEventListener('click',()=>$('goDlg').close());
 for(const a of [$('goG'),$('goW')])a.addEventListener('click',()=>setTimeout(()=>$('goDlg').close(),300));
