@@ -87,6 +87,7 @@ dialog#acctDlg[open]{display:flex;flex-direction:column}
 .pfMenu .go{grid-column:4}.pfMenu .go::before{content:"›";color:var(--mute);font-size:20px}
 .pfMenu .cnt{background:#fff3cd;color:#7a5a00;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px}
 .pfOut{width:100%;margin-top:14px;min-height:44px}
+#hmNow{display:flex;align-items:center;gap:10px;margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;min-height:44px}#hmNow[hidden]{display:none}#hmNow b{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}#hmNow button{flex:none;min-height:40px}#hmForm{margin-top:14px}#hmMsg{margin:8px 2px 0}#pfp_start .pfOut{margin-top:8px}
 .pfInfo{margin:0;border:1px solid var(--line);border-radius:14px;padding:2px 14px;font-size:14px}.pfInfo div{display:flex;justify-content:space-between;gap:16px;padding:10px 0}.pfInfo div+div{border-top:1px solid var(--line)}.pfInfo dt{color:var(--mute);flex:none}.pfInfo dd{margin:0;overflow-wrap:anywhere;text-align:right}
 .note.ok{color:light-dark(#1d6b33,#7fd59a)}.note.bad{color:light-dark(#b3261e,#ff9d94)}
 .pfMore{margin-top:10px;font-size:13px;color:var(--mute)}.pfMore summary{cursor:pointer;padding:6px 0;color:var(--link)}
@@ -260,13 +261,13 @@ body.saving .fab,body.saving #profile,body.saving .leaflet-control-zoom{display:
 .psForm input::-webkit-search-cancel-button{display:none}
 .psForm button{border:0;background:none;font-size:18px;min-width:40px;min-height:44px;padding:0}
 #psMsg{margin:8px 2px 0;font-size:13.5px;color:var(--mute)}#psMsg:empty{display:none}
-#psList{list-style:none;margin:6px -4px 0;padding:0;overflow-y:auto;overscroll-behavior:contain;min-height:0}#psList:empty{display:none}
-#psList button{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 4px;min-height:50px;border-radius:10px}
-#psList button:hover,#psList button:focus-visible{background:var(--bg)}
-#psList button:focus-visible{outline-offset:-2px}
+:is(#psList,#hmList){list-style:none;margin:6px -4px 0;padding:0;overflow-y:auto;overscroll-behavior:contain;min-height:0}:is(#psList,#hmList):empty{display:none}
+:is(#psList,#hmList) button{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:6px 4px;min-height:50px;border-radius:10px}
+:is(#psList,#hmList) button:hover,:is(#psList,#hmList) button:focus-visible{background:var(--bg)}
+:is(#psList,#hmList) button:focus-visible{outline-offset:-2px}
 body.editing .leaflet-top.leaflet-left{z-index:1001}
-#psList .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px}
-#psList b{display:block;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}#psList small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+:is(#psList,#hmList) .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:17px}
+:is(#psList,#hmList) b{display:block;font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}:is(#psList,#hmList) small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
 .plPin{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .plPin span{display:flex;gap:8px;align-items:center;white-space:nowrap;max-width:240px;background:var(--panel);color:var(--ink);font-size:13.5px;font-weight:650;line-height:1.2;border-radius:10px;padding:7px 10px;box-shadow:0 1px 6px #0005}
 .plPin span b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis}.plPin i{font-style:normal;color:var(--mute);font-weight:500}
@@ -765,6 +766,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <li id="pfSecRow" hidden><button type="button" data-pf="sec"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Account and password</b><small id="pf_sec">Email, password</small></span><span></span><i class="go"></i></button></li>
   <li><button type="button" data-pf="pace"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9.5 2.5h5"/></svg><span><b>Your pace</b><small id="pf_pace"></small></span><span></span><i class="go"></i></button></li>
   <li><button type="button" data-pf="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-7-10V5.5L12 3l7 2.5V11c0 5.4-7 10-7 10z"/><path d="M9 11.5l2.2 2.2L15.2 9.6"/></svg><span><b>Safety contact</b><small id="pf_contact"></small></span><span></span><i class="go"></i></button></li>
+  <li><button type="button" data-pf="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg><span><b>Home location</b><small id="pf_start"></small></span><span></span><i class="go"></i></button></li>
   <li><button type="button" data-pf="strava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4l3-8 4 14 3-6h4"/></svg><span><b>Strava and heatmap</b><small id="pf_strava"></small></span><span></span><i class="go"></i></button></li>
   <li id="pfKeysRow"><button type="button" data-pf="keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/></svg><span><b>API keys</b><small id="pf_keys">Avalanche bulletins, route planner</small></span><span></span><i class="go"></i></button></li>
   <li id="ownBox" hidden><button type="button" data-pf="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.9c1.7.9 2.7 2.6 3 5.1"/></svg><span><b>Site admin</b><small id="pf_admin">Users, companion</small></span><span id="pfWait" class="cnt" hidden></span><i class="go"></i></button></li>
@@ -804,6 +806,15 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
   <label>WhatsApp number<span><input id="pWa" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" autocomplete="off"></span></label>
  </div>
  <p class="note">"Share tour" sends your plan straight to this person on WhatsApp. Leave empty to choose the contact each time.</p>
+ </div>
+ <div class="pfPage" id="pfp_start" hidden>
+  <p class="note">The map opens here each time you start Chamo. Without a home location, it opens where you left it.</p>
+  <div id="hmNow" hidden><span aria-hidden="true">🏠</span><b id="hmName"></b><button id="hmDel" type="button">Remove</button></div>
+  <form id="hmForm" class="psForm" role="search"><input id="hmQ" type="search" placeholder="Address or town" aria-label="Address or town" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="150"></form>
+  <p id="hmMsg" class="note" role="status"></p>
+  <ul id="hmList"></ul>
+  <button id="hmPos" type="button" class="pfOut">Use my current position</button>
+  <button id="hmView" type="button" class="pfOut">Use the map as it is now</button>
  </div>
  <div class="pfPage" id="pfp_strava" hidden>
  <div id="pStrava" hidden><h3 class="dh">Strava</h3><div id="stvBox"></div><p class="note">Marks the routes you have already done, by comparing GPS tracks. Your Strava activities stay on this device, are refreshed every day and are only shown to you. Copies older than 48 hours are not shown. Pace averages you save are kept in your account until you change them or disconnect.</p></div>
@@ -926,7 +937,7 @@ body.saving .leaflet-control-container .leaflet-bottom,body.saving #profile{visi
 <script src="config.js"></script>
 <script>
 {
-const APPV='2026.12.23-88';
+const APPV='2026.12.30-95';
 /* ---------- storage ---------- */
 let db=null;
 const idb=new Promise(res=>{try{const r=indexedDB.open('slope-tracks',3);r.onupgradeneeded=()=>{const d=r.result;for(const[n,o]of[['tracks',{keyPath:'id'}],['tiles',undefined],['heat',{keyPath:'id'}],['kv',undefined]])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}});
@@ -988,7 +999,9 @@ const Cached=L.GridLayer.extend({
 const mk=(src,o={})=>new Cached(Object.assign({src,maxNativeZoom:SRC[src].maxN,maxZoom:19,attribution:SRC[src].attr,tileSize:256},o));
 
 /* ---------- map ---------- */
-const view=ls.get('view',{c:[46.155,6.56],z:13});
+/* the home location set in Profile, as a map view; null when there is none */
+const homeView=p=>{const h=p&&p.home;return h&&typeof h.lat==='number'&&typeof h.lon==='number'?{c:[h.lat,h.lon],z:h.z||13}:null};
+const view=homeView(ls.get('profile',{}))||ls.get('view',{c:[46.155,6.56],z:13});
 const map=L.map('map',{zoomControl:true,attributionControl:true,rotate:true,touchRotate:true,rotateControl:false,shiftKeyRotate:false,pitchDrag:false,touchPitch:false,bearing:0,zoomSnap:0,scrollWheelZoom:false}).setView(view.c,view.z);
 map.zoomControl.setPosition('bottomright');
 let base=null,back=null;
@@ -1114,7 +1127,7 @@ const tracksShow=()=>{for(const t of T.values())trackShow(t);inMarks()};
 const ownT=()=>[...T.values()].filter(t=>!t.shared);
 const nearest=(t,ll)=>{let b=-1,bd=Infinity;t.pts.forEach((q,i)=>{const dd=(q[0]-ll.lat)**2+((q[1]-ll.lng)*Math.cos(q[0]*rad))**2;if(dd<bd){bd=dd;b=i}});return b};
 const km=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km';
-const fold=new Set(ls.get('fold',[]));
+const openG=new Set(); // groups open in the list: none each time the app starts, so not saved
 const tBounds=t=>t._b||(t._b=L.latLngBounds(t.pts.map(q=>[q[0],q[1]])));
 const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 let PK=null; // ids picked to share together, in order; null = not picking
@@ -1132,7 +1145,7 @@ function list(){
  const keys=[...by.keys()].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
  const grouped=keys.length>1||keys[0]!=='';
  const item=t=>`<li data-id="${esc(t.id)}" class="r${t.id===sel&&!PK?' sel':''}"${PK?` role="checkbox" tabindex="0" aria-checked="${PK.includes(t.id)}"`:''}>${PK?`<span class="pkBox" aria-hidden="true">${PK.indexOf(t.id)+1||''}</span>`:`<button class="eye${t.visible?'':' off'}" type="button" aria-pressed="${t.visible}" aria-label="${t.visible?'Hide on map':'Show on map'}" title="${t.visible?'Hide on map':'Show on map'}">${EYE}</button>`}<span class="spi" style="background:${SPORT[spOf(t)].bg}" title="${SPORT[spOf(t)].l}">${SPORT[spOf(t)].i}</span><span class="nm"><b>${esc(t.name)}</b><span>${km(t.a.len)}${t.a.hasEle?` · +${Math.round(t.a.up)} m`:''} · ${fmtDur(estimate(t).h)}${t.a.hasEle&&spOf(t)==='ski'?` · ${Math.round(t.a.steep)}°`:''}${t.diff?' · '+DIFF[t.diff]:''}${(()=>{try{const r=STV.acts&&stvDone(t);return r&&r.n?' · <b class="dn">✓ done</b>':''}catch(e){return''}})()}</span></span>${PK?'':'<span class="chev" aria-hidden="true">›</span>'}</li>`;
- ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=fold.has(k)&&!q,anyOn=ts.some(t=>t.visible);
+ ul.innerHTML=keys.map(k=>{const ts=by.get(k),closed=grouped&&!openG.has(k)&&!q,anyOn=ts.some(t=>t.visible);
   return (grouped?`<li class="gh${closed?' closed':''}" data-g="${esc(k)}"><button class="fold" type="button" aria-expanded="${!closed}">${esc(k||'No group')} <span class="cnt">${ts.length}</span></button><button class="gvis eye${anyOn?'':' off'}" type="button" aria-label="${anyOn?'Hide group on map':'Show group on map'}" title="${anyOn?'Hide group on map':'Show group on map'}">${EYE}</button></li>`:'')+(closed?'':ts.map(item).join(''))}).join('');
 }
 $('q').addEventListener('input',()=>{const m=IN_LINK.exec($('q').value);if(m){$('q').value='';$('q').blur();inOpen(m[1],m[2])}list()});
@@ -1150,7 +1163,7 @@ sideTab(ls.get('sideTab','routes')==='offline'?'offline':'routes');
 map.on('moveend',()=>{if($('inArea').checked)list()});
 $('tracks').addEventListener('click',e=>{
  const gh=e.target.closest('li.gh');if(!gh)return;const k=gh.dataset.g;
- if(e.target.closest('.fold')){fold.has(k)?fold.delete(k):fold.add(k);ls.set('fold',[...fold]);list();return}
+ if(e.target.closest('.fold')){openG.has(k)?openG.delete(k):openG.add(k);list();return}
  if(e.target.closest('.gvis')){const ts=ownT().filter(t=>(t.folder||'')===k);const on=!ts.some(t=>t.visible);for(const t of ts){t.visible=on;trackShow(t);save(t)}list()}
 });
 $('tracks').addEventListener('click',e=>{
@@ -1220,7 +1233,7 @@ $('mEle').addEventListener('click',async e=>{const b=e.currentTarget,t=T.get(sel
  try{const w=await eleFix(t,t.pts.map((q,i)=>i));toast(w==='ok'?'Elevation recalculated':w==='none'?'The heights already match IGN':w==='outside'?'Part of this route is outside France, where IGN has no heights. Nothing changed.':'The route changed meanwhile. Try again.',5000)}
  catch(err){toast('IGN heights could not be loaded. Nothing changed.',5000)}});
 function setGroup(t,folder){folder=(folder||'').trim();if((t.folder||'')===folder)return;
- gpxMeta(t,{group:folder});if(folder&&fold.delete(folder))ls.set('fold',[...fold]);list();if(window.rdRefresh)rdRefresh();toast(folder?`Moved to ${folder}`:'Removed from its group')}
+ gpxMeta(t,{group:folder});openG.add(folder);list();if(window.rdRefresh)rdRefresh();toast(folder?`Moved to ${folder}`:'Removed from its group')}
 {const ul=$('tracks'),sc=$('scroll');let D=null,suppress=false,grpFor=null;
  const tgtAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('#tracks li.gh')};
  function begin(){const t=T.get(D.id);if(!t)return cancel();D.on=true;D.li.classList.add('dragging');
@@ -1259,7 +1272,7 @@ function delTrack(t){
 }
 function select(id,fit){
  pkEnd();
- sel=id;const t=T.get(id);if(!t.visible){t.visible=true;trackShow(t);save(t)}
+ sel=id;const t=T.get(id);if(!t.shared)openG.add(t.folder||'');if(!t.visible){t.visible=true;trackShow(t);save(t)}
  if(fit)map.fitBounds(L.latLngBounds(t.pts.map(q=>[q[0],q[1]])),innerWidth<=760?{paddingTopLeft:[30,70],paddingBottomRight:[30,innerHeight*.48]}:{padding:[30,30]});
  $('dlTrack').disabled=false;list();aspUpdate();
  $('profile').classList.add('on');map.invalidateSize();prof();
@@ -1271,7 +1284,7 @@ async function addFiles(files){
   try{const txt=await f.text();const g=parseGPX(txt,f.name.replace(/\.gpx$/i,''));
    const now=Date.now();
    const t={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:g.name,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,gpx:txt,added:now,updated:now,visible:true,owner:sync.uid(),pts:g.pts,a:analyse(g.pts)};
-   T.set(t.id,t);if(!t.sport){const sp=ls.get('lastSport','ski');try{gpxMeta(t,{sport:SPORT[sp]?sp:'ski'})}catch(e){t.sport='ski'}}draw(t);await save(t);sync.push(t);ok++;last=t;if(eleGaps(t.pts).length)gaps.push(t);
+   T.set(t.id,t);if(!t.sport){const sp=ls.get('lastSport','ski');try{gpxMeta(t,{sport:SPORT[sp]?sp:'ski'})}catch(e){t.sport='ski'}}draw(t);await save(t);sync.push(t);ok++;last=t;openG.add(t.folder||'');if(eleGaps(t.pts).length)gaps.push(t);
   }catch(e){toast(f.name+': '+e.message,5000)}
  }
  if(last){list();select(last.id,true);toast(ok+' track'+(ok>1?'s':'')+' added'+(sync.uid()?' and synced to your account':' and saved on this device'))}
@@ -1571,7 +1584,7 @@ map.on('click',()=>{if(innerWidth<=760){if(document.body.classList.contains('rdO
 
 /* ---------- profile (pace + safety contact) ---------- */
 const PACED={hike:[300,500,4],trail:[700,1500,9],mtb:[450,1500,14],emtb:[900,1500,18]};
-const PDEF={up:400,down:1500,flat:4,breaks:30,paces:PACED,wa:'',waName:'',mfKey:'',orsKey:'',cams:[],stvPace:null,updated:0};
+const PDEF={up:400,down:1500,flat:4,breaks:30,paces:PACED,wa:'',waName:'',mfKey:'',orsKey:'',cams:[],stvPace:null,home:null,updated:0};
 let PROF={...PDEF,...ls.get('profile',{})};
 const PF={pUp:'up',pDown:'down',pFlat:'flat',pBreak:'breaks',pWa:'wa',pWaName:'waName',pMf:'mfKey',pOrs:'orsKey'};
 $('ppRows').innerHTML=Object.keys(PACED).map(k=>`<tr><td>${SPORT[k].i} ${SPORT[k].l}</td>${[0,1,2].map(j=>`<td><input id="pp_${k}_${j}" type="number" inputmode="decimal" step="${j<2?10:0.5}" aria-label="${SPORT[k].l} ${['uphill','downhill','flat'][j]}"></td>`).join('')}</tr>`).join('');
@@ -1592,10 +1605,10 @@ const markStv=(el,v)=>{if(v==null)delete el.dataset.stv;else el.dataset.stv=v;st
 const paintProf=()=>{for(const[id,k]of Object.entries(PF))$(id).value=PROF[k];eachPace((el,k,j)=>{el.value=paceOf(k)[j];markStv(el,stvPaceOf(k)[j])})};
 paintProf();
 /* the pages of the Profile window */
-const PFT={home:'Profile',sec:'Account and password',pace:'Your pace',contact:'Safety contact',strava:'Strava and heatmap',keys:'API keys',admin:'Site admin'};
+const PFT={home:'Profile',sec:'Account and password',pace:'Your pace',contact:'Safety contact',start:'Home location',strava:'Strava and heatmap',keys:'API keys',admin:'Site admin'};
 let pfAt='home',pfWarn=0;
-function pfSum(){$('pf_pace').textContent=`Ski touring ${paceOf('ski')[0]} m/h uphill`;$('pf_contact').textContent=PROF.waName||PROF.wa||'Not set'}
-function pfGo(id){const from=pfAt;pfAt=id;pfWarn=0;for(const k in PFT)$('pfp_'+k).hidden=k!==id;$('dlgTitle').textContent=PFT[id];$('pfBack').hidden=id==='home';$('profBtns').hidden=!('save'in $('pfp_'+id).dataset);$('pMsg').textContent='';$('pfBody').scrollTop=0;pfSum();
+function pfSum(){$('pf_pace').textContent=`Ski touring ${paceOf('ski')[0]} m/h uphill`;$('pf_contact').textContent=PROF.waName||PROF.wa||'Not set';hmPaint()}
+function pfGo(id){const from=pfAt;pfAt=id;pfWarn=0;for(const k in PFT)$('pfp_'+k).hidden=k!==id;$('dlgTitle').textContent=PFT[id];$('pfBack').hidden=id==='home';$('profBtns').hidden=!('save'in $('pfp_'+id).dataset);$('pMsg').textContent='';$('pfBody').scrollTop=0;hmReset();pfSum();
  if(!$('acctDlg').open)return;const b=id==='home'&&document.querySelector(`[data-pf="${from}"]`);(b&&from!==id?b:$('dlgTitle')).focus({preventScroll:true})}
 /* throws away what was typed and not saved */
 const pfReset=()=>{stvPaceReset();paintProf();$('pSave').disabled=true;$('pMsg').textContent=''};
@@ -1636,7 +1649,36 @@ $('pSave').addEventListener('click',()=>{
 });
 $('pCancel').addEventListener('click',()=>{pfReset();pfGo('home')});
 $('acctDlg').addEventListener('close',()=>{pfReset();pfGo('home')});
-function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,rwgps,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();pfSum();if(window.camRender)camRender()}
+function setProfile(p){if(!p||(p.updated||0)<=(PROF.updated||0))return;const{strava,rwgps,...q}=p;PROF={...PDEF,...q};ls.set('profile',PROF);paintProf();pfSum();if(window.camRender)camRender();hmLate()}
+/* ---------- home location: where the map opens. PROF.home = {name,lat,lon,z} or null, saved as soon as it is picked ---------- */
+let hmRes=[],hmT=0,hmTok=0,hmWait=true;
+for(const ev of['pointerdown','wheel','keydown'])$('map').addEventListener(ev,()=>{hmWait=false},{capture:true,passive:true});
+/* a home that arrives from the account after the start (new device, or changed elsewhere): go there only if nothing has moved the map yet */
+function hmLate(){if(hmWait&&!sel&&!IN&&!E&&!psPin&&wid==null&&!IN_HASH.test(location.hash))hmGo()}
+function hmGo(){const v=homeView(PROF);if(v&&!E)map.setView(v.c,v.z,{animate:false})}
+function hmPaint(){const h=PROF.home;$('pf_start').textContent=h?h.name:'Not set';$('hmNow').hidden=!h;$('hmName').textContent=h?h.name:'';}
+function hmReset(){clearTimeout(hmT);hmTok++;$('hmQ').value='';$('hmMsg').textContent='';hmDraw([])}
+function hmDraw(list){hmRes=list;$('hmList').innerHTML=list.map((h,i)=>`<li><button type="button" data-i="${i}"><span class="ic" aria-hidden="true">${h.town?'🏘️':'🏠'}</span><span><b>${esc(h.name)}</b><small>${esc(h.sub)}</small></span></button></li>`).join('')}
+function hmSave(h){hmReset();PROF={...PROF,home:h,updated:Date.now()};ls.set('profile',PROF);sync.saveProfile(PROF);hmPaint();$('hmMsg').textContent=h?'✓ Saved. Chamo now opens here.':'Removed. Chamo opens where you left the map.'}
+async function hmRun(){clearTimeout(hmT);const q=$('hmQ').value.trim(),t=++hmTok;if(q.length<3){hmDraw([]);$('hmMsg').textContent='';return}
+ if(!navigator.onLine){hmDraw([]);$('hmMsg').textContent='Offline: search needs a connection.';return}
+ $('hmMsg').textContent='Searching…';
+ try{const f=await psGet(q,{index:'address',limit:'6'},AbortSignal.timeout(12000));if(t!==hmTok)return;
+  hmDraw(f.map(x=>{const p=x.properties||{},g=x.geometry&&x.geometry.coordinates;return p.label&&g&&isFinite(g[0])&&isFinite(g[1])?{name:String(p.label),sub:String(p.context||''),town:p.type==='municipality',lat:+g[1],lon:+g[0]}:null}).filter(Boolean));
+  $('hmMsg').textContent=hmRes.length?'':'Nothing found in France with this address.'}
+ catch(e){if(t===hmTok){hmDraw([]);$('hmMsg').textContent='The address search did not answer. Try again.'}}}
+$('hmQ').addEventListener('input',()=>{clearTimeout(hmT);hmT=setTimeout(hmRun,300)});
+$('hmForm').addEventListener('submit',e=>{e.preventDefault();hmRun()});
+$('hmList').addEventListener('click',e=>{const b=e.target.closest('button'),h=b&&hmRes[+b.dataset.i];if(h){hmSave({name:h.name,lat:h.lat,lon:h.lon,z:13});hmGo()}});
+/* the name is only a label: do not wait long for it */
+async function hmAt(lat,lon,z,go){hmReset();const t=hmTok;$('hmMsg').textContent='Saving…';
+ const n=navigator.onLine?await Promise.race([placeAt([lat,lon]),new Promise(ok=>setTimeout(ok,4000,''))]):'';if(t!==hmTok)return;
+ hmSave({name:n?'Near '+n:`${lat.toFixed(4)}, ${lon.toFixed(4)}`,lat,lon,z});if(go)hmGo()}
+$('hmView').addEventListener('click',()=>{const c=map.getCenter();hmAt(+c.lat.toFixed(6),+c.lng.toFixed(6),Math.round(map.getZoom()*10)/10)});
+$('hmPos').addEventListener('click',()=>{if(!navigator.geolocation){$('hmMsg').textContent='Location is not available here.';return}
+ hmReset();const t=hmTok;$('hmMsg').textContent='Finding your position…';
+ navigator.geolocation.getCurrentPosition(p=>{if(t===hmTok)hmAt(+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6),13,true)},()=>{if(t===hmTok)$('hmMsg').textContent='Location refused or unavailable.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})});
+$('hmDel').addEventListener('click',()=>hmSave(null));
 /* time estimate: split into up/down sections; up = DIN 33466 (larger + half smaller), down = drop / downhill pace */
 function estimate(t,sport,own){
  const sp_=sport||spOf(t),sk=sp_==='ski',[pUp,pDn,pFl]=(own?ownPace:paceOf)(sp_);
@@ -3247,7 +3289,7 @@ function removeLocal(id){tx('kv','readwrite',s=>s.delete('ai.'+id)).catch(()=>{}
 }
 function upsertLocal(r){
  const old=T.get(r.id);const g=parseGPX(r.gpx,r.name);
- const t={id:r.id,name:r.name||g.name,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,gpx:r.gpx,added:r.added||Date.now(),updated:r.updated||Date.now(),visible:old?old.visible:true,owner:r.owner,pts:g.pts,a:analyse(g.pts)};
+ const t={id:r.id,name:r.name||g.name,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,gpx:r.gpx,added:r.added||Date.now(),updated:r.updated||Date.now(),visible:old?old.visible:false,owner:r.owner,pts:g.pts,a:analyse(g.pts)};
  if(old&&old.group)map.removeLayer(old.group);
  T.set(t.id,t);draw(t);save(t);
  if(E)othersBtn();
@@ -3516,10 +3558,11 @@ const sync=(()=>{
  return{ready,loadShare,token,rwGet,rwSet,rwSent,rwCached:()=>RWC,stravaGet,stravaSet,stravaCached:()=>STVC,member:()=>MEM,uid:()=>user?user.uid:null,push,del,start,saveProfile,saveShare,saveSet,delShare,shareOnline};
 })();
 
-/* ---------- boot ---------- */
+/* ---------- boot ----------
+   Every start is a clean map: home location, no route shown or open, groups closed. The eye or a tap brings a route back. */
 (async()=>{
  const rows=await tx('tracks','readonly',s=>s.getAll()).catch(()=>null)||[];
- for(const r of rows){if(T.has(r.id))continue;try{const g=parseGPX(r.gpx,r.name);const t={...r,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
+ for(const r of rows){if(T.has(r.id))continue;try{const g=parseGPX(r.gpx,r.name);const t={...r,visible:false,folder:g.folder,sport:g.sport||'',diff:g.diff,desc:g.desc,ways:g.ways,pts:g.pts,a:analyse(g.pts)};T.set(t.id,t);draw(t)}catch(e){}}
  list();storeInfo();sync.start();inFromHash();
  if(!db)toast('This browser blocks storage here: tracks will not be kept after closing.',6000);
 })();
