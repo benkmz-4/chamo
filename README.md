@@ -48,6 +48,12 @@ Optional ("Flag dangerous slopes on the selected route"). For the selected route
 - Rotation uses [leaflet-rotate](https://github.com/Raruto/leaflet-rotate) 0.6.2, GPL-3.0, vendored with its licence in `vendor/leaflet-rotate/` and inlined by `build.py`.
 - The app now opens from its saved copy straight away, even on weak 3G, and refreshes in the background. A new release still shows the "Reload" banner.
 
+## Home location and a clean start (v95)
+
+Profile > Home location sets where the map opens: an address (IGN geocoding, `address` index, France only), the current position, or the map as it is. Saved as `home: {name, lat, lon, z}` in `users/{uid}` and on the device; no rule change. Without it the map opens where it was left. A home that arrives from the account after the start moves the map only if nobody has touched it yet (`hmLate`). It is not sent to the companion or read by the Claude connector.
+
+Every start shows no route on the map and keeps the groups closed: `visible` and the open groups (`openG`) last until the app is closed. Opening a route opens its group. A shared link still opens its own routes. This applies to a real start, not to coming back to an app the phone kept in the background.
+
 ## Send to watch (v93)
 
 Route details → Export → "Send to watch" (one Export button for the watch and the GPX file since v94) uploads the route to the user's own [Ride with GPS](https://ridewithgps.com) account and pins it. Ride with GPS [syncs pinned routes to Garmin Connect](https://support.ridewithgps.com/hc/en-us/articles/12212873378075-Garmin-Connect), so the route reaches the watch as a course. A free account is enough for [sending to a device](https://support.ridewithgps.com/hc/en-us/articles/7135435357851-Send-to-Device) and for [the API](https://ridewithgps.com/api/v1/doc/terms).
